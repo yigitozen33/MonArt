@@ -1,13 +1,43 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { getDefaultSrc, createMediaSrcset, IkasImage } from "@ikas/bp-storefront";
 import { Props } from "./types";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, withQuery } from "../../utils/links";
 import { FlipIcon } from "../../sub-components/Icons";
+import { drawRomaMA, tryLoad } from "../../utils/coin-relief";
 
 const AUTO_FLIP_MS = 4000;
 
-function CoinFace({ image, alt, side }: { image?: IkasImage | null; alt: string; side: "front" | "back" }) {
+/** Canvas çözünürlüğü: 200px kartın ~2,4 katı (retina). */
+const STAMP_CANVAS = 480;
+
+/**
+ * Görselin üstüne, konfigüratör önizlemesindeki kabartma MA mührünü basar (aynı `drawRomaMA`).
+ * Sikke canvas'a görselle birebir aynı yere çizilir; çizilene kadar şeffaftır, alttaki <img> görünür kalır.
+ */
+function StampLayer({ src, maskSrc }: { src: string; maskSrc: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([tryLoad(src), tryLoad(maskSrc)]).then(([img, mask]) => {
+      const ctx = ref.current?.getContext("2d");
+      if (cancelled || !ctx || !img || !mask) return;
+      const k = Math.min(STAMP_CANVAS / img.naturalWidth, STAMP_CANVAS / img.naturalHeight);
+      const w = img.naturalWidth * k;
+      const h = img.naturalHeight * k;
+      ctx.clearRect(0, 0, STAMP_CANVAS, STAMP_CANVAS);
+      ctx.drawImage(img, (STAMP_CANVAS - w) / 2, (STAMP_CANVAS - h) / 2, w, h);
+      // Kart görselleri sağa bakan portre: mühür ensenin arkasında, saat 9'da.
+      drawRomaMA(ctx, mask, "right", STAMP_CANVAS / 2, Math.min(w, h) / 2);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src, maskSrc]);
+  return <canvas ref={ref} width={STAMP_CANVAS} height={STAMP_CANVAS} className="series-card__stamp" aria-hidden="true" />;
+}
+
+function CoinFace({ image, alt, side, maskSrc }: { image?: IkasImage | null; alt: string; side: "front" | "back"; maskSrc: string | null }) {
   return (
     <div className={`series-card__face series-card__face--${side}`}>
       {image ? (
@@ -15,6 +45,7 @@ function CoinFace({ image, alt, side }: { image?: IkasImage | null; alt: string;
       ) : (
         <span className="series-card__placeholder" aria-hidden="true" />
       )}
+      {image && maskSrc && <StampLayer src={getDefaultSrc(image)} maskSrc={maskSrc} />}
     </div>
   );
 }
@@ -33,12 +64,14 @@ export function SeriesCard(props: Props) {
     flipLabel = "Çevir",
     flipAriaLabel = "Sikkeyi çevir",
     seriesKey,
+    stampMask,
   } = props;
 
   // Child bileşenin wrapper'ı token'ları gündüz değerine sıfırlar; gece paletini kökte yeniden bağla.
   const theme = useSectionTheme();
   const [flipped, setFlipped] = useState(false);
   const canFlip = !!backImage;
+  const maskSrc = stampMask ? getDefaultSrc(stampMask) : null;
   // Referans gibi sikke 4 sn'de bir kendiliğinden döner; elle çevirince sayaç sıfırlanır.
   const [flipTick, setFlipTick] = useState(0);
   useEffect(() => {
@@ -56,8 +89,8 @@ export function SeriesCard(props: Props) {
 
       <div className="series-card__coin mon-anim-float">
         <div className="series-card__coin3d">
-          <CoinFace image={frontImage} alt={frontAlt || name} side="front" />
-          <CoinFace image={backImage ?? frontImage} alt={backAlt || name} side="back" />
+          <CoinFace image={frontImage} alt={frontAlt || name} side="front" maskSrc={maskSrc} />
+          <CoinFace image={backImage ?? frontImage} alt={backAlt || name} side="back" maskSrc={maskSrc} />
         </div>
       </div>
 

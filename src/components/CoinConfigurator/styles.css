@@ -142,6 +142,7 @@
 
 /* Boyut seçimi (referans v4 .size-*): gündüz tabanı, gece kuralı aşağıda */
 .cfg__size { margin: 6px 0 26px; }
+.cfg__size--gift { margin: 0 0 20px; }
 .cfg__size-label { margin-bottom: 12px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
 .cfg__size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cfg__size-card {
