@@ -12,9 +12,9 @@
     "preact": "^10.19.3"
   },
   "devDependencies": {
-    "@ikas/component-cli": "^2.9.1",
-    "@ikas/bp-storefront": "^2.9.1",
-    "@ikas/code-components-mcp": "^2.9.1",
+    "@ikas/bp-storefront": "2.18.0",
+    "@ikas/code-components-mcp": "2.18.0",
+    "@ikas/component-cli": "2.18.0",
     "@preact/preset-vite": "^2.10.3",
     "typescript": "^5.3.3",
     "vite": "^5.0.0"
