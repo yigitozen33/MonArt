@@ -26,7 +26,7 @@ export function Footer(props: Props) {
     newsletterSubmittingText = "Gönderiliyor…",
     newsletterSuccessText = "Teşekkürler, kaydınız alındı.",
     legalLinks,
-    copyrightText = "© MMXXVI · monetarts studio · tüm hakları saklıdır",
+    copyrightText = "© MMXXVI · MonetArts · tüm hakları saklıdır",
     bottomLink,
     backgroundColor = "#FFFFFF",
     anchorId = "iletisim",
@@ -64,7 +64,7 @@ export function Footer(props: Props) {
                 {col.href && col.subLinks?.length === 0 ? (
                   <a className="mon-footer__col-title" {...linkAttrs(col)}>{col.label}</a>
                 ) : (
-                  <span className="mon-footer__col-title">{col.label}</span>
+                  <h4 className="mon-footer__col-title">{col.label}</h4>
                 )}
                 {col.subLinks?.length > 0 && (
                   <ul className="mon-footer__links">
@@ -79,7 +79,7 @@ export function Footer(props: Props) {
             ))}
             {hasContact && (
               <div className="mon-footer__col mon-footer__col--contact">
-                <span className="mon-footer__col-title">{contactTitle}</span>
+                <h4 className="mon-footer__col-title">{contactTitle}</h4>
                 <ul className="mon-footer__links">
                   {contactEmail && (
                     <li><a className="mon-footer__link" href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
@@ -122,22 +122,22 @@ export function Footer(props: Props) {
           </div>
         )}
 
-        {/* Hukuki */}
-        {legal.length > 0 && (
-          <ul className="mon-footer__legal">
-            {legal.map((l, i) => (
-              <li key={i}>
-                <a className="mon-footer__legal-link" {...linkAttrs(l)}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Alt bar */}
-        <div className="mon-footer__base">
-          <span className="mon-footer__copy">{copyrightText}</span>
-          {bottomLink?.href && (
-            <a className="mon-footer__base-link" {...linkAttrs(bottomLink)}>{bottomLink.label}</a>
+        {/* Alt bar (telif üstte, elçi bağlantısı altında) + hukuki satır — referans v4 sırası */}
+        <div className="mon-footer__bottom">
+          <div className="mon-footer__base">
+            <span className="mon-footer__copy">{copyrightText}</span>
+            {bottomLink?.href && (
+              <a className="mon-footer__base-link" {...linkAttrs(bottomLink)}>{bottomLink.label}</a>
+            )}
+          </div>
+          {legal.length > 0 && (
+            <ul className="mon-footer__legal">
+              {legal.map((l, i) => (
+                <li key={i}>
+                  <a className="mon-footer__legal-link" {...linkAttrs(l)}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>

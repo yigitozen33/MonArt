@@ -13,6 +13,8 @@ import { linkAttrs } from "../../utils/links";
 import { useSectionTheme, useScrollLock, toggleThemeMode } from "../../utils/theme-mode";
 import CartDrawer from "../../sub-components/CartDrawer";
 import LanguageSwitcher from "../../sub-components/LanguageSwitcher";
+import ComingSoonGate from "../../sub-components/ComingSoonGate";
+import CookieBar from "../../sub-components/CookieBar";
 import { PouchIcon, SunIcon, MoonIcon, MenuIcon, CloseIcon, UserIcon, ChevronIcon } from "../../sub-components/Icons";
 
 const FLIP_MS = 600;
@@ -22,7 +24,7 @@ export function Header(props: Props) {
     logoCoin,
     logoWordmark,
     logoAlt = "MonetArts",
-    logoHeight = 56,
+    logoHeight = 64,
     navLinks,
     showCta = true,
     ctaLink,
@@ -33,7 +35,7 @@ export function Header(props: Props) {
     sticky = true,
     menuLabel = "Menü",
     closeLabel = "Kapat",
-    themeToggleLabel = "Gece / Gündüz",
+    themeToggleLabel = "Gece / Gündüz Modu",
     languageLabel = "Dil",
     accountLabel = "Hesabım",
     cartLabel = "Kese",
@@ -50,6 +52,8 @@ export function Header(props: Props) {
     cartFrontLabel = "Ön",
     cartBackLabel = "Arka",
     cartPlatingLabel = "24 Ayar Altın Kaplama",
+    cartSingleFaceText = "Ø 22 mm · Tek yüz",
+    cartDoubleFaceText = "Ø 22 mm · Çift yüz",
     decreaseLabel = "Adedi azalt",
     increaseLabel = "Adedi artır",
     cartCouponPlaceholder = "İndirim kodu",
@@ -64,6 +68,22 @@ export function Header(props: Props) {
     backgroundColor = "#FFFFFF",
     blurBackground = true,
     logoCoinScale = 115,
+    showGrain = true,
+    gateActive = false,
+    gatePreviewKey = "monart",
+    gateCoinImage,
+    gateEyebrow = "Çok Yakında",
+    gateTitle = "Şu An Kapalıyız",
+    gateText = "Atölyemizde yeni sikkeler basılıyor. Kapılarımızı çok yakında yeniden açıyoruz.",
+    gateContactLabel = "Bize Ulaşın",
+    gateContactLinks,
+    gatePreviewBadge = "Önizleme · Site ziyaretçilere kapalı",
+    cookieActive = true,
+    cookieEyebrow = "Çerez Tercihi",
+    cookieText = "Atölye deneyiminizi kişiselleştirmek, tercihlerinizi hatırlamak ve sitemizi geliştirmek için çerezler kullanıyoruz.",
+    cookieLink,
+    cookieAcceptText = "Kabul Et",
+    cookieDeclineText = "Reddet",
   } = props;
 
   const theme = useSectionTheme();
@@ -141,6 +161,8 @@ export function Header(props: Props) {
     frontLabel: cartFrontLabel,
     backLabel: cartBackLabel,
     platingLabel: cartPlatingLabel,
+    singleFaceText: cartSingleFaceText,
+    doubleFaceText: cartDoubleFaceText,
   };
 
   const goHome = (e: Event) => {
@@ -158,6 +180,8 @@ export function Header(props: Props) {
         "--logo-zoom": String(logoCoinScale / 100),
       }}
     >
+      {/* Sayfa zemini grain katmanı (referans svg.bg-grain): gece overlay, gündüz çok hafif multiply */}
+      {showGrain && <div className="mon-grain mon-header__grain" aria-hidden="true" />}
       <div className="mon-header__bar">
         <div className="mon-header__inner">
           {/* Sol: 3D flip logo — gündüz sikke yüzü, gece MA halkası */}
@@ -286,6 +310,31 @@ export function Header(props: Props) {
       </div>
 
       {showCart && <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} texts={cartTexts} checkoutIcon={checkoutIcon} />}
+
+      {/* Yakında ekranı: Header her sayfada olduğu için site kapalıyken tüm sayfaları kaplar */}
+      <ComingSoonGate
+        active={gateActive}
+        previewKey={gatePreviewKey}
+        night={isNight}
+        coinImage={gateCoinImage}
+        eyebrow={gateEyebrow}
+        title={gateTitle}
+        text={gateText}
+        contactLabel={gateContactLabel}
+        contactLinks={gateContactLinks?.links ?? []}
+        previewBadge={gatePreviewBadge}
+      />
+
+      {/* Çerez bildirimi: kapalı sitede perde onu da gizler; önizlemede rozetin üstüne çıkar */}
+      <CookieBar
+        active={cookieActive}
+        raised={gateActive && !!gatePreviewBadge}
+        eyebrow={cookieEyebrow}
+        text={cookieText}
+        link={cookieLink}
+        acceptText={cookieAcceptText}
+        declineText={cookieDeclineText}
+      />
     </header>
   );
 }

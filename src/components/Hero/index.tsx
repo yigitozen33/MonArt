@@ -51,7 +51,7 @@ export function Hero(props: Props) {
                 className="hero__logo-img"
                 src={logoSrc}
                 srcSet={createMediaSrcset(logotype)}
-                sizes="(max-width: 860px) 92vw, 66vw"
+                sizes="(max-width: 720px) 96vw, 66vw"
                 alt={title}
                 fetchpriority="high"
               />

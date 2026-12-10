@@ -18,16 +18,18 @@ export function AmbassadorProgram(props: Props) {
     title = "The MonetArts Co-Creation Society",
     paragraphOne = "",
     paragraphTwo = "",
-    firstNameLabel = "Ad *",
-    lastNameLabel = "Soyad *",
-    emailLabel = "E-posta Adresi *",
+    firstNameLabel = "Ad",
+    firstNamePlaceholder = "",
+    lastNameLabel = "Soyad",
+    lastNamePlaceholder = "",
+    emailLabel = "E-posta Adresi",
     emailPlaceholder = "",
     phoneLabel = "Telefon",
     phoneHint = "",
     phonePlaceholder = "",
-    socialLabel = "Sosyal Medya Hesabı *",
+    socialLabel = "Sosyal Medya Hesabı",
     socialPlaceholder = "",
-    locationLabel = "Hedef Kitle Lokasyonu *",
+    locationLabel = "Hedef Kitle Lokasyonu",
     locationPlaceholder = "",
     visionLabel = "",
     visionPlaceholder = "",
@@ -172,9 +174,11 @@ export function AmbassadorProgram(props: Props) {
                   className="mon-field mf-control"
                   type="text"
                   autoComplete="given-name"
+                  placeholder={firstNamePlaceholder || undefined}
                   value={values.firstName}
                   onInput={set("firstName")}
                   disabled={sending}
+                  aria-required="true"
                   {...fieldAria("amb-first", errors.firstName)}
                 />
               </FormField>
@@ -183,9 +187,11 @@ export function AmbassadorProgram(props: Props) {
                   className="mon-field mf-control"
                   type="text"
                   autoComplete="family-name"
+                  placeholder={lastNamePlaceholder || undefined}
                   value={values.lastName}
                   onInput={set("lastName")}
                   disabled={sending}
+                  aria-required="true"
                   {...fieldAria("amb-last", errors.lastName)}
                 />
               </FormField>
@@ -202,6 +208,7 @@ export function AmbassadorProgram(props: Props) {
                   value={values.email}
                   onInput={set("email")}
                   disabled={sending}
+                  aria-required="true"
                   {...fieldAria("amb-email", errors.email)}
                 />
               </FormField>
@@ -230,6 +237,7 @@ export function AmbassadorProgram(props: Props) {
                   value={values.social}
                   onInput={set("social")}
                   disabled={sending}
+                  aria-required="true"
                   {...fieldAria("amb-social", errors.social)}
                 />
               </FormField>
@@ -241,6 +249,7 @@ export function AmbassadorProgram(props: Props) {
                   value={values.location}
                   onInput={set("location")}
                   disabled={sending}
+                  aria-required="true"
                   {...fieldAria("amb-location", errors.location)}
                 />
               </FormField>

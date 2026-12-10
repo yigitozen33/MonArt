@@ -5,12 +5,37 @@ interface IconProps {
 
 const base = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
+/** Kese ikonu — referans header .cart-toggle çizimi (28×30, büzgülü kese + ip + nokta). */
 export function PouchIcon({ className }: IconProps) {
   return (
-    <svg {...base} className={className}>
-      <path d="M8 6.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5" />
-      <path d="M7.5 7.5h9l1.2 2.2c-3.3 1.3-7.1 1.3-11.4 0L7.5 7.5Z" />
-      <path d="M6.6 9.8C4.6 12 3.8 14.3 4.2 16.6c.5 2.4 2.7 3.9 7.8 3.9s7.3-1.5 7.8-3.9c.4-2.3-.4-4.6-2.4-6.8" />
+    <svg
+      width={20}
+      height={20}
+      viewBox="0 0 28 30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M5 12 C5 11 6 10 7 10 L21 10 C22 10 23 11 23 12 L25 23 C25 26 22 28 19 28 L9 28 C6 28 3 26 3 23 Z" />
+      <path d="M7 10 C7 8.5 8 7.5 9 7.5 L19 7.5 C20 7.5 21 8.5 21 10" />
+      <path d="M10 7.5 C10 5.5 11.5 3 14 3 C16.5 3 18 5.5 18 7.5" />
+      <circle cx="14" cy="18" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Boş kese ikonu — referans .cart-empty çizimi (64×64, ince çizgi). */
+export function PouchLargeIcon({ className }: IconProps) {
+  return (
+    <svg width={64} height={64} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={1.2} aria-hidden="true" className={className}>
+      <path d="M14 28 C14 26 16 24 18 24 L46 24 C48 24 50 26 50 28 L54 48 C54 54 48 58 42 58 L22 58 C16 58 10 54 10 48 Z" />
+      <path d="M18 24 C18 21 20 19 22 19 L42 19 C44 19 46 21 46 24" />
+      <path d="M24 19 C24 14 27 9 32 9 C37 9 40 14 40 19" />
+      <circle cx="32" cy="40" r="1.6" />
     </svg>
   );
 }

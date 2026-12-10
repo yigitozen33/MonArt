@@ -41,7 +41,7 @@
           "displayName": "Logo Yüksekliği (px)",
           "type": "NUMBER",
           "required": false,
-          "defaultValue": 56,
+          "defaultValue": 64,
           "groupId": "logo"
         },
         {
@@ -53,8 +53,16 @@
             "links": [
               {
                 "linkType": "PAGE",
-                "label": "Ana Sayfa",
-                "pageType": "INDEX",
+                "label": "Hakkımızda",
+                "pageType": "CUSTOM",
+                "pageId": "ytkXaJdSTQ",
+                "subLinks": []
+              },
+              {
+                "linkType": "PAGE",
+                "label": "İletişim",
+                "pageType": "CUSTOM",
+                "pageId": "f7IJM52GCz",
                 "subLinks": []
               }
             ]
@@ -76,8 +84,9 @@
           "required": false,
           "defaultValue": {
             "linkType": "PAGE",
-            "label": "Tasarla",
-            "pageType": "INDEX",
+            "label": "Özel Tasarım",
+            "pageType": "CUSTOM",
+            "pageId": "FuhA9MUQOO",
             "subLinks": []
           },
           "groupId": "navigation"
@@ -143,7 +152,7 @@
           "displayName": "Tema Düğmesi Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Gece / Gündüz",
+          "defaultValue": "Gece / Gündüz Modu",
           "groupId": "texts"
         },
         {
@@ -385,6 +394,173 @@
           "required": false,
           "defaultValue": "İndirim",
           "groupId": "cartTexts"
+        },
+        {
+          "name": "showGrain",
+          "displayName": "Grain Dokusu",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "Sayfa zemininde referanstaki ince grain katmanı (gece overlay, gündüz çok hafif)",
+          "defaultValue": true,
+          "groupId": "appearance"
+        },
+        {
+          "name": "cartSingleFaceText",
+          "displayName": "22 mm Tek Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm satırının meta metni: Ø 22 mm · Tek yüz",
+          "defaultValue": "Ø 22 mm · Tek yüz",
+          "groupId": "cartTexts"
+        },
+        {
+          "name": "cartDoubleFaceText",
+          "displayName": "22 mm Çift Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm satırının meta metni: Ø 22 mm · Çift yüz",
+          "defaultValue": "Ø 22 mm · Çift yüz",
+          "groupId": "cartTexts"
+        },
+        {
+          "name": "gateActive",
+          "displayName": "Siteyi Kapat (Yakında Ekranı)",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "Açıkken her sayfada yalnız 'şu an kapalıyız' ekranı görünür. Açılış günü kapatın.",
+          "defaultValue": false,
+          "groupId": "gate"
+        },
+        {
+          "name": "gatePreviewKey",
+          "displayName": "Gizli Önizleme Kodu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Site kapalıyken ?onizleme=<kod> ile giren tarayıcı gerçek siteyi görür. ?onizleme=kapat ile geri alınır. Boşsa önizleme kapalı.",
+          "defaultValue": "monart",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateCoinImage",
+          "displayName": "Dönen Sikke Görseli",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Şeffaf zeminli MA monogram halkası önerilir",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateEyebrow",
+          "displayName": "Üst Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Çok Yakında",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateTitle",
+          "displayName": "Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Şu An Kapalıyız",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateText",
+          "displayName": "Açıklama",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Atölyemizde yeni sikkeler basılıyor. Kapılarımızı çok yakında yeniden açıyoruz.",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateContactLabel",
+          "displayName": "İletişim Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Bize Ulaşın",
+          "groupId": "gate"
+        },
+        {
+          "name": "gateContactLinks",
+          "displayName": "İletişim Bağlantıları",
+          "type": "LIST_OF_LINK",
+          "required": false,
+          "defaultValue": {
+            "links": [
+              {
+                "linkType": "EXTERNAL",
+                "label": "hello@monetarts.com",
+                "externalLink": "mailto:hello@monetarts.com",
+                "subLinks": []
+              }
+            ]
+          },
+          "groupId": "gate"
+        },
+        {
+          "name": "gatePreviewBadge",
+          "displayName": "Önizleme Rozeti",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gizli önizleme koduyla girene sol altta gösterilir",
+          "defaultValue": "Önizleme · Site ziyaretçilere kapalı",
+          "groupId": "gate"
+        },
+        {
+          "name": "cookieActive",
+          "displayName": "Çerez Bildirimini Göster",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "Kabul eden ya da reddeden ziyaretçiye bir daha gösterilmez",
+          "defaultValue": true,
+          "groupId": "cookie"
+        },
+        {
+          "name": "cookieEyebrow",
+          "displayName": "Üst Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Çerez Tercihi",
+          "groupId": "cookie"
+        },
+        {
+          "name": "cookieText",
+          "displayName": "Açıklama",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Atölye deneyiminizi kişiselleştirmek, tercihlerinizi hatırlamak ve sitemizi geliştirmek için çerezler kullanıyoruz.",
+          "groupId": "cookie"
+        },
+        {
+          "name": "cookieLink",
+          "displayName": "Politika Bağlantısı",
+          "type": "LINK",
+          "required": false,
+          "description": "Bağlantının metni açıklamanın altında gösterilir",
+          "defaultValue": {
+            "linkType": "PAGE",
+            "label": "Gizlilik Politikası",
+            "pageType": "CUSTOM",
+            "pageId": "CYw737k2W6",
+            "subLinks": []
+          },
+          "groupId": "cookie"
+        },
+        {
+          "name": "cookieAcceptText",
+          "displayName": "Kabul Butonu",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kabul Et",
+          "groupId": "cookie"
+        },
+        {
+          "name": "cookieDeclineText",
+          "displayName": "Ret Butonu",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Reddet",
+          "groupId": "cookie"
         }
       ],
       "propGroups": [
@@ -413,6 +589,16 @@
         {
           "id": "appearance",
           "name": "Görünüm"
+        },
+        {
+          "id": "gate",
+          "name": "Yakında Ekranı",
+          "description": "Site açılmadan önce tüm sayfaları kaplayan 'şu an kapalıyız' ekranı"
+        },
+        {
+          "id": "cookie",
+          "name": "Çerez Bildirimi",
+          "description": "Sol altta açılan çerez onayı kartı"
         }
       ]
     },
@@ -485,7 +671,7 @@
           "displayName": "E-posta",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "hello@monetartscollections.com",
+          "defaultValue": "hello@monetarts.com",
           "groupId": "contact"
         },
         {
@@ -493,7 +679,7 @@
           "displayName": "Adres",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Selçuklu / Konya",
+          "defaultValue": "Meram / Konya",
           "groupId": "contact"
         },
         {
@@ -501,7 +687,7 @@
           "displayName": "Çalışma Saatleri",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Salı – Cumartesi 11:00 – 19:00",
+          "defaultValue": "Salı – Cumartesi 11–19",
           "groupId": "contact"
         },
         {
@@ -520,7 +706,7 @@
           "defaultValue": {
             "linkType": "EXTERNAL",
             "label": "Bize Ulaşın",
-            "externalLink": "mailto:hello@monetartscollections.com",
+            "externalLink": "mailto:hello@monetarts.com",
             "subLinks": []
           },
           "groupId": "contact"
@@ -600,7 +786,7 @@
           "displayName": "Telif Metni",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "© MMXXVI · monetarts studio · tüm hakları saklıdır",
+          "defaultValue": "© MMXXVI · MonetArts · tüm hakları saklıdır",
           "groupId": "bottom"
         },
         {
@@ -665,7 +851,7 @@
           "displayName": "Rozet",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "N° 01",
+          "defaultValue": "Nº 01",
           "groupId": "content"
         },
         {
@@ -750,6 +936,14 @@
           "required": false,
           "description": "Doluysa karta tıklayınca linke ?seri=<seri> eklenir",
           "enumTypeId": "5rzSm7oLdF"
+        },
+        {
+          "name": "flipAriaLabel",
+          "displayName": "Çevir Butonu Erişilebilir Adı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Sikkeyi çevir",
+          "groupId": "action"
         }
       ],
       "propGroups": [
@@ -973,7 +1167,7 @@
           "displayName": "Başlık Vurgusu",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "MonetArts’ın Hikayesi"
+          "defaultValue": "MonetArts'ın Hikayesi"
         },
         {
           "name": "body",
@@ -1389,14 +1583,6 @@
           "groupId": "preview"
         },
         {
-          "name": "step1Num",
-          "displayName": "Adım Numarası",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "01 — Materyal",
-          "groupId": "step1"
-        },
-        {
           "name": "step1Title",
           "displayName": "Başlık",
           "type": "TEXT",
@@ -1470,10 +1656,10 @@
         },
         {
           "name": "coinDiameter",
-          "displayName": "Sikke Çapı",
+          "displayName": "Çap · 32 mm",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "32 mm",
+          "defaultValue": "Ø 32 mm",
           "groupId": "step1"
         },
         {
@@ -1481,7 +1667,7 @@
           "displayName": "Gramaj Notu",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "(±1 gr farklılık gösterebilir)",
+          "defaultValue": "",
           "groupId": "step1"
         },
         {
@@ -1525,14 +1711,6 @@
           "groupId": "step1"
         },
         {
-          "name": "step2Num",
-          "displayName": "2. Adım Numarası",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "02 — 1. Yüz",
-          "groupId": "faces"
-        },
-        {
           "name": "step2Title",
           "displayName": "2. Adım Başlığı",
           "type": "TEXT",
@@ -1554,14 +1732,6 @@
           "type": "TEXT",
           "required": false,
           "defaultValue": "Önyüz: seri, cinsiyet, isim, tarih.",
-          "groupId": "faces"
-        },
-        {
-          "name": "step3Num",
-          "displayName": "3. Adım Numarası",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "03 — 2. Yüz",
           "groupId": "faces"
         },
         {
@@ -1857,7 +2027,7 @@
           "displayName": "Onay Bilgi Metni",
           "type": "RICH_TEXT",
           "required": false,
-          "defaultValue": "<p><strong>Telif ve mülkiyet.</strong> Yüklediğiniz fotoğrafın size ait olduğunu veya kullanım izniniz bulunduğunu beyan etmiş olursunuz. Üçüncü kişilere ait fotoğraflar, marka logoları veya telifli görseller için doğacak sorumluluk yükleyene aittir.</p><p><strong>Çözünürlük ve baskı kalitesi.</strong> Sikke yüzeyine işlenen portrenin netliği, yüklediğiniz fotoğrafın çözünürlüğüne bağlıdır. Düşük çözünürlüklü veya bulanık fotoğraflardan kaynaklanan sonuçlar ayıplı mal sayılmaz ve iade gerekçesi oluşturmaz.</p><p><strong>Görselinizin akıbeti.</strong> Fotoğraflar yalnızca üretim, kalite kontrolü ve teslimat amacıyla işlenir; üçüncü şahıslarla paylaşılmaz, tanıtım materyali olarak kullanılmaz ve teslimattan en geç 14 gün sonra sistemlerimizden kalıcı olarak silinir.</p>",
+          "defaultValue": "<p><strong>Telif ve mülkiyet.</strong> Yüklediğiniz fotoğrafın size ait olduğunu veya kullanım izniniz bulunduğunu beyan etmiş olursunuz. Üçüncü kişilere ait fotoğraflar, marka logoları veya telifli görseller için doğacak sorumluluk yükleyene aittir.</p><p><strong>Çözünürlük ve baskı kalitesi.</strong> Portrenin netliği, yüklediğiniz fotoğrafın kalitesine bağlıdır. Fotoğraflarınız üretim öncesinde ekibimizce incelenir; uygun değilse sizinle iletişime geçilir ve yeni fotoğraf istenir.</p><p><strong>Görselinizin akıbeti.</strong> Fotoğraflar yalnızca üretim, kalite kontrolü ve teslimat amacıyla işlenir; üçüncü şahıslarla paylaşılmaz, tanıtım materyali olarak kullanılmaz ve teslimattan en geç 14 gün sonra sistemlerimizden kalıcı olarak silinir. Ayrıntılar için <a href=\"/pages/kvkk\">KVKK &amp; Görsel Gizliliği Politikası</a>.</p>",
           "groupId": "photos"
         },
         {
@@ -1873,7 +2043,7 @@
           "displayName": "İptal Bilgi Metni",
           "type": "RICH_TEXT",
           "required": false,
-          "defaultValue": "<p><strong>Sanatın icra edilebilirliği.</strong> Yüklediğiniz fotoğraflar, kabartma portre işçiliğine teknik olarak elverişli olup olmadığı yönünden üretim ekibimizce incelenir. Çözünürlüğün yetersiz olması, yüzün kapalı, gölgede veya profilden okunamaz durumda bulunması, açıların rehberimize uymaması ya da görselin sanatsal işçiliğe imkân vermemesi hâlinde tasarımınızı hakkıyla üretemeyiz.</p><p><strong>Tek taraflı fesih hakkımız.</strong> Bu hâllerde MonetArts Studio, siparişi tek taraflı olarak feshetme hakkını saklı tutar. Fesih bir yaptırım değildir; sanatımızı icra edemeyeceğimiz gerekçesine dayanır. Öncelikle sizinle iletişime geçilir ve yeni fotoğraf gönderme imkânı tanınır.</p><p><strong>Bedelin iadesi.</strong> 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği'nin 16. maddesi uyarınca, siparişin tarafımızca ifa edilememesi hâlinde sözleşme feshedilir; tahsil edilen tüm bedel ve varsa teslim masrafları, fesih bildiriminden itibaren <strong>en geç 14 gün içinde</strong> hiçbir kesinti yapılmaksızın ödeme yönteminize iade edilir. Kişiye özel üretilen ürünlerde cayma hakkının bulunmaması (Yönetmelik m. 15/1-b) bu iade yükümlülüğümüzü ortadan kaldırmaz.</p><p><strong>Üretime geçildikten sonra.</strong> Kalıp ve kabartma işçiliği başladıktan sonra fotoğraf kaynaklı fesih gündeme gelmez; uygunluk incelemesi üretim öncesinde tamamlanır.</p>",
+          "defaultValue": "<p><strong>Sanatın icra edilebilirliği.</strong> Yüklediğiniz fotoğraflar, kabartma portre işçiliğine teknik olarak elverişli olup olmadığı yönünden üretim ekibimizce incelenir. Çözünürlüğün yetersiz olması, yüzün kapalı, gölgede veya profilden okunamaz durumda bulunması, açıların rehberimize uymaması ya da görselin sanatsal işçiliğe imkân vermemesi hâlinde tasarımınızı hakkıyla üretemeyiz.</p><p><strong>Tek taraflı fesih hakkımız.</strong> Bu hâllerde MonetArts, siparişi tek taraflı olarak feshetme hakkını saklı tutar. Fesih bir yaptırım değildir; sanatımızı icra edemeyeceğimiz gerekçesine dayanır. Öncelikle sizinle iletişime geçilir ve yeni fotoğraf gönderme imkânı tanınır.</p><p><strong>Bedelin iadesi.</strong> 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği'nin 16. maddesi uyarınca, siparişin tarafımızca ifa edilememesi hâlinde sözleşme feshedilir; tahsil edilen tüm bedel ve varsa teslim masrafları, fesih bildiriminden itibaren <strong>en geç 14 gün içinde</strong> hiçbir kesinti yapılmaksızın ödeme yönteminize iade edilir. Kişiye özel üretilen ürünlerde cayma hakkının bulunmaması (Yönetmelik m. 15/1-b) bu iade yükümlülüğümüzü ortadan kaldırmaz.</p><p><strong>Üretime geçildikten sonra.</strong> Kalıp ve kabartma işçiliği başladıktan sonra fotoğraf kaynaklı fesih gündeme gelmez; uygunluk incelemesi üretim öncesinde tamamlanır.</p>",
           "groupId": "photos"
         },
         {
@@ -1923,14 +2093,6 @@
           "required": false,
           "defaultValue": "Hediye notu, teslimat tercihi veya üretim ekibimize iletmek istediğiniz bir detay varsa buraya yazabilirsiniz.",
           "groupId": "note"
-        },
-        {
-          "name": "step4Num",
-          "displayName": "4. Adım Numarası",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "04 — Mühür",
-          "groupId": "step4"
         },
         {
           "name": "step4Title",
@@ -2062,10 +2224,10 @@
         },
         {
           "name": "trust4",
-          "displayName": "Güven Rozeti 4",
+          "displayName": "Güven 4 · 1. satır",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "↩ Ürünlerimiz kişiye özel / sipariş üzerine elde üretildiğinden dolayı iade ve değişim kabul edilmemektedir.",
+          "defaultValue": "↩ Ürünlerimiz size özel üretildiğinden cayma hakkı bulunmamaktadır.",
           "groupId": "step4"
         },
         {
@@ -2121,7 +2283,7 @@
           "displayName": "Sertifika Butonu",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Sertifikayı Keseye At ❦",
+          "defaultValue": "Hediye Sertifikası Satın Al ✦",
           "groupId": "gift"
         },
         {
@@ -2257,7 +2419,7 @@
           "displayName": "Rehber Maddeleri",
           "type": "RICH_TEXT",
           "required": false,
-          "defaultValue": "<h4>1. Tam Profil Çekimi (90°)</h4><p><em>Açıklama:</em> Kamerayı yüzünüzün tam yan tarafına, tam 90 derecelik açı yapacak şekilde konumlandırın.</p><p><em>Detay:</em> Yüzünüzün yalnızca tek bir profili görünmeli, diğer gözünüz veya yüzünüzün diğer yarısı kadraja girmemelidir. Burun köprüsü, çene hattı ve kulak yapısı tamamen net olmalıdır.</p><h4>2. Yarım Profil / Çapraz Çekim (60°)</h4><p><em>Açıklama:</em> Kamerayı tam yan profilinizden hafifçe öne doğru kaydırarak 60 derecelik bir açıyla konumlandırın.</p><p><em>Detay:</em> Yüzün yan profili baskın kalmakla birlikte, arka tarafta kalan gözün kirpik çizgisi veya göz çevresi hafifçe görünmeye başlamalıdır.</p><h4>3. Üç Çeyrek Çekim (45°)</h4><p><em>Açıklama:</em> Kamerayı yüzünüzün tam karşısı ile yan profili arasındaki tam orta noktaya (45 derece) getirin.</p><p><em>Detay:</em> Yüzün hem ön tarafı hem de yan profili dengeli şekilde görünür; hafif çapraz duruş korunur.</p><h4>Yükleme Sırası</h4><p><em>Favori 1:</em> En beğendiğiniz fotoğrafı ilk sıraya yükleyin.</p><p><em>Favori 2 ve 3:</em> Ardından diğer iki kareyi beğeni sıranıza göre yükleyin. Üç fotoğraf birlikte 90°, 60° ve 45° açılarını kapsamalıdır.</p><h4>Dikkat Edilmesi Gereken Ortak Kurallar</h4><p><em>Kamera Yüksekliği:</em> Tüm çekimler tam göz hizasından yapılmalıdır.</p><p><em>Saç ve Aksesuar:</em> Saçlarınızı arkada toplayarak kulak, boyun ve çene hattınızı tamamen açıkta bırakın.</p><p><em>Makyaj ve Filtre:</em> Filtre ve ağır makyaj kullanmayın.</p>",
+          "defaultValue": "<h4>1. Tam Profil Çekimi (90°)</h4><p><em>Açıklama:</em> Kamerayı yüzünüzün tam yan tarafına, tam 90 derecelik açı yapacak şekilde konumlandırın.</p><p><em>Detay:</em> Yüzünüzün yalnızca tek bir profili görünmeli, diğer gözünüz veya yüzünüzün diğer yarısı kadraja girmemelidir. Burun köprüsü, çene hattı ve kulak yapısı tamamen net olmalıdır.</p><h4>2. Yarım Profil / Çapraz Çekim (60°)</h4><p><em>Açıklama:</em> Kamerayı tam yan profilinizden hafifçe öne doğru kaydırarak 60 derecelik bir açıyla konumlandırın.</p><p><em>Detay:</em> Yüzün yan profili baskın kalmakla birlikte, arka tarafta kalan gözün kirpik çizgisi veya göz çevresi hafifçe görünmeye başlamalıdır. Yüzdeki derinlik ve elmacık kemiği kavisini yakalamak için kritiktir.</p><h4>3. Üç Çeyrek Çekim (45°)</h4><p><em>Açıklama:</em> Kamerayı yüzünüzün tam karşısı ile yan profili arasındaki tam orta noktaya (45 derece) getirin.</p><p><em>Detay:</em> Yüzün hem ön tarafı hem de yan profili dengeli şekilde görünür. Arka taraftaki göz ve kaş net bir şekilde kadraja girer ancak yüz tamamen karşıya bakmaz, hafif çapraz duruş korunur.</p><h4>Yükleme Sırası</h4><p><em>Favori 1:</em> En beğendiğiniz fotoğrafı ilk sıraya yükleyin.</p><p><em>Favori 2 ve 3:</em> Ardından diğer iki kareyi beğeni sıranıza göre yükleyin. Üç fotoğraf birlikte yukarıdaki 90°, 60° ve 45° açılarını kapsamalıdır. Uygun bulunan portreniz sikke kolyenize işlenecektir.</p><h4>Dikkat Edilmesi Gereken Ortak Kurallar</h4><p><em>Kamera Yüksekliği:</em> Tüm çekimler tepeden veya aşağıdan değil, tam göz hizasından yapılmalıdır.</p><p><em>Saç ve Aksesuar:</em> Saçlarınızı arkada toplayarak kulak, boyun ve çene hattınızı tamamen açıkta bırakın.</p><p><em>Makyaj ve Filtre:</em> Yüz hatlarının doğal ışık/gölge derinliğini bozmamak için filtre ve ağır makyaj kullanmayın.</p>",
           "groupId": "guide"
         },
         {
@@ -2515,46 +2677,6 @@
           "groupId": "faces"
         },
         {
-          "name": "chainLabel",
-          "displayName": "Etiket",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "Zincir Uzunluğu",
-          "groupId": "chain"
-        },
-        {
-          "name": "chainSub",
-          "displayName": "Alt Metin",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "Kolye zinciri ürüne dâhildir; boy tercihinizi seçin.",
-          "groupId": "chain"
-        },
-        {
-          "name": "chain50Text",
-          "displayName": "50 cm",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "50 cm",
-          "groupId": "chain"
-        },
-        {
-          "name": "chain55Text",
-          "displayName": "55 cm",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "55 cm",
-          "groupId": "chain"
-        },
-        {
-          "name": "chain60Text",
-          "displayName": "60 cm",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "60 cm",
-          "groupId": "chain"
-        },
-        {
           "name": "dirModalTitle",
           "displayName": "Başlık",
           "type": "TEXT",
@@ -2667,14 +2789,6 @@
           "groupId": "options"
         },
         {
-          "name": "optChain",
-          "displayName": "Zincir Uzunluğu",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "Zincir",
-          "groupId": "options"
-        },
-        {
           "name": "titleAsH1",
           "displayName": "Başlığı H1 yap",
           "type": "BOOLEAN",
@@ -2778,7 +2892,7 @@
           "displayName": "Roma Alt Metni",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Anıt Yazısı · Cinzel",
+          "defaultValue": "Anıt Yazısı · Capitalis",
           "groupId": "giftNote"
         },
         {
@@ -2803,14 +2917,6 @@
           "type": "TEXT",
           "required": false,
           "defaultValue": "Sikkenizde bu seri yok",
-          "groupId": "giftNote"
-        },
-        {
-          "name": "gnUvLabel",
-          "displayName": "UV Düğmesi Etiketi",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "Gece modu (UV ışık)",
           "groupId": "giftNote"
         },
         {
@@ -3014,14 +3120,6 @@
           "groupId": "giftNote"
         },
         {
-          "name": "gnSavedUvText",
-          "displayName": "Kaydedildi UV Eki",
-          "type": "TEXT",
-          "required": false,
-          "defaultValue": "· UV",
-          "groupId": "giftNote"
-        },
-        {
           "name": "gnSavedToast",
           "displayName": "Kaydedildi Bildirimi",
           "type": "TEXT",
@@ -3084,6 +3182,475 @@
           "required": false,
           "defaultValue": "Siparişe devam etmek için hediye notu parşömeninizi seçip notunuzu kaydedin.",
           "groupId": "giftNote"
+        },
+        {
+          "name": "sizeLabel",
+          "displayName": "Boyut Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Boyut",
+          "groupId": "size"
+        },
+        {
+          "name": "size22Title",
+          "displayName": "22 mm Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "22 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "size22Sub",
+          "displayName": "22 mm Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Çap Ø 22 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "size26Title",
+          "displayName": "26 mm Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "26 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "size26Sub",
+          "displayName": "26 mm Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Çap Ø 26 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "size32Title",
+          "displayName": "32 mm Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "32 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "size32Sub",
+          "displayName": "32 mm Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Çap Ø 32 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "specSilver26",
+          "displayName": "Gümüş Gramaj · 26 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "5–7 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "spec14k26",
+          "displayName": "14K Gramaj · 26 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "7–9 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "spec22k26",
+          "displayName": "22K Gramaj · 26 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "9–11 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "specSilver22",
+          "displayName": "Gümüş Gramaj · 22 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "4–6 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "spec14k22",
+          "displayName": "14K Gramaj · 22 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "5–7 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "spec22k22",
+          "displayName": "22K Gramaj · 22 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "8–10 gr",
+          "groupId": "size"
+        },
+        {
+          "name": "coinDiameter26",
+          "displayName": "Çap · 26 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Ø 26 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "coinDiameter22",
+          "displayName": "Çap · 22 mm",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Ø 22 mm",
+          "groupId": "size"
+        },
+        {
+          "name": "chainNote",
+          "displayName": "Zincir Notu",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "925 Ayar Gümüş kolyelerde gümüş zincir, 14 Ayar ve 22 Ayar Altın kolyelerde altın kaplama pirinç zincir fiyata dâhildir.",
+          "groupId": "step1"
+        },
+        {
+          "name": "redeemUsedText",
+          "displayName": "Sertifika Kullanıldı Mesajı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Sertifikanız kullanıldı — tasarımınız ücretsiz olarak kesenize eklendi.",
+          "groupId": "gift"
+        },
+        {
+          "name": "redeemUsedToast",
+          "displayName": "Sertifika Kullanıldı Bildirimi",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "✦ Sertifikanız kullanıldı — ücretsiz olarak kesenize eklendi",
+          "groupId": "gift"
+        },
+        {
+          "name": "misirMGold22",
+          "displayName": "Mısır · Bay · Altın · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirFGold22",
+          "displayName": "Mısır · Bayan · Altın · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirMSilver22",
+          "displayName": "Mısır · Bay · Gümüş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirFSilver22",
+          "displayName": "Mısır · Bayan · Gümüş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliMGoldNosarik22",
+          "displayName": "Osmanlı · Bay · Altın · Açık Baş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliFGoldNosarik22",
+          "displayName": "Osmanlı · Bayan · Altın · Açık Baş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliMSilverNosarik22",
+          "displayName": "Osmanlı · Bay · Gümüş · Açık Baş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliFSilverNosarik22",
+          "displayName": "Osmanlı · Bayan · Gümüş · Açık Baş · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirMGoldLeft22",
+          "displayName": "Mısır · Bay · Altın · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirFGoldLeft22",
+          "displayName": "Mısır · Bayan · Altın · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirMSilverLeft22",
+          "displayName": "Mısır · Bay · Gümüş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "misirFSilverLeft22",
+          "displayName": "Mısır · Bayan · Gümüş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliMGoldNosarikLeft22",
+          "displayName": "Osmanlı · Bay · Altın · Açık Baş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliFGoldNosarikLeft22",
+          "displayName": "Osmanlı · Bayan · Altın · Açık Baş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliMSilverNosarikLeft22",
+          "displayName": "Osmanlı · Bay · Gümüş · Açık Baş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliFSilverNosarikLeft22",
+          "displayName": "Osmanlı · Bayan · Gümüş · Açık Baş · Sola Bakan · 22 mm",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "art22"
+        },
+        {
+          "name": "osmanliMGoldLeft",
+          "displayName": "Osmanlı · Bay · Altın · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliFGoldLeft",
+          "displayName": "Osmanlı · Bayan · Altın · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliMSilverLeft",
+          "displayName": "Osmanlı · Bay · Gümüş · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliFSilverLeft",
+          "displayName": "Osmanlı · Bayan · Gümüş · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliMGoldNosarikLeft",
+          "displayName": "Osmanlı · Bay · Altın · Sarıksız · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliFGoldNosarikLeft",
+          "displayName": "Osmanlı · Bayan · Altın · Sarıksız · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliMSilverNosarikLeft",
+          "displayName": "Osmanlı · Bay · Gümüş · Sarıksız · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "osmanliFSilverNosarikLeft",
+          "displayName": "Osmanlı · Bayan · Gümüş · Sarıksız · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artOsmanli"
+        },
+        {
+          "name": "misirMGoldLeft",
+          "displayName": "Mısır · Bay · Altın · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artMisir"
+        },
+        {
+          "name": "misirFGoldLeft",
+          "displayName": "Mısır · Bayan · Altın · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artMisir"
+        },
+        {
+          "name": "misirMSilverLeft",
+          "displayName": "Mısır · Bay · Gümüş · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artMisir"
+        },
+        {
+          "name": "misirFSilverLeft",
+          "displayName": "Mısır · Bayan · Gümüş · Sola Bakan",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artMisir"
+        },
+        {
+          "name": "romaMonogramMask",
+          "displayName": "Roma · MA Darphane Mührü (maske)",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artRoma"
+        },
+        {
+          "name": "revRomaGold",
+          "displayName": "Roma · Klasik Arka Yüz · Altın",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "revRomaSilver",
+          "displayName": "Roma · Klasik Arka Yüz · Gümüş",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "revOsmanliGold",
+          "displayName": "Osmanlı · Klasik Arka Yüz · Altın",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "revOsmanliSilver",
+          "displayName": "Osmanlı · Klasik Arka Yüz · Gümüş",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "revMisirGold",
+          "displayName": "Mısır · Klasik Arka Yüz · Altın",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "revMisirSilver",
+          "displayName": "Mısır · Klasik Arka Yüz · Gümüş",
+          "type": "IMAGE",
+          "required": false,
+          "groupId": "artReverse"
+        },
+        {
+          "name": "previewNote",
+          "displayName": "Önizleme Etiketi (sikkenin altında)",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Önizleme",
+          "groupId": "preview"
+        },
+        {
+          "name": "platingInfoAria",
+          "displayName": "Kaplama 'i' düğmesi erişilebilir adı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kaplama bakımı hakkında bilgi",
+          "groupId": "step1"
+        },
+        {
+          "name": "plateCareTitle",
+          "displayName": "Kaplama Bakımı balonu · Başlık",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kaplama Bakımı",
+          "groupId": "step1"
+        },
+        {
+          "name": "plateCareBody",
+          "displayName": "Kaplama Bakımı balonu · Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Takınızda kullanılan yüksek mikronlu altın kaplama, zamanla ve tene temas ettikçe doğal bir patinaya dönüşebilir. Ürünlerimizin üzerindeki altın vermeil / kaplama katmanının ömrünü uzatmak için takınızı parfüm, krem, deniz suyu ve sert kimyasallardan uzak tutmanızı öneririz.",
+          "groupId": "step1"
+        },
+        {
+          "name": "calloutCloseLabel",
+          "displayName": "Bilgi balonu · Kapat düğmesi erişilebilir adı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kapat",
+          "groupId": "step1"
+        },
+        {
+          "name": "dirMoreText",
+          "displayName": "Portre yönü balonu · Pencereyi açan bağlantı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Tarihçeyi oku →",
+          "groupId": "dirModal"
+        },
+        {
+          "name": "trust4Line2",
+          "displayName": "Güven 4 · 2. satır",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Bizden kaynaklı üretim hatalarında iade, onarım veya yeniden üretim hakkınız saklıdır.",
+          "groupId": "step4"
+        },
+        {
+          "name": "photoSubBack",
+          "displayName": "Fotoğraf alt metni (2. yüz)",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "3 açı",
+          "groupId": "photos"
+        },
+        {
+          "name": "glyphGuideAlt",
+          "displayName": "Hiyeroglif rehberi görsel alt metni",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Mısır hiyeroglif alfabesi",
+          "groupId": "faces"
+        },
+        {
+          "name": "pgImageAlt",
+          "displayName": "Rehber görseli alt metni",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Portre çekim açıları — 45°, 60°, 90°",
+          "groupId": "guide"
         }
       ],
       "propGroups": [
@@ -3160,10 +3727,6 @@
           "name": "Adım 4 · Stil Testi"
         },
         {
-          "id": "chain",
-          "name": "Zincir Uzunluğu"
-        },
-        {
           "id": "dirModal",
           "name": "Portre Yönü Penceresi"
         },
@@ -3171,6 +3734,21 @@
           "id": "giftNote",
           "name": "Hediye Notu",
           "description": "Referans v3 hediye notu parşömeni"
+        },
+        {
+          "id": "size",
+          "name": "Adım 1 · Boyut",
+          "description": "22 / 26 / 32 mm kartları; ürün Boyut varyantı taşıyorsa görünür"
+        },
+        {
+          "id": "art22",
+          "name": "Sikke Görselleri · 22 mm",
+          "description": "22 mm'ye özel görseller (Roma 22 mm büstsüz görselleri kullanır)"
+        },
+        {
+          "id": "artReverse",
+          "name": "Arka Yüz Görselleri",
+          "description": "2. yüz tasarlanmazsa arka yüzde serinin klasik arka yüzü (1. yüzün serisine göre)"
         }
       ]
     },
@@ -4174,6 +4752,24 @@
           "type": "IMAGE",
           "required": false,
           "groupId": "summary"
+        },
+        {
+          "name": "singleFaceText",
+          "displayName": "22 mm Tek Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm satırının meta metni: Ø 22 mm · Tek yüz",
+          "defaultValue": "Ø 22 mm · Tek yüz",
+          "groupId": "line"
+        },
+        {
+          "name": "doubleFaceText",
+          "displayName": "22 mm Çift Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm satırının meta metni: Ø 22 mm · Çift yüz",
+          "defaultValue": "Ø 22 mm · Çift yüz",
+          "groupId": "line"
         }
       ],
       "propGroups": [
@@ -4316,7 +4912,7 @@
           "displayName": "Üst Başlık",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "✦ MonetArts Collections ✦",
+          "defaultValue": "✦ MonetArts ✦",
           "groupId": "content"
         },
         {
@@ -4436,7 +5032,7 @@
           "displayName": "KVKK Onay Metni ({link} = bağlantı)",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "İlettiğim bilgilerin talebimin yanıtlanması amacıyla işlenmesine, {link} kapsamında onay veriyorum.",
+          "defaultValue": "Kişisel verilerimin işlenmesine ilişkin {link}'ni okudum.",
           "groupId": "consent"
         },
         {
@@ -4569,7 +5165,7 @@
           "displayName": "E-posta",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "hello@monetartscollections.com",
+          "defaultValue": "hello@monetarts.com",
           "groupId": "info"
         },
         {
@@ -4601,7 +5197,7 @@
           "displayName": "Adres",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Selçuklu / Konya",
+          "defaultValue": "Meram / Konya",
           "groupId": "info"
         },
         {
@@ -4617,7 +5213,7 @@
           "displayName": "Çalışma Saatleri",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Salı – Cumartesi 11:00 – 19:00",
+          "defaultValue": "Salı – Cumartesi 11–19",
           "groupId": "info"
         },
         {
@@ -4690,6 +5286,27 @@
           "type": "TEXT",
           "required": false,
           "groupId": "bespokeAlert"
+        },
+        {
+          "name": "cancelLink",
+          "displayName": "Vazgeç Bağlantısı",
+          "type": "LINK",
+          "required": false,
+          "defaultValue": {
+            "linkType": "PAGE",
+            "label": "Vazgeç",
+            "pageType": "INDEX",
+            "subLinks": []
+          },
+          "groupId": "messages"
+        },
+        {
+          "name": "messageSignature",
+          "displayName": "Mesaj İmzası (mesajın sonuna eklenir)",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "— MonetArts iletişim formu",
+          "groupId": "messages"
         }
       ],
       "propGroups": [
@@ -4975,7 +5592,7 @@
           "displayName": "KVKK Onay Metni ({link} = bağlantı)",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "İlettiğim bilgilerin talebimin yanıtlanması amacıyla işlenmesine, {link} kapsamında onay veriyorum.",
+          "defaultValue": "Kişisel verilerimin işlenmesine ilişkin {link}'ni okudum.",
           "groupId": "consent"
         },
         {
@@ -5205,7 +5822,7 @@
           "displayName": "Ad Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Ad *",
+          "defaultValue": "Ad",
           "groupId": "fields"
         },
         {
@@ -5213,7 +5830,7 @@
           "displayName": "Soyad Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Soyad *",
+          "defaultValue": "Soyad",
           "groupId": "fields"
         },
         {
@@ -5221,7 +5838,7 @@
           "displayName": "E-posta Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "E-posta Adresi *",
+          "defaultValue": "E-posta Adresi",
           "groupId": "fields"
         },
         {
@@ -5261,7 +5878,7 @@
           "displayName": "Sosyal Medya Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Sosyal Medya Hesabı *",
+          "defaultValue": "Sosyal Medya Hesabı",
           "groupId": "fields"
         },
         {
@@ -5277,7 +5894,7 @@
           "displayName": "Lokasyon Etiketi",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Hedef Kitle Lokasyonu *",
+          "defaultValue": "Hedef Kitle Lokasyonu",
           "groupId": "fields"
         },
         {
@@ -5309,7 +5926,7 @@
           "displayName": "KVKK Onay Metni ({link} = bağlantı)",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Başvurumun değerlendirilmesi amacıyla ilettiğim bilgilerin {link} kapsamında işlenmesine onay veriyorum.",
+          "defaultValue": "Kişisel verilerimin işlenmesine ilişkin {link}'ni okudum.",
           "groupId": "consent"
         },
         {
@@ -5420,6 +6037,22 @@
           "required": false,
           "defaultValue": "",
           "groupId": "appearance"
+        },
+        {
+          "name": "firstNamePlaceholder",
+          "displayName": "Ad Yer Tutucu",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Adınız",
+          "groupId": "fields"
+        },
+        {
+          "name": "lastNamePlaceholder",
+          "displayName": "Soyad Yer Tutucu",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Soyadınız",
+          "groupId": "fields"
         }
       ],
       "propGroups": [
@@ -7973,6 +8606,24 @@
           "groupId": "nav",
           "description": "Kapalıyken menüde ve Hesabım özetinde Favoriler görünmez",
           "defaultValue": false
+        },
+        {
+          "name": "singleFaceText",
+          "displayName": "22 mm Tek Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm sipariş satırının meta metni: Ø 22 mm · Tek yüz",
+          "defaultValue": "Ø 22 mm · Tek yüz",
+          "groupId": "orderDetail"
+        },
+        {
+          "name": "doubleFaceText",
+          "displayName": "22 mm Çift Yüz Metni",
+          "type": "TEXT",
+          "required": false,
+          "description": "22 mm sipariş satırının meta metni: Ø 22 mm · Çift yüz",
+          "defaultValue": "Ø 22 mm · Çift yüz",
+          "groupId": "orderDetail"
         }
       ],
       "propGroups": [

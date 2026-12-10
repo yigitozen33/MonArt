@@ -22,15 +22,26 @@
   align-items: center;
   text-align: center;
 }
-.hero__eyebrow { margin-bottom: 28px; }
+.hero__eyebrow { margin-bottom: 40px; }
+/* referans v4: gece nabzı .72 opaklığa iner (gündüz .9 — global .mon-glow-text) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.mon-night .hero__eyebrow { animation-name: hero-glow-pulse-night; }
+}
+@keyframes hero-glow-pulse-night {
+  0%, 100% { background-position: 0% 50%; opacity: .72; }
+  50%      { background-position: 100% 50%; opacity: 1; }
+}
 
 /* Başlık: logotype görseli ya da metin */
 .hero__title { margin: 0 0 22px; color: var(--heading); }
-.hero__logo { margin: 8px 0 26px; width: 100%; line-height: 0; font-size: 0; }
+/* referans v4: logotype 66.2vw (tavan yok), üst 56px, alt 34px; ≤720 96vw, 4px / 22px.
+   Kapsayıcıdan geniş olabildiği için negatif yatay margin ile ortalanır. */
+.hero__logo { margin: 56px 0 34px; width: 100%; line-height: 0; font-size: 0; }
 .hero__logo-wrap {
   position: relative;
-  display: inline-block;
-  width: min(66vw, 980px);
+  display: block;
+  width: 66.2vw;
+  margin-inline: calc((100% - 66.2vw) / 2);
   line-height: 0;
 }
 .hero__logo-img { display: block; width: 100%; height: auto; }
@@ -58,18 +69,19 @@
   color: var(--gold);
 }
 /* gündüz dik ve ince (.mon-editorial italiğini yerelde geçer); gece italik */
-.hero__desc { margin: 0 auto 40px; font-style: normal; font-weight: 300; letter-spacing: 0.012em; text-wrap: pretty; }
+.hero__desc { margin: 0 auto 22px; font-style: normal; font-weight: 300; letter-spacing: 0.012em; text-wrap: pretty; }
 .hero.mon-night .hero__desc { font-style: italic; font-weight: 400; letter-spacing: normal; }
 
 /* Seri kartları — alt bileşenler bu kabın doğrudan çocuklarıdır */
 .hero__cards {
   width: 100%;
   max-width: var(--w-grid, 1200px);
-  margin: 0 auto 32px;
+  margin: 0 auto 30px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 28px;
 }
+.hero.mon-night .hero__cards { margin-bottom: 24px; }
 .hero__cards > :nth-child(3n+2) .series-card__coin { animation-delay: -2s; }
 .hero__cards > :nth-child(3n+3) .series-card__coin { animation-delay: -4s; }
 
@@ -101,11 +113,17 @@
 
 @media (max-width: bp(5pw2fQi7Yr)) {
   .hero { padding: 32px var(--gutter-m, 16px) 24px; }
-  .hero__eyebrow { margin-bottom: 18px; }
-  .hero__logo-wrap { width: 92vw; }
-  .hero__desc { font-size: 13.5px; line-height: 1.6; margin-bottom: 28px; }
+  .hero__desc { font-size: 13.5px; line-height: 1.6; margin-bottom: 14px; }
+  .hero.mon-night .hero__cards { margin-bottom: 18px; }
   .hero__ctas { flex-direction: column; width: 100%; max-width: 320px; }
 }
 @media (max-width: bp(si9uMMi7m4)) {
   .hero__cards { grid-template-columns: minmax(0, 400px); justify-content: center; gap: 14px; }
+  .hero.mon-night .hero__cards { margin-bottom: 22px; }
+}
+@media (max-width: 720px) {
+  .hero__logo { margin: 4px 0 22px; }
+  .hero__logo-wrap { width: 96vw; margin-inline: calc((100% - 96vw) / 2); }
+  .hero__desc { max-width: 92%; }
+  .hero__cards, .hero.mon-night .hero__cards { margin-bottom: 18px; }
 }

@@ -7,7 +7,7 @@ import { lineThumbFor, LineThumb } from "./coin-thumbs";
 import type { AccountTexts } from "./account-texts";
 
 export function summaryTexts(t: AccountTexts): CartSummaryTexts {
-  return { frontLabel: t.frontLabel, backLabel: t.backLabel, platingLabel: t.platingLabel, yesText: t.yesText, filesText: "" };
+  return { frontLabel: t.frontLabel, backLabel: t.backLabel, platingLabel: t.platingLabel, singleFaceText: t.singleFaceText, doubleFaceText: t.doubleFaceText, yesText: t.yesText, filesText: "" };
 }
 
 export function summarizeOrderLine(item: IkasOrderLineItem, t: AccountTexts): CartLineSummary {

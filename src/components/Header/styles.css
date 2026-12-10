@@ -13,6 +13,8 @@
   --lang-opt-active: #1A1105;
   --lang-opt-hover-bg: rgba(212,175,55,0.16);
   --lang-opt-active-bg: rgba(212,175,55,0.12);
+  /* Kese ve mobil menü arka planı: gündüz açık kahve sis (referans body.theme-day .cart-drawer__backdrop) */
+  --mon-modal-scrim: rgba(60,44,12,0.34);
   position: relative;
   z-index: var(--z-header, 500);
   width: 100%;
@@ -31,8 +33,25 @@
   --lang-opt-active: var(--gold-light);
   --lang-opt-hover-bg: rgba(201,168,76,0.12);
   --lang-opt-active-bg: rgba(201,168,76,0.1);
+  /* Gece: referans saydamlığı (.7); ton R3 kararıyla 2,2,5 tabanında kalır */
+  --mon-modal-scrim: rgba(2,2,5,0.7);
 }
 .mon-header.is-sticky { position: sticky; top: 0; }
+
+/* ---- Grain katmanı (referans .bg-grain): ekranı kaplar, tıklamayı geçirir.
+   Opaklık/karışım global .mon-grain token'larından: gündüz .04 multiply, gece .22 overlay. ---- */
+.mon-header__grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.mon-header.mon-night .mon-header__grain { z-index: 9999; }
+/* Gündüz: referansta grain body düzeyinde z-index -1, yani opak section zeminlerinin ARKASINDA kalır ve görünmez.
+   Bizde katman Header'ın stacking context'inde (z 500) olduğu için -1 tüm section'ların üstüne biner ve multiply
+   yalnız Header içiyle karışır; referansla aynı sonuç için gündüzde çizilmez. */
+.mon-header:not(.mon-night) .mon-header__grain { display: none; }
 
 /* Gece: koyu cam + ince çizgi. Gündüz: hafif beyaz cam + beyaz çizgi + bronz gölge. */
 .mon-header__bar {
@@ -163,6 +182,11 @@
 .mon-header__circle:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); }
 .mon-header.mon-night .mon-header__circle { color: var(--gold); }
 .mon-header.mon-night .mon-header__circle:hover { color: var(--gold-light); }
+/* Tema düğmesi (referans .theme-toggle): gündüz hover koyu bronz, gece çerçeve .35 */
+.mon-header:not(.mon-night) .mon-header__theme { border-color: rgba(122,90,16,0.4); color: #5A4310; }
+.mon-header:not(.mon-night) .mon-header__theme:hover { background: rgba(122,90,16,0.08); color: #3E2E08; }
+.mon-header.mon-night .mon-header__theme { border-color: rgba(201,168,76,0.35); }
+.mon-header.mon-night .mon-header__theme:hover { background: rgba(201,168,76,0.08); }
 
 /* ---- Nav ---- */
 .mon-header__nav {
@@ -247,7 +271,7 @@
   font-family: var(--f-ui);
   font-size: var(--fs-nav, 10px);
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   color: var(--gold);
   text-decoration: none;
   border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
@@ -269,6 +293,7 @@
   flex-shrink: 0;
   width: 42px;
   height: 42px;
+  margin-left: 10px;
   padding: 0;
   border-radius: var(--r-pill);
   background: rgba(201,168,76,0.06);
@@ -287,6 +312,8 @@
   position: absolute;
   top: -4px;
   right: -4px;
+  line-height: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
 .mon-header__burger { display: none; }
 
@@ -301,7 +328,13 @@
   transition: visibility 0s linear var(--dur-slow);
 }
 .mon-menu.is-open { pointer-events: auto; visibility: visible; transition: visibility 0s; }
-.mon-menu__backdrop { opacity: 0; transition: opacity var(--dur) ease; }
+.mon-menu__backdrop {
+  background: var(--mon-modal-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
 .mon-menu.is-open .mon-menu__backdrop { opacity: 1; }
 /* global .mon-drawer.is-open panelin kendisini bekliyor; is-open kapsayıcıda olduğu için panel burada açılır. */
 .mon-menu.is-open .mon-menu__panel { transform: none; }
@@ -353,12 +386,43 @@
     gap: 12px;
   }
   .mon-header__logo { transform: none; }
-  .mon-header__actions { gap: 10px; }
   .mon-header__nav { display: none; }
   .mon-header__burger { display: inline-flex; }
-  .mon-header__cart { width: 38px; height: 38px; }
+}
+
+/* referans ≤720px: kese 38px, ikon 18px, sol boşluk 6px */
+@media (max-width: 720px) {
+  .mon-header__cart { width: 38px; height: 38px; margin-left: 6px; }
   .mon-header .mon-header__cart .mon-icon { width: 18px; height: 18px; }
 }
+@media (max-width: bp(5Xmvk6D0gV)) {
+  .mon-header__cta { padding: 6px 12px; font-size: 11px; }
+}
+/* Referansta mobilde de 16px aralık; bizde fazladan hesap ve menü düğmesi var.
+   Çok dar ekranda (<390px) küme logoya taşmasın diye aralık daralır. */
+@media (max-width: 389px) {
+  .mon-header__actions { gap: 10px; }
+}
+
+/* ===== Kese çekmecesi — gece yüzeyleri (referans .cart-drawer*, .cart-item*, .cart-empty) =====
+   Alt bileşen .mon-night bağlamını göremediği için burada; gündüz tabanı CartDrawer/CartLine CSS'inde. */
+.mon-header.mon-night .kese__panel {
+  background: linear-gradient(180deg, #0c0c14 0%, #07070d 100%);
+  border-left-color: rgba(201,168,76,0.28);
+  box-shadow: -30px 0 80px -20px rgba(0,0,0,0.9), inset 1px 0 0 rgba(201,168,76,0.08);
+}
+.mon-header.mon-night .kese__head { background: transparent; border-bottom-color: rgba(201,168,76,0.14); }
+.mon-header.mon-night .kese__foot { background: rgba(7,7,13,0.5); border-top-color: rgba(201,168,76,0.18); }
+.mon-header.mon-night .kese__empty-text { color: rgba(190,184,170,0.55); }
+.mon-header.mon-night .kese__empty-hint { color: rgba(190,184,170,0.4); }
+.mon-header.mon-night .kese .cart-line { border-bottom: 1px dashed rgba(201,168,76,0.12); }
+.mon-header.mon-night .kese .cart-line:last-child { border-bottom: none; }
+.mon-header.mon-night .kese .cart-line__title { color: var(--gold-light); }
+.mon-header.mon-night .kese .cart-line__meta { color: rgba(190,184,170,0.55); }
+.mon-header.mon-night .kese .cart-line__price-now { color: #e9deb2; }
+/* Kaldır "×" gece (referans .cart-item__rm) */
+.mon-header.mon-night .kese .cart-line__remove { color: rgba(190,184,170,0.5); }
+.mon-header.mon-night .kese .cart-line__remove:hover:not(:disabled) { color: #e9cfa3; }
 
 @media (prefers-reduced-motion: reduce) {
   .mon-logo-flip, .mon-header__chev, .mon-menu__backdrop { transition: none; }

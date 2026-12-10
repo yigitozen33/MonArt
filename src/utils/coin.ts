@@ -10,9 +10,10 @@ export type MaterialKey = "silver" | "14k" | "22k";
 export type FaceKey = "front" | "back";
 /** Portre yönü: görseller sağa bakar; "left" görseli aynalar (referans v2). */
 export type Direction = "right" | "left";
-export type ChainLength = "50" | "55" | "60";
+/** Sikke çapı (referans v4): 32 mm varsayılan; 22 mm'de isim, tarih, sarık ve büst yok. */
+export type CoinSize = "22" | "26" | "32";
 
-export const CHAIN_LENGTHS: ChainLength[] = ["50", "55", "60"];
+export const SIZES: CoinSize[] = ["22", "26", "32"];
 
 export const SERIES: Series[] = ["roma", "osmanli", "misir"];
 export const MATERIALS: MaterialKey[] = ["silver", "14k", "22k"];
@@ -26,14 +27,14 @@ export interface SeriesRule {
   bustOpt: boolean;
   /** Sarık seçeneği (Osmanlı) */
   sarikOpt: boolean;
-  /** Canvas yazı motoru */
-  engine: "arc" | "side" | "none";
+  /** Canvas yazı motoru: Roma yay, Osmanlı yan yay, Mısır dış bantta kabartma hiyeroglif (referans v4) */
+  engine: "arc" | "side" | "glyph" | "none";
 }
 
 export const SERIES_RULES: Record<Series, SeriesRule> = {
   roma: { limit: 20, dateOn: true, bustOpt: true, sarikOpt: false, engine: "arc" },
   osmanli: { limit: 20, dateOn: false, bustOpt: false, sarikOpt: true, engine: "side" },
-  misir: { limit: 15, dateOn: false, bustOpt: false, sarikOpt: false, engine: "none" },
+  misir: { limit: 20, dateOn: false, bustOpt: false, sarikOpt: false, engine: "glyph" },
 };
 
 export interface FaceState {
@@ -75,12 +76,19 @@ export function is22kLook(m: MaterialKey, plated: boolean): boolean {
 
 /** Varyant değeri / seçenek etiketi → materyal anahtarı. */
 export function materialFromLabel(label: string | null | undefined): MaterialKey | null {
-  const s = normalizeKey(label ?? "");
+  // Boyut değerleri ("22 mm") materyal sanılmasın: "mm" ile biten sayılar atılır.
+  const s = normalizeKey(label ?? "").replace(/\b\d+ ?mm\b/g, " ").trim();
   if (!s) return null;
   if (/\b22\b|22k|22 ayar/.test(s)) return "22k";
   if (/\b14\b|14k|14 ayar/.test(s)) return "14k";
   if (/925|gumus|silver|argent/.test(s)) return "silver";
   return null;
+}
+
+/** Varyant değeri / seçenek etiketi → sikke çapı ("22 mm", "Ø 26 mm"); boyut değilse null. */
+export function sizeFromLabel(label: string | null | undefined): CoinSize | null {
+  const m = normalizeKey(label ?? "").match(/\b(22|26|32) ?mm\b/);
+  return m ? (m[1] as CoinSize) : null;
 }
 
 /* ------------------------------------------------------------------ görsel seçimi */
@@ -90,18 +98,59 @@ const SERIES_PREFIX: Record<Series, string> = { roma: "roma", osmanli: "osmanli"
 /**
  * Seçime göre görsel prop anahtarı adayları, öncelik sırasıyla.
  * Ör. Roma · Bay · gümüş · büstsüz → ["romaMSilverNobust", "romaMSilver", "romaMGoldNobust", "romaMGold"]
+ *
+ * Sola bakan yüzde (referans v4 LEFT_OF) her görselin önüne hazır sol karşılığı "…Left" konur; yüklüyse
+ * aynalanmadan çizilir (tuğra/yazı düz kalır, bkz. isReadyLeftKey), yoksa sağ görsel aynalanır.
+ * Roma'nın hazır sol görseli yok, aynalanmaya devam eder.
+ *
+ * 22 mm (referans v4 COIN22): önce "…22" anahtarı, sola bakan yüzde önce hazır sol görsel "…Left22".
+ * Roma 22 mm'de büstsüz, Osmanlı sarıksız görsellerle sunulur. 22 mm görseli yoksa 32 mm görseline düşülür.
  */
-export function artworkCandidates(series: Series, gender: Gender, finish: Finish, bust: boolean, sarik: boolean): string[] {
+export function artworkCandidates(
+  series: Series,
+  gender: Gender,
+  finish: Finish,
+  bust: boolean,
+  sarik: boolean,
+  size: CoinSize = "32",
+  direction: Direction = "right",
+): string[] {
+  const is22 = size === "22";
   const base = SERIES_PREFIX[series] + gender;
   const fin = finish === "silver" ? "Silver" : "Gold";
   const alt = finish === "silver" ? "Gold" : "Silver";
-  const suffix = series === "roma" && !bust ? "Nobust" : series === "osmanli" && !sarik ? "Nosarik" : "";
+  const noBust = series === "roma" && (is22 || !bust);
+  const noSarik = series === "osmanli" && (is22 || !sarik);
+  const suffix = noBust ? "Nobust" : noSarik ? "Nosarik" : "";
+  const readyLeft = direction === "left" && series !== "roma";
   const out: string[] = [];
-  if (suffix) out.push(base + fin + suffix);
-  out.push(base + fin);
-  if (suffix) out.push(base + alt + suffix);
-  out.push(base + alt);
+  if (is22 && series !== "roma") {
+    if (readyLeft) out.push(base + fin + suffix + "Left22");
+    out.push(base + fin + suffix + "22");
+  }
+  const push = (key: string) => {
+    if (readyLeft) out.push(key + "Left");
+    out.push(key);
+  };
+  if (suffix) push(base + fin + suffix);
+  push(base + fin);
+  if (suffix) push(base + alt + suffix);
+  push(base + alt);
   return out;
+}
+
+/**
+ * Klasik arka yüz (referans v4 REVERSE): 2. yüz tasarlanmazsa arka yüzde 1. yüzün serisinin portresiz arka yüzü
+ * (Roma defne/SPQR, Osmanlı tuğra, Mısır Horus'un Gözü). Kaplamasız gümüşte gümüş, diğerlerinde altın görsel.
+ */
+export function reverseCandidates(series: Series, finish: Finish): string[] {
+  const s = "rev" + series.charAt(0).toUpperCase() + series.slice(1);
+  return finish === "silver" ? [s + "Silver", s + "Gold"] : [s + "Gold", s + "Silver"];
+}
+
+/** Hazır sola bakan görsel mi (canvas'ta aynalanmaz). */
+export function isReadyLeftKey(key: string): boolean {
+  return /Left(22)?$/.test(key);
 }
 
 /* ------------------------------------------------------------------ metin */

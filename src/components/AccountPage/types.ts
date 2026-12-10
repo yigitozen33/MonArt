@@ -172,4 +172,8 @@ export interface Props {
   increaseLabel?: string;
   /** Kapalıyken menüde ve Hesabım özetinde Favoriler görünmez */
   showFavorites?: boolean;
+  /** 22 mm sipariş satırının meta metni: Ø 22 mm · Tek yüz */
+  singleFaceText?: string;
+  /** 22 mm sipariş satırının meta metni: Ø 22 mm · Çift yüz */
+  doubleFaceText?: string;
 }

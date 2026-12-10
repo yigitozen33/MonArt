@@ -18,6 +18,14 @@ interface Props {
   onConfirm: () => void;
 }
 
+/** RICH_TEXT gövdesini başlık (h4) gruplarına böler: her grup bir madde (referans v4 .pg-guide__item). */
+function guideItems(html: string): string[] {
+  return (html ?? "")
+    .split(/(?=<h4[\s>])/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
 /** Portre çekim açıları rehberi — fotoğraf seçmeden önce açılır. */
 export default function PhotoGuideModal({ open, title, intro, imageSrc, imageAlt, caption, bodyHtml, cancelText, confirmText, closeLabel, onCancel, onConfirm }: Props) {
   useScrollLock(open);
@@ -47,7 +55,12 @@ export default function PhotoGuideModal({ open, title, intro, imageSrc, imageAlt
             {caption && <figcaption>{caption}</figcaption>}
           </figure>
         )}
-        <div className="pguide__body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+        {/* Tek sütun düz liste; açı maddelerinden (ilk üç) sonraki kural maddeleri üst çizgili (referans v4 .pg-guide__item--rules). */}
+        <div className="pguide__body">
+          {guideItems(bodyHtml).map((item, i) => (
+            <div key={i} className={`pguide__item${i >= 3 ? " pguide__item--rules" : ""}`} dangerouslySetInnerHTML={{ __html: item }} />
+          ))}
+        </div>
         <div className="pguide__actions">
           <button type="button" className="mon-btn mon-btn--outline" onClick={onCancel}>
             {cancelText}

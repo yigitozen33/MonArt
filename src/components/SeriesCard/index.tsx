@@ -21,7 +21,7 @@ function CoinFace({ image, alt, side }: { image?: IkasImage | null; alt: string;
 
 export function SeriesCard(props: Props) {
   const {
-    badge = "N° 01",
+    badge = "Nº 01",
     name = "Roma",
     subtitle = "İmparator Serisi",
     description = "",
@@ -31,6 +31,7 @@ export function SeriesCard(props: Props) {
     backAlt = "",
     link,
     flipLabel = "Çevir",
+    flipAriaLabel = "Sikkeyi çevir",
     seriesKey,
   } = props;
 
@@ -65,6 +66,7 @@ export function SeriesCard(props: Props) {
           type="button"
           className={cx("series-card__flip", flipped && "is-active")}
           aria-pressed={flipped}
+          aria-label={flipAriaLabel || undefined}
           onClick={() => {
             setFlipped((v) => !v);
             setFlipTick((n) => n + 1);

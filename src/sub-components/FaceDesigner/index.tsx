@@ -16,22 +16,24 @@ import {
   validatePhoto,
 } from "../../utils/coin";
 import { cx } from "../../utils/theme-mode";
+import InfoCallout from "../../sub-components/InfoCallout";
 
 export type FaceTexts = Pick<
   SectionProps,
   | "themeLabel" | "seriesRoma" | "seriesOsmanli" | "seriesMisir" | "genderLabel" | "genderMale" | "genderFemale"
-  | "bustTitle" | "bustDesc" | "sarikTitle" | "sarikDesc" | "glyphNoticeTitle" | "glyphNoticeText" | "glyphGuideLabel" | "glyphGuideSub"
+  | "bustTitle" | "bustDesc" | "sarikTitle" | "sarikDesc" | "glyphNoticeTitle" | "glyphNoticeText" | "glyphGuideLabel" | "glyphGuideSub" | "glyphGuideAlt"
   | "nameLabel" | "dateLabel" | "dateSub" | "suggestionsHint" | "suggestionsMale" | "suggestionsFemale" | "suggestionSlot" | "suggestionNoteMisir"
-  | "photoLabel" | "photoSub" | "photoSlotLabel" | "uploadSub" | "samePhotoText" | "consentText" | "consentInfoTitle" | "consentInfoBody"
+  | "photoLabel" | "photoSub" | "photoSubBack" | "photoSlotLabel" | "uploadSub" | "samePhotoText" | "consentText" | "consentInfoTitle" | "consentInfoBody"
   | "cancelInfoTitle" | "cancelInfoBody"
   | "directionLabel" | "directionSub" | "directionLeft" | "directionRight" | "directionInfoAria"
+  | "dirModalTitle" | "dirModalLead" | "dirMoreText" | "calloutCloseLabel"
 >;
 
 interface Props {
   face: FaceKey;
   state: FaceState;
   onChange: (patch: Partial<FaceState>) => void;
-  /** Seri kartı küçük görselleri (altın, bay) */
+  /** Seri kartı küçük görselleri (altın; 1. yüzde bay, 2. yüzde Osmanlı/Mısır bayan) */
   thumbs: Record<Series, string | null>;
   glyphGuideSrc: string | null;
   texts: FaceTexts;
@@ -40,14 +42,16 @@ interface Props {
   /** Fotoğraf seçilmeden önce rehber; resolve(true) → dosya seçimine devam */
   requestPhotoGuide: () => Promise<boolean>;
   onToast: (msg: string) => void;
-  /** Portre Yönü "i" düğmesi: bilgi penceresini açar */
-  onOpenDirectionInfo: () => void;
+  /** Portre Yönü "i" balonundaki "Tarihçeyi oku →": bilgi penceresini açar (referans v4) */
+  onOpenDirectionInfo: (opener: HTMLElement | null) => void;
   photoTooLargeToast: string;
   photoTypeToast: string;
   /** 2. yüz için: 1. yüzün fotoğraflarını kopyala */
   samePhoto?: { on: boolean; onToggle: (on: boolean) => void };
   consentMissing: boolean;
   disabled?: boolean;
+  /** 22 mm (referans v4): isim, öneriler, tarih, sarık, büst ve hiyeroglif rehberi yok; portre fotoğraftan */
+  size22?: boolean;
 }
 
 /** RICH_TEXT değerini satır içi HTML'e indirir (etiket içinde <p> olmasın). */
@@ -60,12 +64,15 @@ function seriesName(t: FaceTexts, s: Series): string {
 }
 
 export default function FaceDesigner(props: Props) {
-  const { face, state, onChange, thumbs, glyphGuideSrc, texts: t, onActivate, requestPhotoGuide, onToast, onOpenDirectionInfo, photoTooLargeToast, photoTypeToast, samePhoto, consentMissing, disabled } = props;
+  const { face, state, onChange, thumbs, glyphGuideSrc, texts: t, onActivate, requestPhotoGuide, onToast, onOpenDirectionInfo, photoTooLargeToast, photoTypeToast, samePhoto, consentMissing, disabled, size22 } = props;
   const rule = SERIES_RULES[state.series];
   const textRef = useRef<HTMLInputElement>(null);
   const fileRefs = useRef<Array<HTMLInputElement | null>>([null, null, null]);
   const [suggOpen, setSuggOpen] = useState(true);
   const [previews, setPreviews] = useState<(string | null)[]>([null, null, null]);
+  /* Portre yönü bilgi balonu (referans v4): "i" önce balonu açar; her basışta baştan başlar (key). */
+  const [dirCallout, setDirCallout] = useState(0);
+  const dirInfoRef = useRef<HTMLButtonElement>(null);
 
   // Fotoğraf önizlemeleri: object URL üret, değişince eskisini serbest bırak.
   useEffect(() => {
@@ -166,11 +173,26 @@ export default function FaceDesigner(props: Props) {
       <div className="fd__field">
         <div className="fd__label fd__label--info">
           <span>{t.directionLabel}</span>
-          <button type="button" className="fd__info-dot" aria-label={t.directionInfoAria} onClick={onOpenDirectionInfo}>
+          <button ref={dirInfoRef} type="button" className="fd__info-dot" aria-label={t.directionInfoAria} onClick={() => setDirCallout((n) => n + 1)}>
             i
           </button>
         </div>
         {t.directionSub && <p className="fd__field-sub">{t.directionSub}</p>}
+        {/* Balon alt metnin altında, Sola/Sağa düğmelerinin üstünde (alt metin yoksa etiketin altında). */}
+        {dirCallout > 0 && (
+          <InfoCallout
+            key={dirCallout}
+            className="fd__callout"
+            title={t.dirModalTitle ?? ""}
+            text={t.dirModalLead ?? ""}
+            moreLabel={t.dirMoreText ?? "Tarihçeyi oku →"}
+            onMore={() => onOpenDirectionInfo(dirInfoRef.current)}
+            closeLabel={t.calloutCloseLabel ?? "Kapat"}
+            ms={10000}
+            returnFocusRef={dirInfoRef}
+            onDone={() => setDirCallout(0)}
+          />
+        )}
         <div className="fd__gender fd__gender--dir" role="group" aria-label={t.directionLabel}>
           {(["left", "right"] as Direction[]).map((d) => (
             <button key={d} type="button" className={cx("fd__gender-btn", state.direction === d && "is-active")} aria-pressed={state.direction === d} onClick={() => { onChange({ direction: d }); onActivate(); }}>
@@ -181,7 +203,7 @@ export default function FaceDesigner(props: Props) {
       </div>
 
       {/* Sarık / Büst */}
-      {rule.sarikOpt && (
+      {rule.sarikOpt && !size22 && (
         <label className={cx("fd__opt", state.sarik && "is-active")}>
           <input type="checkbox" checked={state.sarik} onChange={(e) => { onChange({ sarik: (e.target as HTMLInputElement).checked }); onActivate(); }} />
           <span className="fd__opt-box" aria-hidden="true" />
@@ -191,7 +213,7 @@ export default function FaceDesigner(props: Props) {
           </span>
         </label>
       )}
-      {rule.bustOpt && (
+      {rule.bustOpt && !size22 && (
         <label className={cx("fd__opt", state.bust && "is-active")}>
           <input type="checkbox" checked={state.bust} onChange={(e) => { onChange({ bust: (e.target as HTMLInputElement).checked }); onActivate(); }} />
           <span className="fd__opt-box" aria-hidden="true" />
@@ -203,7 +225,7 @@ export default function FaceDesigner(props: Props) {
       )}
 
       {/* Mısır: hiyeroglif uyarısı + rehber */}
-      {state.series === "misir" && (
+      {state.series === "misir" && !size22 && (
         <>
           <div className="fd__glyph-notice">
             <span className="fd__glyph-mark" aria-hidden="true">☥</span>
@@ -218,13 +240,14 @@ export default function FaceDesigner(props: Props) {
                 <span>{t.glyphGuideLabel}</span>
                 <span className="fd__sub fd__sub--glyph">{t.glyphGuideSub}</span>
               </div>
-              <img className="fd__glyph-img" src={glyphGuideSrc} alt={t.glyphGuideLabel} loading="lazy" />
+              <img className="fd__glyph-img" src={glyphGuideSrc} alt={t.glyphGuideAlt ?? t.glyphGuideLabel} loading="lazy" />
             </div>
           )}
         </>
       )}
 
-      {/* İsim */}
+      {/* İsim (22 mm'de yok) */}
+      {!size22 && (
       <div className={cx("fd__field", !state.nameOn && "is-off")}>
         <div className="fd__label">
           <label className="fd__optin">
@@ -241,8 +264,28 @@ export default function FaceDesigner(props: Props) {
           maxLength={rule.limit}
           placeholder={placeholder}
           readOnly={!state.nameOn}
+          /* Kapalı alan dokunulunca ya da Tab ile odaklanınca açılır (referans v4 pointerdown + focus). */
           onPointerDown={() => { if (!state.nameOn) onChange({ nameOn: true }); }}
-          onInput={(e) => { onChange({ text: clampText((e.target as HTMLInputElement).value, state.series) }); onActivate(); }}
+          onFocus={() => { if (!state.nameOn) onChange({ nameOn: true }); }}
+          onInput={(e) => {
+            // Türkçe büyük harf (i → İ); değer yeniden yazılınca imleç sona atlamasın (unvan önerilerinde başa yazılır, referans v4).
+            const el = e.target as HTMLInputElement;
+            const caret = el.selectionStart;
+            const v = clampText(el.value, state.series);
+            if (el.value !== v) {
+              el.value = v;
+              if (caret != null) {
+                const p = Math.min(caret, v.length);
+                try {
+                  el.setSelectionRange(p, p);
+                } catch {
+                  /* ignore */
+                }
+              }
+            }
+            onChange({ text: v });
+            onActivate();
+          }}
         />
         <div className="fd__sugg">
           <button type="button" className={cx("fd__sugg-hint", suggOpen && "is-open")} aria-expanded={suggOpen} onClick={() => setSuggOpen((v) => !v)}>
@@ -275,9 +318,10 @@ export default function FaceDesigner(props: Props) {
           )}
         </div>
       </div>
+      )}
 
-      {/* Tarih (yalnız dateOn seride) */}
-      {rule.dateOn && (
+      {/* Tarih (yalnız dateOn seride; 22 mm'de yok) */}
+      {rule.dateOn && !size22 && (
         <div className={cx("fd__field", !state.dateOn && "is-off")}>
           <div className="fd__label">
             <label className="fd__optin">
@@ -294,6 +338,7 @@ export default function FaceDesigner(props: Props) {
             placeholder="01.01.01"
             readOnly={!state.dateOn}
             onPointerDown={() => { if (!state.dateOn) onChange({ dateOn: true }); }}
+            onFocus={() => { if (!state.dateOn) onChange({ dateOn: true }); }}
             onInput={(e) => { onChange({ date: formatDate((e.target as HTMLInputElement).value) }); onActivate(); }}
           />
           <div className="mon-roman fd__roman">{roman || "—"}</div>
@@ -304,15 +349,9 @@ export default function FaceDesigner(props: Props) {
       <div className="fd__field">
         <div className="fd__label">
           <span>{t.photoLabel}</span>
-          <span className="fd__sub">{t.photoSub}</span>
+          {/* 2. yüzde kısa alt metin (referans v4 field_photo_sub2) */}
+          <span className="fd__sub">{face === "back" ? t.photoSubBack ?? t.photoSub : t.photoSub}</span>
         </div>
-        {samePhoto && (
-          <label className="fd__consent fd__consent--same">
-            <input type="checkbox" checked={samePhoto.on} onChange={(e) => samePhoto.onToggle((e.target as HTMLInputElement).checked)} />
-            <span className="fd__consent-box" aria-hidden="true" />
-            <span className="fd__consent-text">{t.samePhotoText}</span>
-          </label>
-        )}
         <div className={cx("fd__uploads", photosLocked && "is-locked")}>
           {[0, 1, 2].map((slot) => {
             const file = state.photos[slot];
@@ -334,6 +373,14 @@ export default function FaceDesigner(props: Props) {
             );
           })}
         </div>
+        {/* "Aynı fotoğraf" onayı yükleme kutularının altında, telif onayının üstünde (referans v4) */}
+        {samePhoto && (
+          <label className="fd__consent fd__consent--same">
+            <input type="checkbox" checked={samePhoto.on} onChange={(e) => samePhoto.onToggle((e.target as HTMLInputElement).checked)} />
+            <span className="fd__consent-box" aria-hidden="true" />
+            <span className="fd__consent-text">{t.samePhotoText}</span>
+          </label>
+        )}
         <label className={cx("fd__consent", consentMissing && "is-missing", photosLocked && "is-locked")}>
           <input type="checkbox" checked={state.consent} disabled={photosLocked} onChange={(e) => onChange({ consent: (e.target as HTMLInputElement).checked })} />
           <span className="fd__consent-box" aria-hidden="true" />

@@ -85,6 +85,8 @@ export const ACCOUNT_TEXTS = {
   frontLabel: "Ön",
   backLabel: "Arka",
   platingLabel: "24 Ayar Altın Kaplama",
+  singleFaceText: "Ø 22 mm · Tek yüz",
+  doubleFaceText: "Ø 22 mm · Çift yüz",
   detailsLabel: "Tasarım Detayları",
   yesText: "Evet",
   photoOpenText: "Fotoğrafı aç",

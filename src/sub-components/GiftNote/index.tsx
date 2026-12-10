@@ -3,7 +3,9 @@ import type { ComponentChildren } from "preact";
 import { observer } from "@ikas/component-utils";
 import type { Series } from "../../utils/coin";
 import { cx, useScrollLock } from "../../utils/theme-mode";
-import { ensureGoogleFont } from "../../utils/fonts";
+import { ensureEmbeddedFont, ensureGoogleFont } from "../../utils/fonts";
+import { CAPITALIS_FONT_FAMILY, CAPITALIS_OASIS_TTF_BASE64 } from "../../utils/capitalis-font";
+import { GLYPH_CELL_W, GLYPH_ORDER, GLYPH_W, glyphKey } from "../../utils/hieroglyphs";
 
 /** Kayıtlı notun kartta gösterilen kısa alıntısı. */
 const EXCERPT_LEN = 60;
@@ -12,7 +14,6 @@ const EXCERPT_LEN = 60;
 export interface GiftNoteValue {
   civ: Series;
   text: string;
-  uv: boolean;
 }
 
 export interface GiftNoteTexts {
@@ -26,7 +27,6 @@ export interface GiftNoteTexts {
   seriesNames: Record<Series, string>;
   subs: Record<Series, string>;
   lockedSub: string;
-  uvLabel: string;
   placeholder: string;
   glyphPlaceholder: string;
   suggLabel: string;
@@ -35,7 +35,6 @@ export interface GiftNoteTexts {
   inputPlaceholder: string;
   saveText: string;
   savedText: string;
-  savedUvText: string;
   savedToast: string;
   cardText: string;
   openText: string;
@@ -70,29 +69,48 @@ const PAPER: Record<Series, { ar: string; safe: [number, number, number, number]
   misir: { ar: "1059 / 1378", safe: [10, 12, 10, 12] },
 };
 
-/* Mısır glif haritası: glif maskesi 6×6 hücreli sprite (hücre oranı 240×130 = 1.846).
-   w: glifin görünür genişliği / hücre yüksekliği (glifler doğal oranlarında dizilir). */
-const GLYPH_CELL_W = 1.846;
-const GLYPH_W: Record<string, number> = {
-  0: 0.354, 1: 0.092, 2: 0.285, 3: 0.362, 4: 0.4, 5: 0.454, 6: 0.254, 7: 0.308, 8: 0.292, 9: 0.331,
-  A: 0.654, B: 0.546, C: 0.631, D: 0.285, E: 0.508, F: 0.769, G: 0.423, H: 0.462, I: 0.108, J: 0.154,
-  K: 0.808, L: 0.877, M: 0.577, N: 0.815, O: 0.569, P: 0.623, Q: 0.808, R: 0.7, S: 0.654, T: 0.808,
-  U: 0.562, V: 0.362, W: 0.477, X: 0.354, Y: 0.4, Z: 1.669,
-};
-const GLYPH_ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const TR_FOLD: Record<string, string> = { Ş: "S", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ü: "U", Â: "A", Î: "I", Û: "U", É: "E", È: "E", Ê: "E", À: "A", Ñ: "N" };
-
-function glyphKey(ch: string): string | null {
-  const up = ch.toLocaleUpperCase("tr-TR");
-  const base = (TR_FOLD[up] || up).normalize("NFD").replace(/[̀-ͯ]/g, "");
-  return base in GLYPH_W ? base : null;
-}
+/* Mısır glif haritası (GLYPH_W, GLYPH_ORDER, glyphKey) sikke canvas'ıyla ortak: utils/hieroglyphs.ts */
 
 /** Tek glif: maske kağıtta `--glyph`, hücre konumu `--bx` / `--by`. */
 function Glyph({ k }: { k: string }) {
   const i = GLYPH_ORDER.indexOf(k);
   const m = -((GLYPH_CELL_W - GLYPH_W[k]) / 2) + 0.06;
   return <i className="gn__g" style={{ margin: `0 ${m.toFixed(3)}em`, "--bx": `${(i % 6) * 20}%`, "--by": `${Math.floor(i / 6) * 20}%` }} />;
+}
+
+/* Capitalis Oasis'te olmayan aksanlı büyük harfler (referans v4 monart-giftnote.js DIA.roma): harf fontun kendi
+   taban harfiyle yazılır, işaret CSS ile çizilir (.gn__dia--*). Osmanlı (Mea Culpa) tüm Türkçe harfleri içerir. */
+const DIA_ROMA: Record<string, [string, string]> = {
+  Ş: ["S", "ced"], Ç: ["C", "ced"], Ğ: ["G", "brv"], İ: ["I", "dot"], Ö: ["O", "uml"], Ü: ["U", "uml"],
+  É: ["E", "acu"], È: ["E", "grv"], Ê: ["E", "cir"], Ë: ["E", "uml"], À: ["A", "grv"], Â: ["A", "cir"],
+  Î: ["I", "cir"], Ï: ["I", "uml"], Ô: ["O", "cir"], Û: ["U", "cir"], Ù: ["U", "grv"], Ÿ: ["Y", "uml"],
+};
+
+/** Roma ve Osmanlı notu: kelimeler satırda bölünmesin diye nowrap span'a alınır; Roma anıt yazısı büyük harf
+    (tr) ve eksik aksanlar sentezlenir. Siparişe orijinal metin gider; bu yalnız önizleme. */
+function scriptWords(txt: string, civ: Series): ComponentChildren {
+  const roma = civ === "roma";
+  const t = roma ? txt.toLocaleUpperCase("tr-TR") : txt;
+  return t.split(" ").map((w, wi) => {
+    const parts: ComponentChildren[] = [];
+    let run = "";
+    [...w].forEach((ch, ci) => {
+      const m = roma ? DIA_ROMA[ch] : undefined;
+      if (!m) {
+        run += ch;
+        return;
+      }
+      if (run) parts.push(run);
+      run = "";
+      parts.push(
+        <span key={ci} className={`gn__dia gn__dia--${m[1]}`}>
+          {m[0]}
+        </span>,
+      );
+    });
+    if (run) parts.push(run);
+    return [wi > 0 ? " " : null, <span key={wi} className="gn__w">{parts}</span>];
+  });
 }
 
 function fill(template: string, value: string): string {
@@ -104,7 +122,6 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
   // Pencere taslağı: açılışta kayıttan doldurulur, kaydedilmeden kapanırsa atılır.
   const [civ, setCiv] = useState<Series>(allowed[0] ?? "roma");
   const [text, setText] = useState("");
-  const [uv, setUv] = useState(false);
   const safeRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -115,17 +132,16 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
   useEffect(() => {
     if (active !== civ) setCiv(active);
   }, [active, civ]);
-  useEffect(() => {
-    if (active !== "misir") setUv(false);
-  }, [active]);
 
   const close = () => setOpen(false);
   const openModal = () => {
     setCiv(saved && allowed.includes(saved.civ) ? saved.civ : allowed[0] ?? "roma");
     setText(saved?.text ?? "");
-    setUv(!!saved?.uv);
-    // Cinzel ve Cormorant global.css'te yüklü; Osmanlı el yazısı yalnız burada.
-    ensureGoogleFont("Pinyon Script");
+    // Referans v4 yazıları yalnız burada yüklenir: Osmanlı Mea Culpa (yedek Rakkas, Google Fonts),
+    // Roma gömülü Capitalis Oasis (yedek Cinzel, global.css'te). Gömülü font hazır olunca yeniden sığdır.
+    ensureGoogleFont("Mea Culpa");
+    ensureGoogleFont("Rakkas");
+    void ensureEmbeddedFont(CAPITALIS_FONT_FAMILY, CAPITALIS_OASIS_TTF_BASE64, { weight: "400", style: "normal" }).then(() => fitRef.current());
     setOpen(true);
   };
 
@@ -178,7 +194,7 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
       <span className="gn__ph">{texts.glyphPlaceholder}</span>
     );
   } else {
-    content = trimmed ? trimmed.replace(/\s+/g, " ") : <span className="gn__ph">{texts.placeholder}</span>;
+    content = trimmed ? scriptWords(trimmed.replace(/\s+/g, " "), active) : <span className="gn__ph">{texts.placeholder}</span>;
   }
 
   /* Otomatik boyut: kısa not büyük, uzun not küçülerek güvenli alanı doldurur, asla taşmaz. */
@@ -220,7 +236,7 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
     if (ro && safeRef.current) ro.observe(safeRef.current);
     window.addEventListener("resize", run);
-    // Pinyon Script / Cinzel sonradan inince yeniden ölç.
+    // Mea Culpa / Rakkas / Capitalis sonradan inince yeniden ölç.
     document.fonts?.addEventListener?.("loadingdone", run);
     return () => {
       ro?.disconnect();
@@ -231,14 +247,14 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
 
   const save = () => {
     if (!trimmed) return;
-    onSave({ civ: active, text: trimmed, uv: uv && misir });
+    onSave({ civ: active, text: trimmed });
     onToast(texts.savedToast);
     close();
   };
 
   /* Kart: kayıtlı notun parşömeni (izinsiz kaldıysa ilk izinli; sipariş de böyle yazılır) */
   const savedCiv: Series | null = saved ? (allowed.includes(saved.civ) ? saved.civ : allowed[0] ?? null) : null;
-  const savedLine = saved && savedCiv ? `${fill(texts.savedText, texts.seriesNames[savedCiv])}${saved.uv && savedCiv === "misir" && texts.savedUvText ? ` ${texts.savedUvText}` : ""}` : "";
+  const savedLine = saved && savedCiv ? fill(texts.savedText, texts.seriesNames[savedCiv]) : "";
   const excerpt = saved ? (saved.text.length > EXCERPT_LEN ? `${saved.text.slice(0, EXCERPT_LEN).trimEnd()}…` : saved.text) : "";
 
   const names = allowed.map((s) => texts.seriesNames[s]).join(` ${texts.and} `);
@@ -279,24 +295,14 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
 
           <div className="gnm__stage">
             <div
-              className={cx("gn__sheet", `gn__sheet--${active}`, uv && misir && "is-uv")}
+              className={cx("gn__sheet", `gn__sheet--${active}`)}
               style={{
                 aspectRatio: PAPER[active].ar,
                 ...(paper ? { "--paper": `url("${paper}")` } : {}),
                 ...(glyphMask ? { "--glyph": `url("${glyphMask}")` } : {}),
               }}
             >
-              {misir && (
-                <button type="button" className="gn__uv" aria-pressed={uv} aria-label={texts.uvLabel} title={texts.uvLabel} onClick={() => setUv((v) => !v)}>
-                  <svg className="gn__uv-moon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                  </svg>
-                  <svg className="gn__uv-sun" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.4" />
-                    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                  </svg>
-                </button>
-              )}
+              {/* Mısır UV (gece/fosfor) düğmesi referans v4'te kaldırıldı. */}
               <div className="gn__safe" ref={safeRef} style={{ inset: `${t}% ${r}% ${b}% ${l}%` }}>
                 <div ref={textRef} className={cx("gn__text", `gn__text--${active}`, stacked && "gn__text--stack")}>
                   {content}
@@ -323,18 +329,6 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
               })}
             </div>
 
-            {suggestions.length > 0 && (
-              <div className="gn__sugg">
-                {texts.suggLabel && <div className="gn__label">{texts.suggLabel}</div>}
-                {suggestions.map((x, i) => (
-                  <button key={i} type="button" className="gn__sugg-item" onClick={() => setText(x.t)}>
-                    <span className="gn__sugg-t">{x.t}</span>
-                    {x.s && <span className="gn__sugg-s">{x.s}</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-
             <label className="gn__label" htmlFor="mon-gn-input">{texts.inputLabel}</label>
             <textarea
               id="mon-gn-input"
@@ -346,6 +340,18 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
               onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
             />
             <div className="gn__count">{text.length} / {MAX_LEN}</div>
+            {/* Öneriler sayaçtan sonra, "Notu Kaydet"ten önce (referans v4) */}
+            {suggestions.length > 0 && (
+              <div className="gn__sugg">
+                {texts.suggLabel && <div className="gn__label">{texts.suggLabel}</div>}
+                {suggestions.map((x, i) => (
+                  <button key={i} type="button" className="gn__sugg-item" onClick={() => setText(x.t)}>
+                    <span className="gn__sugg-t">{x.t}</span>
+                    {x.s && <span className="gn__sugg-s">{x.s}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
             <button type="button" className="mon-btn mon-btn--gold gn__save" disabled={!trimmed} onClick={save}>{texts.saveText}</button>
           </div>
         </div>

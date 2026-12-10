@@ -26,7 +26,7 @@
   overflow-y: auto;
   padding: 42px 40px 38px;
   border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
-  border-radius: var(--r-modal);
+  border-radius: 0;               /* referans v4 .dir-modal__panel köşesiz (köşe sisteminde yok) */
   background: color-mix(in srgb, var(--black) 40%, var(--bg-page));
   box-shadow: 0 30px 80px -20px rgba(0,0,0,0.45);
   transform: translateY(10px);

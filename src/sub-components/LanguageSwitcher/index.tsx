@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { observer } from "@ikas/component-utils";
 import { baseStore, setLanguage, IkasStorefrontConfig, IkasLanguageOption } from "@ikas/bp-storefront";
-import { ChevronIcon } from "../Icons";
 
 interface Props {
   label: string;
@@ -73,7 +72,10 @@ const LanguageSwitcher = observer(function LanguageSwitcher({ label }: Props) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className="mon-lang__code">{code(current.locale)}</span>
-        <ChevronIcon className="mon-lang__chev" />
+        {/* referans .lang-dd__caret: "⌄" karakteri */}
+        <span className="mon-lang__chev" aria-hidden="true">
+          ⌄
+        </span>
       </button>
       <ul className="mon-lang__menu" role="listbox" aria-label={label} aria-hidden={!open}>
         {options.map((o) => (

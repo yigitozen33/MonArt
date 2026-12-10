@@ -5,11 +5,9 @@
  */
 export function ensureGoogleFont(family: string, weights: number[] = [400]): void {
   if (typeof document === "undefined") return;
-  try {
-    if (document.fonts?.check?.(`400 30px "${family}"`)) return;
-  } catch {
-    /* check desteklenmiyorsa link ekle */
-  }
+  // `document.fonts.check()` tanımsız bir aile için de true dönebiliyor (yüklenecek yüz yok sayılır);
+  // bu yüzden ailenin bir @font-face / FontFace kaydı var mı ona bakılır.
+  if (hasFontFace(family)) return;
   const id = "mon-gf-" + family.toLowerCase().replace(/\s+/g, "-");
   if (document.getElementById(id)) return;
   const link = document.createElement("link");
@@ -17,6 +15,19 @@ export function ensureGoogleFont(family: string, weights: number[] = [400]): voi
   link.rel = "stylesheet";
   link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}:wght@${weights.join(";")}&display=swap`;
   document.head.appendChild(link);
+}
+
+/** `document.fonts` içinde bu adla kayıtlı bir yüz (CSS @font-face ya da FontFace) var mı. */
+function hasFontFace(family: string): boolean {
+  try {
+    const want = family.toLowerCase();
+    for (const face of document.fonts as unknown as Iterable<FontFace>) {
+      if (face.family.replace(/["']/g, "").trim().toLowerCase() === want) return true;
+    }
+  } catch {
+    /* FontFaceSet yinelenemiyorsa link eklenir; aynı id ikinci kez eklenmez */
+  }
+  return false;
 }
 
 /** Verilen font tanımlarının yüklenmesini bekler; başarısız olanları sessizce geçer. */
@@ -30,6 +41,7 @@ const embeddedFonts = new Map<string, Promise<void>>();
 /**
  * Koda gömülü (base64) bir fontu `FontFace` ile bir kez yükler ve `document.fonts`'a ekler.
  * ikas'ta özel font dosyası barındırılamadığı için Google Fonts'ta olmayan fontlar böyle yüklenir.
+ * `document.fonts`'a eklendiği için hem canvas (AlphaKufi) hem DOM (hediye notunda Capitalis Oasis) kullanır.
  */
 export function ensureEmbeddedFont(family: string, base64: string, descriptors?: FontFaceDescriptors): Promise<void> {
   if (typeof document === "undefined" || typeof FontFace === "undefined") return Promise.resolve();

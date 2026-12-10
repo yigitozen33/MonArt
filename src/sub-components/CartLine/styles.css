@@ -219,3 +219,47 @@
   .cart-line--page .cart-line__remove { grid-column: 3; grid-row: 1; }
   .cart-line__detail { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------- Çekmece varyantı — referans v4 .cart-item (gündüz tabanı; gece Header CSS'inde) ---------- */
+.cart-line:not(.cart-line--page) {
+  align-items: center;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cart-line:not(.cart-line--page):last-child { border-bottom: none; }
+.cart-line:not(.cart-line--page) .cart-line__thumb {
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.22), inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+.cart-line:not(.cart-line--page) .cart-line__title { color: #5A4310; }
+.cart-line:not(.cart-line--page) .cart-line__price-now {
+  font-family: var(--f-cinz);
+  font-size: 13px;
+  font-weight: 700;
+  color: #5A4310;
+}
+/* Kaldır: sağ üstte 24px "×" daire */
+.cart-line:not(.cart-line--page) .cart-line__remove {
+  position: absolute;
+  top: 10px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  font-family: var(--f-body);
+  font-size: 18px;
+  line-height: 1;
+  /* Gündüz tabanı koyu bronz: referansın gece değeri (rgba(190,184,170,.5)) açık kese zemininde ~1,6:1 kalıyordu;
+     yalnız simgeden oluşan kontrol için 3:1 gerekir (~3,9:1). Gece değerleri Header/styles.css'te. */
+  color: rgba(90, 67, 16, 0.7);
+  transition: color 0.2s, background 0.2s;
+}
+.cart-line:not(.cart-line--page) .cart-line__remove:hover:not(:disabled) { color: #5A4310; background: rgba(201, 168, 76, 0.08); }
+.cart-line:not(.cart-line--page) .cart-line__remove:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+/* × ile başlık/fiyat çakışmasın */
+.cart-line:not(.cart-line--page) .cart-line__body { padding-right: 14px; }
+
+/* referans ≤720px: 60px küçük resim */
+@media (max-width: 720px) {
+  .cart-line:not(.cart-line--page) { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; }
+  .cart-line:not(.cart-line--page) .cart-line__thumb { width: 60px; height: 60px; }
+}

@@ -15,4 +15,5 @@ export interface Props {
   flipLabel?: string;
   /** Doluysa karta tıklayınca linke ?seri=<seri> eklenir */
   seriesKey?: Seri;
+  flipAriaLabel?: string;
 }

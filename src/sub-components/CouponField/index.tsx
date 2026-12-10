@@ -21,7 +21,8 @@ export interface CouponFieldTexts {
 }
 
 interface Props {
-  cart: IkasCart;
+  /** Sepet henüz oluşmadıysa null: referanstaki gibi alan açık kalır, uygulamada "bedel yok" uyarısı verilir. */
+  cart: IkasCart | null;
   texts: CouponFieldTexts;
   /** page: sepet sayfası özet kutusu · drawer: referans v2 kese altbilgisi */
   variant: "page" | "drawer";
@@ -50,8 +51,8 @@ const CouponField = observer(function CouponField({ cart, texts, variant, id }: 
       if (checksEmpty) setMsg("empty");
       return;
     }
-    if (texts.freeCartText && cart.totalPrice <= 0) {
-      setMsg("free");
+    if (!cart || (texts.freeCartText && cart.totalPrice <= 0)) {
+      if (texts.freeCartText) setMsg("free");
       return;
     }
     setBusy(true);
@@ -69,7 +70,7 @@ const CouponField = observer(function CouponField({ cart, texts, variant, id }: 
   };
 
   const remove = async () => {
-    if (busy) return;
+    if (busy || !cart) return;
     setBusy(true);
     setMsg("");
     try {
@@ -83,7 +84,7 @@ const CouponField = observer(function CouponField({ cart, texts, variant, id }: 
 
   return (
     <div className={cx("coupon", `coupon--${variant}`)}>
-      {cart.couponCode ? (
+      {cart?.couponCode ? (
         <div className="coupon__applied">
           {!isDrawer && texts.appliedLabel && <span className="coupon__label">{texts.appliedLabel}</span>}
           <span className="coupon__tag">

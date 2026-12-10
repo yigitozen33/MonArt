@@ -1,3 +1,5 @@
+/* Gündüz tabanı (referans v4 body.theme-day .seal-modal__*); gece kuralları CoinConfigurator/styles.css'te
+   (`.cfg.mon-night .seal__*`), çünkü alt bileşen CSS'inde .mon-night bağlam seçicisi çalışmaz. */
 .seal {
   position: fixed;
   inset: 0;
@@ -9,7 +11,14 @@
   pointer-events: none;
 }
 .seal.is-open { pointer-events: auto; }
-.seal__backdrop { opacity: 0; transition: opacity .35s ease; }
+/* Arka plan: gündüz açık kahve sis (--cfg-modal-scrim), gece 2,2,5 tabanı (referans v4 .88 + blur 7px). */
+.seal__backdrop {
+  background: var(--cfg-modal-scrim, rgba(2,2,5,0.88));
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  transition: opacity .35s ease;
+}
 .seal.is-open .seal__backdrop { opacity: 1; }
 .seal__panel {
   position: relative;
@@ -17,25 +26,20 @@
   max-width: var(--w-modal, 560px);
   max-height: calc(100vh - 56px);
   overflow: hidden;
-  border: 1px solid rgba(201,168,76,0.42);
-  box-shadow: 0 40px 100px -20px rgba(0,0,0,0.95), 0 0 80px rgba(201,168,76,0.10), inset 0 0 0 1px rgba(255,235,180,0.06);
-  background: linear-gradient(160deg, #16151b 0%, #0a0a10 55%, #07070b 100%);
-  color: #E8E0CC;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 90px -30px rgba(74,54,10,0.45);
+  background: linear-gradient(180deg, #FBF6EC 0%, #F1E9D7 100%);
+  color: var(--text);
 }
 .seal.is-open .seal__panel { transform: none; opacity: 1; }
-/* koyu mermer + altın damar */
-.seal__marble {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 80% at 20% 0%, rgba(201,168,76,0.10) 0%, transparent 55%),
-    radial-gradient(80% 60% at 100% 100%, rgba(120,90,30,0.10) 0%, transparent 55%);
-}
+/* Gündüz: açık mermer kaplama, damarlar gizli. Gece koyu mermer + altın damar. */
+.seal__marble { position: absolute; inset: 0; background: #FFFFFF; }
 .seal__marble::before,
 .seal__marble::after {
   content: '';
   position: absolute;
   inset: 0;
+  display: none;
   pointer-events: none;
   opacity: 0.32;
   mix-blend-mode: screen;
@@ -52,6 +56,7 @@
   text-align: center;
   overflow-y: auto;
   max-height: calc(100vh - 56px);
+  background: rgba(251,246,236,0.55);
 }
 .seal__mark {
   display: flex;
@@ -59,10 +64,11 @@
   width: 56px;
   height: 56px;
   margin-bottom: 14px;
-  color: #e8c265;
+  color: var(--gold-light);
   filter: drop-shadow(0 0 12px rgba(201,168,76,0.35));
 }
 .seal__mark svg { width: 100%; height: 100%; }
+/* Başlık rengi .mon-gold-text (--gold-grad-text: gündüz koyu bronz, gece açık altın) */
 .seal__title {
   display: block;
   margin: 0 0 14px;
@@ -72,7 +78,6 @@
   line-height: 1.25;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #F0D060;
 }
 .seal__text {
   max-width: 56ch;
@@ -82,21 +87,59 @@
   font-weight: 300;               /* gündüz; gece 400 (CoinConfigurator CSS) */
   line-height: 1.8;
   letter-spacing: 0.012em;
-  color: rgba(214,206,186,0.85);
+  color: #3A2C0A;
   text-wrap: pretty;
 }
 .seal__text p { margin: 0 0 10px; }
 .seal__text p:last-child { margin: 0; }
-.seal__text em { color: #F0D060; font-style: italic; font-weight: 400; }
-.seal__text strong { color: #FFF0B8; font-weight: 600; }
+.seal__text em { color: #7A5C12; font-style: italic; font-weight: 400; }
+.seal__text strong { color: #7A5C12; font-weight: 600; }
 .seal__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.seal__actions .mon-btn { min-width: 232px; padding: 17px 26px; font-size: 12.5px; letter-spacing: 0.16em; }
-.seal__cancel { font-weight: 500; color: rgba(214,206,186,0.85); border-color: rgba(201,168,76,0.32); }
-.seal__cancel:hover { color: #F0D060; }
+.seal__actions .mon-btn { min-width: 232px; padding: 17px 26px; font-size: 12.5px; letter-spacing: 0.16em; border-radius: 6px; }
+/* "Bir Daha Göz Atayım" (referans v4 .btn-ghost-marble) */
+.seal__cancel {
+  font-weight: 500;
+  color: #3A2C0A;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(138,106,24,0.45);
+}
+.seal__cancel:hover { color: #7A5C12; border-color: rgba(138,106,24,0.75); transform: translateY(-1px); }
+/* "Keseye At ✦" (referans v4 .btn-brushed-glow): iki temada aynı */
+.seal__confirm {
+  color: #1a1208;
+  background: var(--pay-grad, linear-gradient(180deg, #d9b35a 0%, #b88a30 45%, #7a5512 100%));
+  border: 1px solid rgba(244,210,122,0.65);
+  box-shadow:
+    0 0 0 1px rgba(255,235,180,0.18) inset,
+    0 8px 24px -10px rgba(244,210,122,0.45),
+    0 0 22px rgba(244,210,122,0.12);
+}
+.seal__confirm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,250,220,0.4) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .75s ease;
+  pointer-events: none;
+}
+.seal__confirm:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(255,250,220,0.28) inset,
+    0 14px 30px -10px rgba(244,210,122,0.6),
+    0 0 32px rgba(244,210,122,0.22);
+}
+.seal__confirm:hover::before { transform: translateX(120%); }
 
 @media (max-width: bp(5Xmvk6D0gV)) {
   .seal__inner { padding: 28px 20px 22px; }
   .seal__title { font-size: 18px; }
+  .seal__text { font-size: 15px; line-height: 1.75; }
   .seal__actions { flex-direction: column; }
-  .seal__actions .mon-btn { width: 100%; min-width: 0; }
+  .seal__actions .mon-btn { width: 100%; min-width: 0; padding: 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal__backdrop, .seal__confirm::before { transition: none; }
+  .seal__cancel:hover, .seal__confirm:hover { transform: none; }
 }

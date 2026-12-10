@@ -300,6 +300,7 @@ export function CollectionGallery(props: Props) {
         nextLabel={lbNext}
         closeLabel={lbClose}
         zoomLabel={lbZoom}
+        night={theme.isNight}
       />
     </section>
   );

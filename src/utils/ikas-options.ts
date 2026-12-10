@@ -30,6 +30,7 @@ export const OPTION_CONTRACT = {
   series: "Seri",
   gender: "Cinsiyet",
   direction: "Portre Yönü",
+  /** v4: zincir seçimi kaldırıldı; yalnız eski siparişlerin sepet özeti için */
   chain: "Zincir",
   bust: "Büst",
   sarik: "Sarık",

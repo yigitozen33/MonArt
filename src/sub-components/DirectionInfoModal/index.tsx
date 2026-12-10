@@ -15,17 +15,20 @@ interface Props {
   clauses: DirectionInfoClause[];
   closeLabel: string;
   onClose: () => void;
+  /** Kapanınca odağın döneceği öğe (portre yönü "i" düğmesi). Verilmezse açılış anındaki odaklı öğe. */
+  returnFocusTo?: HTMLElement | null;
 }
 
 /** "Sikkelerde portre yönünün tarihsel mantığı" — Portre Yönü "i" düğmesinin bilgi penceresi (referans v2 `#dirModal`). */
-export default function DirectionInfoModal({ open, title, lead, kicker, subtitle, clauses, closeLabel, onClose }: Props) {
+export default function DirectionInfoModal({ open, title, lead, kicker, subtitle, clauses, closeLabel, onClose, returnFocusTo }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
-    // Açılınca kapatma düğmesine odaklan, kapanınca odağı açan düğmeye geri ver.
-    const opener = document.activeElement as HTMLElement | null;
+    // Açılınca kapatma düğmesine odaklan, kapanınca odağı açan düğmeye geri ver. Referans v4'te pencere
+    // balondaki "Tarihçeyi oku →" ile açılıyor; o düğme balonla birlikte silindiği için odak "i"ye döner.
+    const opener = returnFocusTo ?? (document.activeElement as HTMLElement | null);
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();

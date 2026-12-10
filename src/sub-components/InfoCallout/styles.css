@@ -1,0 +1,88 @@
+/* ===== Kendiliğinden kapanan bilgi balonu (referans v4 `.info-callout`, monart-lux.css:5518-5537) =====
+   Gündüz renkleri burada (referans body.theme-day); gece renkleri kullanan section'ın CSS'inde
+   (CoinConfigurator: `.cfg.mon-night .icall*`), çünkü alt bileşen CSS'inde .mon-night bağlam seçicisi çalışmaz. */
+.icall {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  margin: 10px 0 14px;
+  padding: 14px 14px 16px;
+  border: 1px solid rgba(169,143,63,.5);
+  border-radius: var(--r-card);
+  background: #FBF6EA;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .32s ease, transform .32s ease;
+}
+.icall.is-in { opacity: 1; transform: none; }
+.icall.is-out { opacity: 0; transform: translateY(-4px); }
+.icall__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  /* Cormorant için tema token'ı yok (--f-body/--f-cinz Montserrat); referans .info-callout__mark ile aynı ad. */
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+}
+.icall__body { min-width: 0; }
+.icall__title { display: block; margin: 2px 0 6px; font-family: var(--f-deco); font-size: 12.5px; letter-spacing: .14em; text-transform: none; color: var(--gold); }
+.icall__text { margin: 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.65; color: #3a2e18; text-wrap: pretty; }
+.icall__more {
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--f-body);
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.icall__x {
+  width: 28px;
+  height: 28px;
+  margin: -4px 0 0;
+  margin-inline-end: -4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #7a6a48;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.icall__x:hover { color: var(--gold); }
+.icall__x:focus-visible, .icall__more:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.icall__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.icall__bar:dir(rtl) { transform-origin: right; }
+.icall.is-in .icall__bar { animation: icall-bar var(--ms, 9000ms) linear forwards; }
+.icall.is-paused .icall__bar { animation-play-state: paused; }
+@keyframes icall-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .icall { transition: none; }
+  .icall__bar { display: none; }
+}

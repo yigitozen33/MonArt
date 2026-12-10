@@ -15,7 +15,7 @@ import { linkAttrs } from "../../utils/links";
 import CartLine, { CartLineTexts } from "../../sub-components/CartLine";
 import CoinCheckoutButton from "../../sub-components/CoinCheckoutButton";
 import CouponField from "../../sub-components/CouponField";
-import { PouchIcon } from "../../sub-components/Icons";
+import { PouchLargeIcon } from "../../sub-components/Icons";
 
 export function CartPage(props: Props) {
   const {
@@ -31,6 +31,8 @@ export function CartPage(props: Props) {
     frontLabel = "Ön",
     backLabel = "Arka",
     platingLabel = "24 Ayar Altın Kaplama",
+    singleFaceText = "Ø 22 mm · Tek yüz",
+    doubleFaceText = "Ø 22 mm · Çift yüz",
     detailsLabel = "Tasarım Detayları",
     yesText = "Evet",
     filesText = "dosya",
@@ -67,6 +69,8 @@ export function CartPage(props: Props) {
     frontLabel,
     backLabel,
     platingLabel,
+    singleFaceText,
+    doubleFaceText,
     detailsLabel,
     yesText,
     filesText,
@@ -122,7 +126,7 @@ export function CartPage(props: Props) {
           </p>
         ) : isEmpty || !cart ? (
           <div className="cart-pg__empty">
-            <PouchIcon className="cart-pg__empty-icon" />
+            <PouchLargeIcon className="cart-pg__empty-icon" />
             <p className="cart-pg__empty-text">{emptyText}</p>
             {emptyHint && <p className="cart-pg__empty-hint">{emptyHint}</p>}
             <a className="mon-btn mon-btn--outline" {...back} href={backHref} onClick={onBack}>

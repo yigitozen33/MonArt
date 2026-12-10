@@ -25,7 +25,15 @@
   gap: 10px;
   text-align: center;
 }
-.mon-footer__logo { height: 56px; width: auto; max-width: 260px; object-fit: contain; display: block; }
+/* referans v4: 72px, %86 tavan, altın parıltı */
+.mon-footer__logo {
+  display: block;
+  height: 72px;
+  width: auto;
+  max-width: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 16px rgba(201,168,76,0.24));
+}
 .mon-footer__wordmark {
   font-family: var(--f-deco);
   font-weight: 700;
@@ -43,7 +51,11 @@
   gap: 32px;
 }
 .mon-footer__col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* sütun başlığı <h4> (referans); vitrinde başlıklar inline davranabildiği için display: block */
 .mon-footer__col-title {
+  display: block;
+  margin: 0;
+  line-height: 1.4;
   font-family: var(--f-ui);
   font-size: 10px;
   font-weight: 700;
@@ -69,7 +81,15 @@
 .mon-footer__link:hover { color: var(--gold-light); }
 .mon-footer.mon-night .mon-footer__link,
 .mon-footer.mon-night .mon-footer__text { font-style: italic; font-weight: 400; letter-spacing: normal; }
-.mon-footer__contact-btn { align-self: flex-start; margin-top: 4px; font-size: 11px; }
+/* referans: tam genişlik, en çok 220px; sütun aralığı 14px + 8px = referanstaki 22px */
+.mon-footer__contact-btn {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 220px;
+  margin-top: 8px;
+  padding: 13px 18px;
+  font-size: 11px;
+}
 
 /* Bülten + sosyal */
 .mon-footer__extra {
@@ -86,16 +106,21 @@
 .mon-footer__social-link { text-decoration: none; transition: border-color var(--dur), color var(--dur); }
 .mon-footer__social-link:hover { border-color: var(--gold); color: var(--gold-light); }
 
+/* Alt bölüm: önce alt bar, sonra hukuki satır (referans v4) */
+.mon-footer__bottom { width: 100%; }
+
 /* Hukuki */
 .mon-footer__legal {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(122,90,16,0.16);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 22px;
 }
+.mon-footer.mon-night .mon-footer__legal { border-top-color: rgba(201,168,76,0.12); }
 .mon-footer__legal-link {
   font-family: var(--f-ui);
   font-size: 11px;
@@ -110,11 +135,12 @@
 .mon-footer__base {
   width: 100%;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px 24px;
-  padding-top: 18px;
+  gap: 14px;
+  padding-top: 24px;
+  text-align: center;
   border-top: 1px solid var(--line);
   font-family: var(--f-ui);
   font-size: 9.5px;
@@ -148,6 +174,9 @@
   .mon-footer { --footer-gap: var(--section-y-m, 56px); padding: calc(var(--footer-gap) + 40px) var(--gutter-m, 16px) 24px; }
   .mon-footer__cols { grid-template-columns: 1fr 1fr; gap: 24px; }
   .mon-footer__extra { flex-direction: column; }
+}
+@media (max-width: 720px) {
+  .mon-footer__contact-btn { max-width: none; }
 }
 @media (max-width: bp(U8z79vEgVL)) {
   .mon-footer__cols { grid-template-columns: 1fr; }

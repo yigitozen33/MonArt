@@ -52,6 +52,8 @@
 .fd__info-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent); }
 /* alan açıklaması (referans v2 .field-sub); etiketle arası .fd__field gap'i + negatif margin */
 .fd__field-sub { margin: -3px 0 1px; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
+/* Portre yönü bilgi balonu (InfoCallout): alanın gap'i (10px) ile referansın 10px üst / 14px alt payı */
+.fd__field > .fd__callout { margin: 0 0 4px; }
 .fd__count { font-family: var(--f-ui); font-size: 9px; letter-spacing: 0.2em; color: var(--gold-dim); }
 .fd__count.is-max { color: var(--warn); }
 
@@ -197,7 +199,12 @@
 .fd__sugg-item:hover, .fd__sugg-item:focus-visible { background: var(--surface-active); opacity: 1; outline: none; }
 .fd__sugg-item:disabled { opacity: .35; cursor: not-allowed; }
 .fd__sugg-name { display: block; font-family: var(--f-ui); font-weight: 600; font-size: 11px; letter-spacing: 0.22em; color: var(--gold-light); }
-.fd__sugg-slot { display: inline-block; padding: 0 .18em; border-radius: 2px; background: #C4342C; color: #FFF8F0; }
+/* "İSİM" yuvası yanıp söner (referans v4 nameSlotPulse); hareket azaltılınca sabit kırmızı. */
+.fd__sugg-slot { display: inline-block; padding: 0 .18em; border-radius: 2px; background: #C4342C; color: #FFF8F0; animation: fd-slot-pulse 1.15s steps(1, end) infinite; }
+@keyframes fd-slot-pulse {
+  0%, 49% { background: #C4342C; color: #FFF8F0; }
+  50%, 100% { background: #F7F3EA; color: #8E1F19; }
+}
 .fd__sugg-desc { display: block; margin-top: 3px; font-family: var(--f-body); font-style: italic; font-size: 11.5px; line-height: 1.5; color: var(--text-dim); }
 .fd__sugg-note { margin: 14px 10px 4px; font-family: var(--f-body); font-size: 13px; line-height: 1.6; color: var(--gold-dim); text-wrap: pretty; }
 
@@ -258,6 +265,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .fd__consent.is-missing { animation: none; }
+  .fd__sugg-slot { animation: none; background: #C4342C; color: #FFF8F0; }
 }
 
 /* Portre yönü: "Sola Bakan Profil" 400px'te iki satıra inmesin */

@@ -5,7 +5,7 @@
  */
 import type { IkasOrderLineItem, IkasOrderLineItemOption } from "@ikas/bp-storefront";
 import { OPTION_CONTRACT as K, findOption, findOptions } from "./ikas-options";
-import { Gender, Series, materialFromLabel, normalizeKey } from "./coin";
+import { Gender, Series, materialFromLabel, normalizeKey, sizeFromLabel } from "./coin";
 import type { LineDesign } from "./coin-thumbs";
 
 export interface CartSummaryTexts {
@@ -19,6 +19,10 @@ export interface CartSummaryTexts {
   yesText?: string;
   /** Detay listesinde FILE sayısının yanına: "dosya" */
   filesText?: string;
+  /** 22 mm meta satırı (referans v4): "Ø 22 mm · Tek yüz" */
+  singleFaceText?: string;
+  /** 22 mm meta satırı: "Ø 22 mm · Çift yüz" */
+  doubleFaceText?: string;
 }
 
 export interface CartLineSummary {
@@ -28,7 +32,8 @@ export interface CartLineSummary {
   productName: string;
   /** "Roma · Bay · 14 Ayar Altın · 24 Ayar Altın Kaplama" ya da opsiyonsuz satırda ürün adı */
   title: string;
-  /** Meta parçaları: ["Ön: IMPERATOR · XIX·VIII·XCVII", "Arka: Osmanlı · AYŞE · Sola Bakan Profil", "Zincir Uzunluğu: 55 cm"] */
+  /** Meta parçaları: ["Ön: IMPERATOR · XIX·VIII·XCVII", "Arka: Osmanlı · AYŞE · Sola Bakan Profil"]; 22 mm'de ["Ø 22 mm · Tek yüz"].
+      Eski (v2/v3) siparişlerde zincir opsiyonu doluysa "Zincir Uzunluğu: 55 cm" de eklenir. */
   faces: string[];
   /** Opsiyonsuz satırda varyant değerleri ("14 Ayar Altın") */
   variantText: string;
@@ -127,6 +132,10 @@ export function summarizeLine(item: IkasOrderLineItem, texts: CartSummaryTexts):
   }
 
   const plated = findOptions(options, K.plating).some(isChecked);
+  // Boyut "Boyut" varyantından gelir (referans v4: 22 / 26 / 32 mm); varyant yoksa 32 mm.
+  const variantValues = item.variant?.variantValues ?? [];
+  const size = variantValues.map((v) => sizeFromLabel(v.variantValueName)).find((x) => !!x) ?? null;
+  const is22 = size === "22";
   const series = seriesKey(front.series);
   const design: LineDesign | null = series
     ? {
@@ -137,19 +146,33 @@ export function summarizeLine(item: IkasOrderLineItem, texts: CartSummaryTexts):
         sarik: isOn(firstValue(findOption(options, K.face1, K.sarik)), /acik|sariksiz|yok/),
         material: materialFromLabel(variantText),
         plated,
+        size,
       }
     : null;
-  const title = joinParts([front.series, front.gender, variantText, plated ? texts.platingLabel : ""]);
+  // Başlıkta boyut yok (referans v4: "<seri> · <cinsiyet> · <materyal>"); 22 mm'de çap meta satırında yazılır.
+  const titleVariant = joinParts(
+    variantValues
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .filter((v) => !sizeFromLabel(v.variantValueName))
+      .map((v) => v.variantValueName ?? ""),
+  );
+  const title = joinParts([front.series, front.gender, titleVariant, plated ? texts.platingLabel : ""]);
 
+  const backOn = isChecked(findOption(options, K.backFace));
   // Görseller sağa bakar; yalnız sola bakan yüzde yön yazılır (değer admin'deki opsiyon adı).
-  const faces = [`${texts.frontLabel}: ${joinParts([front.name, front.roman || front.date, isLeft(front.direction) ? front.direction : ""]) || "—"}`];
-  if (isChecked(findOption(options, K.backFace))) {
+  // 22 mm'de isim/tarih yok: meta "Ø 22 mm · Tek yüz / Çift yüz" (referans v4); metnin tamamı prop'tan gelir.
+  const faces = is22
+    ? [(backOn ? texts.doubleFaceText : texts.singleFaceText) ?? ""].filter(Boolean)
+    : [`${texts.frontLabel}: ${joinParts([front.name, front.roman || front.date, isLeft(front.direction) ? front.direction : ""]) || "—"}`];
+  if (!is22 && backOn) {
     const back = faceValues(options, K.face2);
     // Arka yüzün seri/cinsiyeti öndekinden farklıysa onları da yaz; isim/tarih yoksa "—".
     const differs = back.series !== front.series || back.gender !== front.gender;
     const backHead = differs ? [back.series, back.gender] : [];
     faces.push(`${texts.backLabel}: ${joinParts([...backHead, back.name, back.roman || back.date, isLeft(back.direction) ? back.direction : ""]) || "—"}`);
   }
+  // Zincir seçimi v4'te kalktı; yalnız eski siparişlerde opsiyon doluysa yazılır.
   const chainOpt = findOption(options, K.chain);
   const chain = firstValue(chainOpt);
   if (chainOpt && chain) faces.push(`${chainOpt.name}: ${chain}`);

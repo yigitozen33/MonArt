@@ -33,4 +33,6 @@ export interface Props {
   messageTag?: string;
   backgroundColor?: string;
   anchorId?: string;
+  firstNamePlaceholder?: string;
+  lastNamePlaceholder?: string;
 }

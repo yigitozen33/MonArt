@@ -39,4 +39,8 @@ export interface Props {
   couponErrorText?: string;
   backgroundColor?: string;
   checkoutIcon?: IkasImage | null;
+  /** 22 mm satırının meta metni: Ø 22 mm · Tek yüz */
+  singleFaceText?: string;
+  /** 22 mm satırının meta metni: Ø 22 mm · Çift yüz */
+  doubleFaceText?: string;
 }

@@ -86,6 +86,7 @@
   color: var(--error);
 }
 .cf__submit:disabled { cursor: progress; opacity: 0.75; }
+.cf__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ---------- İletişim bilgileri ---------- */
 .cf__info {
@@ -143,15 +144,22 @@
   .cf__inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .cf__info { position: static; }
 }
+/* Referans ≤720: alanlar tek sütun, Vazgeç ve Gönder yan yana eşit genişlik
+   (sığmazsa alt alta iner). */
+@media (max-width: 720px) {
+  .cf .mf-row { grid-template-columns: minmax(0, 1fr); }
+  .cf__failure { flex-basis: 100%; }
+  .cf__btn { flex: 1 1 auto; padding-inline: 20px; }
+}
 @media (max-width: bp(5Xmvk6D0gV)) {
   .cf__card { padding: 26px 18px 24px; }
-  .cf__actions { justify-content: stretch; }
-  .cf__submit { width: 100%; }
 }
 
 /* Referans tipografisi (yerel; ortak FormField ve global.css değişmez).
    İletişim formu etiketi Montserrat 11/400; onay metni gündüz 300, gece 400. */
 .cf .mf-label { font-family: var(--f-ui); font-size: 11px; font-weight: 400; letter-spacing: 0.18em; }
+/* Referans iletişim alanı 15px (ortak .mf-control 14px). */
+.cf .mf-control { font-size: 15px; }
 .cf .mf-consent__text { font-weight: 300; letter-spacing: 0.012em; }
 .cf.mon-night .mf-consent__text { font-weight: 400; letter-spacing: normal; }
 

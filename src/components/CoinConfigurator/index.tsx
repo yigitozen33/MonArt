@@ -29,8 +29,8 @@ import {
   FaceState,
   MaterialKey,
   Series,
-  ChainLength,
-  CHAIN_LENGTHS,
+  CoinSize,
+  SIZES,
   MATERIALS,
   SERIES_RULES,
   defaultFace,
@@ -38,12 +38,17 @@ import {
   effectiveFinish,
   is22kLook,
   artworkCandidates,
+  reverseCandidates,
+  isReadyLeftKey,
   materialFromLabel,
+  sizeFromLabel,
+  normalizeKey,
   dateToRoman,
   parseDesignQuery,
   DESIGN_PARAM_KEYS,
 } from "../../utils/coin";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
+import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
 import CoinCanvas from "../../sub-components/CoinCanvas";
 import FaceDesigner from "../../sub-components/FaceDesigner";
@@ -51,13 +56,14 @@ import SealModal from "../../sub-components/SealModal";
 import DirectionInfoModal from "../../sub-components/DirectionInfoModal";
 import PhotoGuideModal from "../../sub-components/PhotoGuideModal";
 import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/GiftNote";
+import InfoCallout from "../../sub-components/InfoCallout";
 import { FlipIcon, TrashIcon } from "../../sub-components/Icons";
 
 type GiftMode = "self" | "gift" | "redeem";
 const GIFT_CODE_RE = /^MONETARTS-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const FLIP_MS = 280;
-/** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik … */
-const ARTWORK_KEY_RE = /^(roma|osmanli|misir)[MF](Gold|Silver)(Nobust|Nosarik)?$/;
+/** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
+const ARTWORK_KEY_RE = /^(roma|osmanli|misir)[MF](Gold|Silver)(Nobust|Nosarik)?(Left)?(22)?$/;
 
 /** Gündüz metin renkleri: Day şemasındaki "Configurator/Day …" slot'ları (styles.css `.cfg:not(.mon-night)`). */
 function dayTextVars(): Record<string, string> {
@@ -74,6 +80,17 @@ function dayTextVars(): Record<string, string> {
   return out;
 }
 
+/** Güven satırı: baştaki simge (harf/rakam içermeyen ilk parça) altın <b> olur (referans v4). */
+function trustParts(text: string) {
+  const m = /^(\S+)\s+([\s\S]*)$/.exec(text);
+  if (!m || /[\p{L}\p{N}]/u.test(m[1])) return text;
+  return (
+    <>
+      <b className="cfg__trust-icon">{m[1]}</b> {m[2]}
+    </>
+  );
+}
+
 interface MaterialCard {
   key: MaterialKey;
   name: string;
@@ -86,20 +103,58 @@ function imgSrc(img: IkasImage | null | undefined): string | null {
   return img ? getDefaultSrc(img) : null;
 }
 
-/** Ürünün materyal varyant değerini bulur ve seçer. */
-function selectMaterialVariant(product: IkasProduct, key: MaterialKey): void {
-  const types = getDisplayedProductVariantTypes(product);
-  for (const vt of types) {
-    const dvv = vt.displayedVariantValues.find((d) => materialFromLabel(d.variantValue.name) === key);
-    if (dvv) {
-      selectVariantValue(product, dvv.variantValue, true);
-      return;
+/** Üründe "Boyut" varyantı varsa sunulan çaplar (referans v4: 22 / 26 / 32 mm); yoksa boş. */
+function productSizes(product: IkasProduct | null | undefined): CoinSize[] {
+  if (!product) return [];
+  const found = new Set<CoinSize>();
+  for (const v of product.variants ?? []) {
+    for (const vv of v.variantValues ?? []) {
+      const s = sizeFromLabel(vv.name);
+      if (s) found.add(s);
     }
+  }
+  return SIZES.filter((s) => found.has(s));
+}
+
+/** Materyal (ve boyut varyantı varsa çap) ile eşleşen varyant. `size` null ise yalnız materyale bakılır. */
+function variantFor(product: IkasProduct, key: MaterialKey, size: CoinSize | null): IkasProductVariant | undefined {
+  const matches = product.variants.filter((v) => v.variantValues?.some((vv) => materialFromLabel(vv.name) === key));
+  if (!size) return matches[0];
+  return matches.find((v) => v.variantValues?.some((vv) => sizeFromLabel(vv.name) === size)) ?? matches[0];
+}
+
+/** Materyal + boyut varyantını seçer (her varyant tipinde ilgili değer, URL değişmeden). */
+function selectVariantFor(product: IkasProduct, key: MaterialKey, size: CoinSize | null): void {
+  const target = variantFor(product, key, size);
+  const ids = new Set((target?.variantValues ?? []).map((vv) => vv.id));
+  for (const vt of getDisplayedProductVariantTypes(product)) {
+    const dvv =
+      vt.displayedVariantValues.find((d) => ids.has(d.variantValue.id)) ??
+      vt.displayedVariantValues.find((d) => materialFromLabel(d.variantValue.name) === key || (!!size && sizeFromLabel(d.variantValue.name) === size));
+    if (dvv) selectVariantValue(product, dvv.variantValue, true);
   }
 }
 
-function variantForMaterial(product: IkasProduct, key: MaterialKey): IkasProductVariant | undefined {
-  return product.variants.find((v) => v.variantValues?.some((vv) => materialFromLabel(vv.name) === key));
+/** Kaplama opsiyonu: 14K'da adında "14" geçen, gümüşte geçmeyen opsiyonlar arasından en ucuzu (referans v4'te
+    24 ayar kaplama her materyalde ücretsiz; admin'de fiyat 0 olunca ücretsiz görünür). Materyale uyan opsiyon yoksa
+    tüm opsiyonların en ucuzu. Gümüşte 14K opsiyonu yalnız ucuz diye seçilmez; sipariş satırına yanlış ad yazılır. */
+function pickPlating(opts: IkasProductOption[], material: MaterialKey): IkasProductOption | undefined {
+  if (!opts.length) return undefined;
+  const is14 = (o: IkasProductOption) => /\b14\b|14k/.test(normalizeKey(o.name));
+  const cheapest = (list: IkasProductOption[]) => list.reduce<IkasProductOption | undefined>((a, o) => (!a || (o.price ?? 0) < (a.price ?? 0) ? o : a), undefined);
+  const matching = opts.filter((o) => (material === "14k" ? is14(o) : !is14(o)));
+  return cheapest(matching) ?? cheapest(opts);
+}
+
+/** Tek varyantın fiyatı (+ 2. yüz açıksa o varyant üzerinden hesaplanan 2. yüz farkı); varyant yoksa null. */
+function cardPrice(product: IkasProduct | null | undefined, key: MaterialKey, size: CoinSize | null, backOpt: IkasProductOption | undefined, withBack: boolean): string | null {
+  const v = product ? variantFor(product, key, size) : undefined;
+  if (!v) return null;
+  const base = getProductVariantFinalPrice(v);
+  const code = v.prices?.[0]?.currency ?? "TRY";
+  const sym = v.prices?.[0]?.currencySymbol ?? "₺";
+  if (!withBack || !backOpt) return getProductVariantFormattedFinalPrice(v);
+  return formatCurrency(base + optionExtraPrice(backOpt, code, base), code, sym);
 }
 
 export function CoinConfigurator(props: Props) {
@@ -118,10 +173,10 @@ export function CoinConfigurator(props: Props) {
     faceBackLabel = "2. Yüz Görünümü",
     flipLabel = "Yüzü Çevir",
     clearLabel = "Temizle",
+    previewNote = "Önizleme",
     priceLabel = "Toplam Fiyat",
     priceSub = "",
     priceUnavailableText = "",
-    step1Num = "01 — Materyal",
     step1Title = "Malzemeni",
     step1TitleAccent = "seç",
     step1Hint = "",
@@ -132,17 +187,35 @@ export function CoinConfigurator(props: Props) {
     spec14k = "",
     spec22k = "",
     coinDiameter = "",
+    coinDiameter26 = "",
+    coinDiameter22 = "",
+    specSilver26 = "",
+    spec14k26 = "",
+    spec22k26 = "",
+    specSilver22 = "",
+    spec14k22 = "",
+    spec22k22 = "",
     specNote = "",
+    chainNote = "",
+    sizeLabel = "Boyut",
+    size22Title = "22 mm",
+    size22Sub = "",
+    size26Title = "26 mm",
+    size26Sub = "",
+    size32Title = "32 mm",
+    size32Sub = "",
     platingTitle = "24 Ayar Altın Kaplama",
     platingDescSilver = "",
     platingDesc14k = "",
     platingFreeText = "Ücretsiz",
+    platingInfoAria = "Kaplama bakımı hakkında bilgi",
+    plateCareTitle = "Kaplama Bakımı",
+    plateCareBody = "Takınızda kullanılan yüksek mikronlu altın kaplama, zamanla ve tene temas ettikçe doğal bir patinaya dönüşebilir. Ürünlerimizin üzerindeki altın vermeil / kaplama katmanının ömrünü uzatmak için takınızı parfüm, krem, deniz suyu ve sert kimyasallardan uzak tutmanızı öneririz.",
+    calloutCloseLabel = "Kapat",
     materialMissingText = "",
-    step2Num = "02 — 1. Yüz",
     step2Title = "1. Yüzü",
     step2TitleAccent = "tasarla",
     step2Hint = "",
-    step3Num = "03 — 2. Yüz",
     step3Title = "2. Yüzü",
     step3TitleAccent = "tasarla",
     step3Hint = "",
@@ -153,11 +226,6 @@ export function CoinConfigurator(props: Props) {
     photoUploadErrorToast = "Fotoğraflar yüklenemedi, lütfen tekrar deneyin.",
     photoTypeToast = "Yalnızca JPG veya PNG yükleyebilirsiniz.",
     consentMissingToast = "",
-    chainLabel = "Zincir Uzunluğu",
-    chainSub = "",
-    chain50Text = "50 cm",
-    chain55Text = "55 cm",
-    chain60Text = "60 cm",
     dirModalTitle = "",
     dirModalLead = "",
     dirModalKicker = "",
@@ -174,7 +242,6 @@ export function CoinConfigurator(props: Props) {
     noteLabel = "Sipariş Notu",
     noteOptional = "",
     notePlaceholder = "",
-    step4Num = "04 — Mühür",
     step4Title = "Siparişini",
     step4TitleAccent = "tamamla",
     step4Hint = "",
@@ -199,13 +266,14 @@ export function CoinConfigurator(props: Props) {
     trust2 = "",
     trust3 = "",
     trust4 = "",
+    trust4Line2 = "",
     showGiftMode = true,
     giftSelfText = "Kendim İçin Tasarla",
     giftGiftText = "Miras Hediye Et",
     giftRedeemText = "Mirası Teslim Al",
     giftIntro = "",
     giftChooseLabel = "",
-    giftAddText = "Sertifikayı Keseye At ❦",
+    giftAddText = "Hediye Sertifikası Satın Al ✦",
     giftAddedToast = "",
     giftMissingText = "",
     redeemIntro = "",
@@ -215,6 +283,8 @@ export function CoinConfigurator(props: Props) {
     redeemErrText = "",
     redeemAppliedLabel = "",
     redeemFailedToast = "",
+    redeemUsedText = "",
+    redeemUsedToast = "",
     sealTitle = "",
     sealText = "",
     sealCancel = "",
@@ -223,6 +293,7 @@ export function CoinConfigurator(props: Props) {
     pgIntro = "",
     pgCaption = "",
     pgBody = "",
+    pgImageAlt = "",
     pgCancel = "İptal",
     pgConfirm = "Devam",
     optFace1 = OPTION_CONTRACT.face1,
@@ -230,7 +301,6 @@ export function CoinConfigurator(props: Props) {
     optSeries = OPTION_CONTRACT.series,
     optGender = OPTION_CONTRACT.gender,
     optDirection = OPTION_CONTRACT.direction,
-    optChain = OPTION_CONTRACT.chain,
     optBust = OPTION_CONTRACT.bust,
     optSarik = OPTION_CONTRACT.sarik,
     optName = OPTION_CONTRACT.name,
@@ -258,6 +328,8 @@ export function CoinConfigurator(props: Props) {
 
   /* ------------------------------------------------------------ state */
   const [material, setMaterialState] = useState<MaterialKey>("22k");
+  /* Boyut (referans v4): varsayılan 32 mm. Ürün "Boyut" varyantı taşımıyorsa yalnız 32 mm (seçim gizli). */
+  const [sizeState, setSizeState] = useState<CoinSize>("32");
   const [plated, setPlated] = useState<Record<MaterialKey, boolean>>({ silver: false, "14k": false, "22k": false });
   const [backEnabled, setBackEnabledState] = useState(false);
   const [currentFace, setCurrentFace] = useState<FaceKey>("front");
@@ -275,15 +347,27 @@ export function CoinConfigurator(props: Props) {
     setGiftNote(v);
     if (v) setGiftNoteMissing(false);
   }, []);
-  /* Zincir fiyatı etkilemez; "Temizle" sıfırlamaz (referans v2). */
-  const [chain, setChain] = useState<ChainLength>("55");
+  /* "Kaplama Bakımı" bilgi balonu (referans v4): kaplama işaretlenince ya da "i"ye basınca kartın altında açılır.
+     `n` her tetiklemede artar ve balonun key'i olur; böylece açık balon baştan başlar. */
+  const [plateCallout, setPlateCallout] = useState<{ where: "main" | "gift"; n: number } | null>(null);
+  const openPlateCallout = useCallback((where: "main" | "gift") => setPlateCallout((p) => ({ where, n: (p?.n ?? 0) + 1 })), []);
+  const closePlateCallout = useCallback(() => setPlateCallout(null), []);
+  const plateInfoRef = useRef<HTMLButtonElement>(null);
+  const giftPlateInfoRef = useRef<HTMLButtonElement>(null);
   const [dirInfoOpen, setDirInfoOpen] = useState(false);
-  const openDirInfo = useCallback(() => setDirInfoOpen(true), []);
+  /* Portre yönü penceresi balondaki "Tarihçeyi oku →" ile açılır (referans v4); kapanınca odak o yüzün "i"sine döner. */
+  const dirInfoOpener = useRef<HTMLElement | null>(null);
+  const openDirInfo = useCallback((opener: HTMLElement | null) => {
+    dirInfoOpener.current = opener;
+    setDirInfoOpen(true);
+  }, []);
   const closeDirInfo = useCallback(() => setDirInfoOpen(false), []);
   const [giftMode, setGiftMode] = useState<GiftMode>("self");
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemCode, setRedeemCode] = useState<string | null>(null);
   const [redeemMsg, setRedeemMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  /* Sertifikalı tasarım keseye eklenince kod tüketilir; alan kapanır (referans v4 consumeRedemption). */
+  const [redeemUsed, setRedeemUsed] = useState(false);
   const [consentMissing, setConsentMissing] = useState<Record<FaceKey, boolean>>({ front: false, back: false });
   /* Stil testi yalnız görsel: seçim siparişe yazılmaz (referanstaki gibi). */
   const [styleOpt, setStyleOpt] = useState(0);
@@ -292,7 +376,12 @@ export function CoinConfigurator(props: Props) {
   const guideResolver = useRef<((ok: boolean) => void) | null>(null);
   const [adding, setAdding] = useState(false);
   const [optionsLoaded, setOptionsLoaded] = useState(false);
+  const [giftOptionsLoaded, setGiftOptionsLoaded] = useState(false);
+  /* Toast metni kapanış geçişi boyunca kalır; görünürlük ayrı (referans v4: opaklık + kayma .3s, 2400 ms). */
   const [toast, setToast] = useState<string | null>(null);
+  const [toastShow, setToastShow] = useState(false);
+  /* Her gösterimde metin yeni bir düğüm olarak eklenir; aynı metin üst üste gelse de canlı bölge yeniden duyurur. */
+  const [toastN, setToastN] = useState(0);
   const toastTimer = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -303,8 +392,10 @@ export function CoinConfigurator(props: Props) {
   const showToast = useCallback((msg: string) => {
     if (!msg) return;
     setToast(msg);
+    setToastN((n) => n + 1);
+    setToastShow(true);
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+    toastTimer.current = window.setTimeout(() => setToastShow(false), 2400);
   }, []);
 
   /* ------------------------------------------------------------ ürün / opsiyon yükleme */
@@ -322,16 +413,53 @@ export function CoinConfigurator(props: Props) {
     const sel = getSelectedProductVariant(product);
     const key = sel?.variantValues?.map((vv) => materialFromLabel(vv.name)).find((k): k is MaterialKey => !!k);
     if (key) setMaterialState(key);
+    /* Boyut her zaman 32 mm ile başlar (referans v4 APP.size '32'); ikas'ın varsayılan seçili varyantı
+       (genelde ilk varyant, ör. 22 mm) arayüzle çelişmesin diye varyant 32 mm'ye çekilir. */
+    setSizeState("32");
+    if (productSizes(product).includes("32")) {
+      const sz = sel?.variantValues?.map((vv) => sizeFromLabel(vv.name)).find((k): k is CoinSize => !!k);
+      if (sz !== "32") selectVariantFor(product, key ?? "22k", "32");
+    }
     return () => {
       cancelled = true;
     };
   }, [product?.id]);
 
+  /* Hediye sertifikası ürünü: opsiyon seti varsa (2. Yüz, Kaplama) hediye panelindeki seçimler ona yazılır. */
+  useEffect(() => {
+    if (!giftProduct) return;
+    let cancelled = false;
+    setGiftOptionsLoaded(false);
+    getProductOptionSet(giftProduct)
+      .then(() => {
+        if (cancelled) return;
+        setOptionRealPrices(giftProduct);
+        setGiftOptionsLoaded(true);
+      })
+      .catch(() => setGiftOptionsLoaded(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [giftProduct?.id]);
+
   const options = useMemo(() => (optionsLoaded ? allOptions(product) : []), [product, optionsLoaded]);
   /* Kaplama: admin'de birden fazla "Kaplama" opsiyonu olabilir (ör. 14K için ücretsiz ayrı opsiyon).
-     14K'da en ucuzu, diğer materyallerde en pahalısı kullanılır. */
-  const platingOpts = useMemo(() => findOptions(options, optPlating).slice().sort((a, b) => (a.price ?? 0) - (b.price ?? 0)), [options, optPlating]);
+     Seçim `pickPlating`: materyale uyan (14K'da "14" geçen, gümüşte geçmeyen) opsiyonların en ucuzu. */
+  const platingOpts = useMemo(() => findOptions(options, optPlating), [options, optPlating]);
   const backOpt = useMemo(() => findOption(options, optBackFace), [options, optBackFace]);
+  const giftOptions = useMemo(() => (giftOptionsLoaded ? allOptions(giftProduct) : []), [giftProduct, giftOptionsLoaded]);
+  const giftPlatingOpts = useMemo(() => findOptions(giftOptions, optPlating), [giftOptions, optPlating]);
+  const giftBackOpt = useMemo(() => findOption(giftOptions, optBackFace), [giftOptions, optBackFace]);
+
+  /* Boyut: ürün Boyut varyantı taşıyorsa seçilebilir; ürün yokken (editör önizlemesi) tasarım için gösterilir. */
+  const sizesOfProduct = useMemo(() => productSizes(product), [product]);
+  const hasSizeVariant = sizesOfProduct.length > 0;
+  const sizeChoices: CoinSize[] = product ? sizesOfProduct : SIZES;
+  const size: CoinSize = sizeChoices.includes(sizeState) ? sizeState : "32";
+  const is22 = size === "22";
+  /** Varyant seçiminde kullanılacak boyut; ürün boyutsuzsa null (yalnız materyal). */
+  const variantSize: CoinSize | null = hasSizeVariant ? size : null;
+  const giftVariantSize: CoinSize | null = productSizes(giftProduct).includes(size) ? size : null;
 
   /* ------------------------------------------------------------ türetilmiş değerler */
   const isPlated = platingAllowed(material) && plated[material];
@@ -342,7 +470,8 @@ export function CoinConfigurator(props: Props) {
   const currencySymbol = variant?.prices?.[0]?.currencySymbol ?? "₺";
 
   const basePrice = variant ? getProductVariantFinalPrice(variant) : null;
-  const platingOpt = platingOpts.length ? (material === "14k" ? platingOpts[0] : platingOpts[platingOpts.length - 1]) : undefined;
+  const platingOpt = pickPlating(platingOpts, material);
+  const giftPlatingOpt = pickPlating(giftPlatingOpts, material);
   const platingExtra = basePrice != null && isPlated ? optionExtraPrice(platingOpt, currencyCode, basePrice) : 0;
   const backExtra = basePrice != null && backEnabled ? optionExtraPrice(backOpt, currencyCode, basePrice) : 0;
   const totalPrice = basePrice != null ? basePrice + platingExtra + backExtra : null;
@@ -351,11 +480,31 @@ export function CoinConfigurator(props: Props) {
   const platingPriceText = platingUnitPrice != null && platingUnitPrice > 0 ? `+${formatCurrency(platingUnitPrice, currencyCode, currencySymbol)}` : null;
   /* "Ücretsiz" yalnız ikas tarafında da ücretsizse gösterilir; aksi halde gerçek fiyat yazılır. */
   const platingLabel = platingOpt ? (platingUnitPrice === 0 ? platingFreeText : platingPriceText) : material === "14k" ? platingFreeText : null;
+  /* Hediye modunda fiyat sertifika ürününden: varyant + (sertifikada opsiyon varsa) 2. yüz ve kaplama. */
+  const giftVariant = giftProduct ? variantFor(giftProduct, material, giftVariantSize) : undefined;
+  const giftBase = giftVariant ? getProductVariantFinalPrice(giftVariant) : null;
+  const giftCurrency = giftVariant?.prices?.[0]?.currency ?? currencyCode;
+  const giftSymbol = giftVariant?.prices?.[0]?.currencySymbol ?? currencySymbol;
+  const giftTotal =
+    giftBase != null
+      ? giftBase + (backEnabled ? optionExtraPrice(giftBackOpt, giftCurrency, giftBase) : 0) + (isPlated ? optionExtraPrice(giftPlatingOpt, giftCurrency, giftBase) : 0)
+      : null;
+  const giftTotalText = giftTotal != null ? formatCurrency(giftTotal, giftCurrency, giftSymbol) : null;
+  const giftPlatingUnit = giftPlatingOpt && giftBase != null ? optionExtraPrice(giftPlatingOpt, giftCurrency, giftBase) : null;
+  const giftPlatingLabel = giftPlatingUnit == null ? null : giftPlatingUnit === 0 ? platingFreeText : `+${formatCurrency(giftPlatingUnit, giftCurrency, giftSymbol)}`;
   const backPriceText = backOpt && basePrice != null ? formatCurrency(optionExtraPrice(backOpt, currencyCode, basePrice), currencyCode, currencySymbol) : null;
 
   const materialNames: Record<MaterialKey, string> = { silver: materialSilverName, "14k": material14kName, "22k": material22kName };
-  const materialSpecs: Record<MaterialKey, string> = { silver: specSilver, "14k": spec14k, "22k": spec22k };
+  /* Gramaj ve çap boyuta göre (referans v4 SIZE_SPEC, COIN_DIAMETER). */
+  const specsBySize: Record<CoinSize, Record<MaterialKey, string>> = {
+    "32": { silver: specSilver, "14k": spec14k, "22k": spec22k },
+    "26": { silver: specSilver26, "14k": spec14k26, "22k": spec22k26 },
+    "22": { silver: specSilver22, "14k": spec14k22, "22k": spec22k22 },
+  };
+  const materialSpecs = specsBySize[size];
+  const diameterText = size === "22" ? coinDiameter22 : size === "26" ? coinDiameter26 : coinDiameter;
 
+  /* Kart fiyatları: seçili boyutun varyantı; 2. yüz açıkken o varyant üzerinden 2. yüz farkı eklenir (referans v4 updateBackToggleUI). */
   const materialCards: MaterialCard[] = useMemo(() => {
     const cards: MaterialCard[] = [];
     if (product) {
@@ -363,8 +512,7 @@ export function CoinConfigurator(props: Props) {
         for (const d of vt.displayedVariantValues) {
           const key = materialFromLabel(d.variantValue.name);
           if (!key || cards.some((c) => c.key === key)) continue;
-          const v = variantForMaterial(product, key);
-          cards.push({ key, name: materialNames[key] || d.variantValue.name, price: v ? getProductVariantFormattedFinalPrice(v) : null, spec: materialSpecs[key], variantValue: d.variantValue });
+          cards.push({ key, name: materialNames[key] || d.variantValue.name, price: cardPrice(product, key, variantSize, backOpt, backEnabled), spec: materialSpecs[key], variantValue: d.variantValue });
         }
       }
     }
@@ -372,15 +520,22 @@ export function CoinConfigurator(props: Props) {
       for (const key of MATERIALS) cards.push({ key, name: materialNames[key], price: null, spec: materialSpecs[key] });
     }
     return cards.sort((a, b) => MATERIALS.indexOf(a.key) - MATERIALS.indexOf(b.key));
-  }, [product, variant?.id, materialSilverName, material14kName, material22kName, specSilver, spec14k, spec22k]);
+  }, [product, variant?.id, variantSize, backOpt, backEnabled, materialSilverName, material14kName, material22kName, materialSpecs.silver, materialSpecs["14k"], materialSpecs["22k"]]);
 
-  const artwork = (face: FaceState): string | null => {
-    const keys = artworkCandidates(face.series, face.gender, finish, face.bust, face.sarik);
+  /* Hediye kartları: sertifika ürününün varyant fiyatları (+ sertifikada 2. Yüz opsiyonu varsa farkı). */
+  const giftCards: MaterialCard[] = materialCards.map((m) => ({
+    ...m,
+    price: giftProduct ? cardPrice(giftProduct, m.key, giftVariantSize, giftBackOpt, backEnabled) ?? m.price : m.price,
+  }));
+
+  /** Yüzün sikke görseli; `readyLeft` → hazır sola bakan görsel, canvas aynalamaz. */
+  const artwork = (face: FaceState): { src: string | null; readyLeft: boolean } => {
+    const keys = artworkCandidates(face.series, face.gender, finish, face.bust, face.sarik, size, face.direction);
     for (const k of keys) {
       const img = (props as unknown as Record<string, IkasImage | null | undefined>)[k];
-      if (img) return getDefaultSrc(img);
+      if (img) return { src: getDefaultSrc(img), readyLeft: isReadyLeftKey(k) };
     }
-    return null;
+    return { src: null, readyLeft: false };
   };
   // Sepet satırı küçük resimleri için görsel haritasını paylaş (bkz. utils/coin-thumbs.ts).
   useEffect(() => {
@@ -393,19 +548,47 @@ export function CoinConfigurator(props: Props) {
     saveArtworkMap(map);
   }, [props]);
 
+  /* Seri kartı küçük resimleri: 1. yüzde Bay; 2. yüzde referanstaki gibi Roma Bay, Osmanlı ve Mısır Bayan. */
   const thumbs = useMemo<Record<Series, string | null>>(() => {
     const p = props as unknown as Record<string, IkasImage | null | undefined>;
     return { roma: imgSrc(p.romaMGold), osmanli: imgSrc(p.osmanliMGold), misir: imgSrc(p.misirMGold) };
   }, [props.romaMGold, props.osmanliMGold, props.misirMGold]);
+  const backThumbs = useMemo<Record<Series, string | null>>(() => {
+    const p = props as unknown as Record<string, IkasImage | null | undefined>;
+    return { roma: imgSrc(p.romaMGold), osmanli: imgSrc(p.osmanliFGold) ?? imgSrc(p.osmanliMGold), misir: imgSrc(p.misirFGold) ?? imgSrc(p.misirMGold) };
+  }, [props.romaMGold, props.osmanliFGold, props.osmanliMGold, props.misirFGold, props.misirMGold]);
 
   const faceState = currentFace === "front" ? front : back;
-  const faceRoman = SERIES_RULES[faceState.series].dateOn && faceState.dateOn ? dateToRoman(faceState.date) : "";
+  /* 2. yüz tasarlanmadıysa arka yüzde 1. yüzün serisinin klasik arka yüzü (referans v4 drawReverse). */
+  const showReverse = currentFace === "back" && !backEnabled;
+  /* 22 mm'de isim ve tarih işlenmez (referans v4 drawCoin is22 dalı). */
+  const faceRoman = !is22 && SERIES_RULES[faceState.series].dateOn && faceState.dateOn ? dateToRoman(faceState.date) : "";
+  const faceArt = artwork(faceState);
+  const reverseSrc = (() => {
+    const p = props as unknown as Record<string, IkasImage | null | undefined>;
+    for (const k of reverseCandidates(front.series, finish)) if (p[k]) return getDefaultSrc(p[k]!);
+    return null;
+  })();
+  const maskSrc = imgSrc(props.romaMonogramMask);
 
   /* ------------------------------------------------------------ eylemler */
   const setMaterial = (key: MaterialKey) => {
     setMaterialState(key);
     if (product) {
-      selectMaterialVariant(product, key);
+      selectVariantFor(product, key, variantSize);
+      setOptionRealPrices(product);
+    }
+  };
+
+  /* Boyut (referans v4 setSize): 22 mm'de iki yüzde sarık ve büst kapanır. */
+  const setSize = (next: CoinSize) => {
+    setSizeState(next);
+    if (next === "22") {
+      setFront((f) => ({ ...f, sarik: false, bust: false }));
+      setBack((b) => ({ ...b, sarik: false, bust: false }));
+    }
+    if (product && hasSizeVariant) {
+      selectVariantFor(product, material, next);
       setOptionRealPrices(product);
     }
   };
@@ -426,18 +609,15 @@ export function CoinConfigurator(props: Props) {
     [currentFace],
   );
 
+  /* 2. yüz kapatılınca ön yüze dönülmez: arka yüzdeyken serinin klasik arka yüzü çizilir (referans v4). */
   const setBackEnabled = (on: boolean) => {
     setBackEnabledState(on);
-    if (!on && currentFace === "back") flipTo("front", false);
     if (on && currentFace === "front") flipTo("back", false);
   };
 
+  /* Yüzü Çevir 2. yüzü açmaz: tasarlanmadıysa arka yüzde klasik arka yüz görünür (ücretsiz). Çevirince ilgili
+     tasarım bölümüne kaydırır (referans v4 flipCoin). */
   const flipCoin = () => {
-    if (!backEnabled) {
-      setBackEnabledState(true);
-      flipTo("back", true);
-      return;
-    }
     flipTo(currentFace === "front" ? "back" : "front", true);
   };
 
@@ -528,7 +708,7 @@ export function CoinConfigurator(props: Props) {
       if (f.top <= refY && f.bottom >= refY) target = "front";
       else if (b.top <= refY && b.bottom >= refY) target = "back";
       else target = Math.abs((f.top + f.bottom) / 2 - refY) < Math.abs((b.top + b.bottom) / 2 - refY) ? "front" : "back";
-      if (target === "back" && !backEnabled) return;
+      // 2. yüz bölümüne gelince sikke her zaman döner: tasarlanmadıysa klasik arka yüz, açıksa portre (referans v4).
       if (target !== last) {
         last = target;
         if (target !== currentFace) flipTo(target, false);
@@ -542,7 +722,7 @@ export function CoinConfigurator(props: Props) {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [backEnabled, currentFace, flipTo]);
+  }, [currentFace, flipTo]);
 
   /* Mobil: sticky önizleme "Keseye At" butonunu örtmesin */
   useEffect(() => {
@@ -574,6 +754,11 @@ export function CoinConfigurator(props: Props) {
     };
   }, []);
 
+  /* Materyal kapıları (referans v4 applyMaterialGates): hediye notu yalnız 14 ve 22 ayarda (gümüşte gizli,
+     zorunluluk da kalkar), stil testi yalnız 14 ayarda. */
+  const giftNoteVisible = showGiftNote && material !== "silver";
+  const styleTestVisible = material === "14k";
+
   /* Hediye notu: yalnız sikkedeki serilerin parşömeni seçilebilir (tek yüz 1, çift yüz en çok 2). */
   const giftAllowed: Series[] = backEnabled && back.series !== front.series ? [front.series, back.series] : [front.series];
   const giftAllowedKey = giftAllowed.join(",");
@@ -587,42 +772,49 @@ export function CoinConfigurator(props: Props) {
     ];
     for (const o of platingOpts) setCheckbox(o, isPlated && o === platingOpt);
     setCheckbox(backOpt, backEnabled);
+    /* Zincir seçimi v4'te kaldırıldı (kullanıcı kararı 3). Geçiş güvencesi: admin'deki "Zincir Uzunluğu" henüz
+       zorunluysa sepete ekleme reddedilmesin diye 55 cm (eski varsayılan) yazılır; opsiyon silinince ya da isteğe
+       bağlı yapılınca boş kalır ve sepet özetindeki zincir parçası kendiliğinden düşer. */
+    const chainOpt = findOption(options, OPTION_CONTRACT.chain);
+    setChoiceByKeywords(chainOpt, chainOpt && !chainOpt.isOptional ? ["55"] : []);
     setText(findOption(options, optNote), note);
     // Kayıtlı parşömen artık sikkede yoksa ilk izinli seriye düşer (referans orderProps).
-    const gn = showGiftNote && giftNote ? giftNote : null;
+    const gn = giftNoteVisible && giftNote ? giftNote : null;
     const gnCiv = gn ? (giftAllowed.includes(gn.civ) ? gn.civ : giftAllowed[0]) : null;
     setText(findOption(options, optGiftNote), gn ? gn.text : "");
     setChoiceByKeywords(
       findOption(options, optParchment),
-      !gnCiv ? [] : gnCiv === "roma" ? ["roma"] : gnCiv === "osmanli" ? ["osman"] : gn!.uv ? ["uv"] : ["misir"],
-      gnCiv === "misir" && !gn!.uv ? ["uv"] : [],
+      !gnCiv ? [] : gnCiv === "roma" ? ["roma"] : gnCiv === "osmanli" ? ["osman"] : ["misir"],
+      // UV fosfor seçeneği referans v4'te kaldırıldı; admin'de "Mısır (UV Fosfor)" değeri kalsa da seçilmez.
+      gnCiv === "misir" ? ["uv"] : [],
     );
-    setChoiceByKeywords(findOption(options, optChain), [chain]);
     for (const [prefix, f, active] of faces) {
       const rule = SERIES_RULES[f.series];
       setChoiceByKeywords(findOption(options, prefix, optSeries), active ? [f.series === "roma" ? "roma" : f.series === "osmanli" ? "osman" : "misir"] : []);
       setChoiceByKeywords(findOption(options, prefix, optGender), active ? (f.gender === "M" ? ["bay", "erkek", "male"] : ["bayan", "kadin", "female"]) : [], f.gender === "M" ? ["bayan"] : []);
       setChoiceByKeywords(findOption(options, prefix, optDirection), active ? [f.direction === "left" ? "sola" : "saga"] : []);
-      setChoiceByKeywords(findOption(options, prefix, optBust), active && rule.bustOpt ? (f.bust ? ["bustlu", "var", "evet"] : ["bustsuz", "yok", "hayir"]) : []);
-      setChoiceByKeywords(findOption(options, prefix, optSarik), active && rule.sarikOpt ? (f.sarik ? ["sarikli", "tulbent", "var"] : ["acik", "sariksiz", "yok"]) : []);
-      setText(findOption(options, prefix, optName), active && f.nameOn ? f.text : "");
-      const roman = rule.dateOn && f.dateOn ? dateToRoman(f.date) : "";
-      setText(findOption(options, prefix, optDate), active && rule.dateOn && f.dateOn ? f.date : "");
+      // 22 mm (referans v4): büst her zaman "Büstsüz"; sarık, isim, tarih ve Roma rakamı boş.
+      setChoiceByKeywords(findOption(options, prefix, optBust), active && rule.bustOpt ? (f.bust && !is22 ? ["bustlu", "var", "evet"] : ["bustsuz", "yok", "hayir"]) : []);
+      setChoiceByKeywords(findOption(options, prefix, optSarik), active && rule.sarikOpt && !is22 ? (f.sarik ? ["sarikli", "tulbent", "var"] : ["acik", "sariksiz", "yok"]) : []);
+      setText(findOption(options, prefix, optName), active && f.nameOn && !is22 ? f.text : "");
+      const roman = rule.dateOn && f.dateOn && !is22 ? dateToRoman(f.date) : "";
+      setText(findOption(options, prefix, optDate), active && rule.dateOn && f.dateOn && !is22 ? f.date : "");
       setText(findOption(options, prefix, optRoman), active ? roman : "");
       setCheckbox(findOption(options, prefix, optConsent), active && f.consent);
     }
   };
   useEffect(() => {
     syncOptions();
-  }, [options, front, back, backEnabled, isPlated, note, chain, platingOpt, giftNote, giftAllowedKey, showGiftNote]);
+  }, [options, front, back, backEnabled, isPlated, note, platingOpt, giftNote, giftAllowedKey, giftNoteVisible, is22]);
 
   /* ------------------------------------------------------------ özet */
   const genderLabel = (f: FaceState) => (f.gender === "M" ? props.genderMale ?? "♂ Bay" : props.genderFemale ?? "♀ Bayan");
   const seriesLabel = (s: Series) => (s === "roma" ? props.seriesRoma ?? "Roma" : s === "osmanli" ? props.seriesOsmanli ?? "Osmanlı" : props.seriesMisir ?? "Mısır");
   const faceSummary = (f: FaceState) => {
     const rule = SERIES_RULES[f.series];
-    const roman = rule.dateOn && f.dateOn ? dateToRoman(f.date) : "";
-    return `${seriesLabel(f.series)} · ${genderLabel(f)} · ${(f.nameOn && f.text) || "—"}${roman ? ` · ${roman}` : ""}`;
+    const roman = !is22 && rule.dateOn && f.dateOn ? dateToRoman(f.date) : "";
+    // Tarihli seride tarih boşken de " · —" yazılır (referans v4 renderSummary).
+    return `${seriesLabel(f.series)} · ${genderLabel(f)} · ${(!is22 && f.nameOn && f.text) || "—"}${rule.dateOn ? ` · ${roman || "—"}` : ""}`;
   };
   const materialLabel = `${materialNames[material]}${isPlated ? ` · ${platingTitle}` : ""}`;
 
@@ -639,7 +831,7 @@ export function CoinConfigurator(props: Props) {
   };
 
   const giftNoteOk = (): boolean => {
-    if (!showGiftNote || giftNote) return true;
+    if (!giftNoteVisible || giftNote) return true;
     setGiftNoteMissing(true);
     showToast(props.gnMissingToast ?? "");
     giftNoteRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -688,17 +880,25 @@ export function CoinConfigurator(props: Props) {
         showToast(cartErrorText);
         return;
       }
+      let doneToast = addedToast;
       if (redeemCode && cartStore.cart) {
         let r = await saveCouponCode(cartStore.cart, redeemCode);
         /* ikas kupon kodlarını küçük harfle saklayabiliyor; büyük harfle reddedilirse küçük harfle yeniden dene. */
         if (!r.success && cartStore.cart) r = await saveCouponCode(cartStore.cart, redeemCode.toLocaleLowerCase("en-US"));
-        if (!r.success) showToast(redeemFailedToast);
         setRedeemCode(null);
         setRedeemInput("");
-        setRedeemMsg(null);
+        if (r.success) {
+          /* Sertifika tüketildi (referans v4): bildirim, kalıcı mesaj, alan kapalı. */
+          setRedeemUsed(true);
+          setRedeemMsg(redeemUsedText ? { ok: true, text: redeemUsedText } : null);
+          doneToast = redeemUsedToast || addedToast;
+        } else {
+          setRedeemMsg(null);
+          doneToast = redeemFailedToast || addedToast;
+        }
       }
       if (optionSet) initProductOptionSetValues(optionSet);
-      showToast(addedToast);
+      showToast(doneToast);
       window.dispatchEvent(new CustomEvent("ikas:open-cart-sidebar"));
     } catch (err) {
       console.error("[CoinConfigurator] addToCart", err);
@@ -712,7 +912,15 @@ export function CoinConfigurator(props: Props) {
     if (!giftProduct || adding) return;
     setAdding(true);
     try {
-      selectMaterialVariant(giftProduct, material);
+      selectVariantFor(giftProduct, material, giftVariantSize);
+      // Sertifika ürününde 2. Yüz / Kaplama opsiyonu varsa hediye panelindeki seçim yazılır (referans v4 hediye paneli).
+      setCheckbox(giftBackOpt, backEnabled);
+      for (const o of giftPlatingOpts) setCheckbox(o, isPlated && o === giftPlatingOpt);
+      const giftSet = giftProduct.productOptionSet;
+      if (giftSet && !hasValidProductOptionSetValues(giftSet)) {
+        showToast(optionErrorText);
+        return;
+      }
       const v = getSelectedProductVariant(giftProduct);
       const result = await addItemToCart(v, giftProduct, 1);
       if (!result.success) {
@@ -730,6 +938,7 @@ export function CoinConfigurator(props: Props) {
   };
 
   const submitRedeem = () => {
+    if (redeemUsed) return;
     const code = redeemInput.trim().toUpperCase();
     if (GIFT_CODE_RE.test(code)) {
       setRedeemCode(code);
@@ -739,6 +948,33 @@ export function CoinConfigurator(props: Props) {
       setRedeemMsg({ ok: false, text: redeemErrText });
     }
   };
+
+  /* ------------------------------------------------------------ kaplama bakımı balonu (referans v4) */
+  /* Kullanıcı kaplamayı işaretleyince balon açılır; işaret kaldırılınca açılmaz, açık balon da kapanmaz. */
+  const onPlateChange = (checked: boolean, where: "main" | "gift") => {
+    setPlated((p) => ({ ...p, [material]: checked }));
+    if (checked) openPlateCallout(where);
+  };
+  /* Kart <label> değil: içindeki "i" düğmesi etiketin içinde geçersiz olur ve onay kutusunun adına karışır.
+     Karta tıklamak kutuyu değiştirir; "i" düğmesi ve kutunun kendisi hariç (kutu kendi onChange'iyle çalışır). */
+  const onPlateCardClick = (e: MouseEvent, where: "main" | "gift") => {
+    const t = e.target as HTMLElement | null;
+    if (!t || t.closest("button, input")) return;
+    onPlateChange(!isPlated, where);
+  };
+  const plateCareNode = (returnFocusRef: { current: HTMLButtonElement | null }) =>
+    plateCallout && (
+      <InfoCallout
+        key={plateCallout.n}
+        className="cfg__callout"
+        title={plateCareTitle}
+        text={plateCareBody}
+        closeLabel={calloutCloseLabel}
+        ms={11000}
+        returnFocusRef={returnFocusRef}
+        onDone={closePlateCallout}
+      />
+    );
 
   /* ------------------------------------------------------------ render */
   const faceTexts = props;
@@ -752,12 +988,11 @@ export function CoinConfigurator(props: Props) {
     and: props.gnAnd ?? "ve",
     seriesNames: { roma: seriesLabel("roma"), osmanli: seriesLabel("osmanli"), misir: seriesLabel("misir") },
     subs: {
-      roma: props.gnRomaSub ?? "Anıt Yazısı · Cinzel",
+      roma: props.gnRomaSub ?? "Anıt Yazısı · Capitalis",
       osmanli: props.gnOsmanliSub ?? "Hat Estetiği · El Yazısı",
       misir: props.gnMisirSub ?? "Özgün Hiyeroglif Alfabesi",
     },
     lockedSub: props.gnLockedSub ?? "Sikkenizde bu seri yok",
-    uvLabel: props.gnUvLabel ?? "Gece modu (UV ışık)",
     placeholder: props.gnPlaceholder ?? "",
     glyphPlaceholder: props.gnGlyphPlaceholder ?? "",
     suggLabel: props.gnSuggLabel ?? "",
@@ -782,7 +1017,6 @@ export function CoinConfigurator(props: Props) {
     inputPlaceholder: props.gnInputPlaceholder ?? "",
     saveText: props.gnSaveText ?? "Notu Kaydet",
     savedText: props.gnSavedText ?? "✓ Not kaydedildi · {seri} parşömeni",
-    savedUvText: props.gnSavedUvText ?? "· UV",
     savedToast: props.gnSavedToast ?? "",
     cardText: props.gnCardText ?? "",
     openText: props.gnOpenText ?? "Parşömen Seç",
@@ -791,10 +1025,32 @@ export function CoinConfigurator(props: Props) {
     closeLabel,
   };
   const gnPapers = { roma: imgSrc(gnPaperRoma), osmanli: imgSrc(gnPaperOsmanli), misir: imgSrc(gnPaperMisir) };
-  // Glif maskesi 6×6 sprite; büyük gliflerde keskin kalması için kaynağa yakın genişlikte istenir.
-  const gnGlyphSrc = gnGlyphMask ? getSrc(gnGlyphMask, 1440) : null;
+  // Glif maskesi 6×6 sprite. Vitrin görsel sunucusu en çok `image_1080` veriyor; daha büyük genişlik
+  // (ör. 1440) 404 döner ve hem sikkedeki hiyeroglifler hem parşömendeki maske boş kalır. Canvas hücreyi
+  // naturalWidth'ten, CSS maskesi yüzdeden hesapladığı için 1080 (1080×585) yeterli.
+  const gnGlyphSrc = gnGlyphMask ? getSrc(gnGlyphMask, 1080) : null;
   const glyphSrc = imgSrc(glyphGuideImage);
   const isGift = giftMode === "gift";
+  /* Kaplama kartı DOM'dan kalkınca (22K seçimi, hediye panelinin kapanması) balon da biter; yoksa kart geri
+     gelince balon kendiliğinden yeniden açılır (referansta balon bir kez yaşar). */
+  const mainPlateShown = platingAllowed(material);
+  const giftPlateShown = isGift && mainPlateShown && !!giftPlatingOpt;
+  useEffect(() => {
+    if (plateCallout?.where === "main" && !mainPlateShown) setPlateCallout(null);
+    else if (plateCallout?.where === "gift" && !giftPlateShown) setPlateCallout(null);
+  }, [plateCallout, mainPlateShown, giftPlateShown]);
+  const shownTotal = isGift && giftProduct ? giftTotalText : totalText;
+  /* Fiyat değişince "price pop" (referans v4 renderPriceAndBadge(true)); ilk gösterimde oynamaz.
+     Anahtar değişince öğe yeniden kurulur, animasyon baştan başlar. */
+  const [pricePop, setPricePop] = useState(0);
+  const lastShownTotal = useRef<string | null>(null);
+  useEffect(() => {
+    const prev = lastShownTotal.current;
+    lastShownTotal.current = shownTotal;
+    if (prev != null && shownTotal != null && prev !== shownTotal) setPricePop((n) => n + 1);
+  }, [shownTotal]);
+  /* Hediye panelindeki 2. yüz farkı sertifika ürününün opsiyonundan. */
+  const giftBackPriceText = giftBackOpt && giftBase != null ? formatCurrency(optionExtraPrice(giftBackOpt, giftCurrency, giftBase), giftCurrency, giftSymbol) : null;
   const styleTest = [
     { src: imgSrc(styleTestImage1), alt: styleTestAlt1 },
     { src: imgSrc(styleTestImage2), alt: styleTestAlt2 },
@@ -833,18 +1089,26 @@ export function CoinConfigurator(props: Props) {
             <span className="cfg__dot" aria-hidden="true" />
             <span>{currentFace === "front" ? faceFrontLabel : faceBackLabel}</span>
           </div>
-          <div className="cfg__stage">
-            <CoinCanvas
-              src={artwork(faceState)}
-              series={faceState.series}
-              finish={finish}
-              look22k={look22k}
-              direction={faceState.direction}
-              text={faceState.nameOn ? faceState.text : ""}
-              roman={faceRoman}
-              flipping={flipping}
-              ariaLabel={currentFace === "front" ? faceFrontLabel : faceBackLabel}
-            />
+          <div className={cx("cfg__stage", size !== "32" && `is-${size}`)}>
+            {/* Önizlemede gerçek oran (referans v4): 22 mm %68,75, 26 mm %81,25 */}
+            <div className="cfg__stage-coin">
+              <CoinCanvas
+                src={showReverse ? reverseSrc : faceArt.src}
+                variant={showReverse ? "reverse" : "portrait"}
+                series={showReverse ? front.series : faceState.series}
+                finish={finish}
+                look22k={look22k}
+                direction={faceState.direction}
+                readyLeft={faceArt.readyLeft}
+                text={!showReverse && !is22 && faceState.nameOn ? faceState.text : ""}
+                roman={showReverse ? "" : faceRoman}
+                maskSrc={maskSrc}
+                glyphSheetSrc={gnGlyphSrc}
+                flipping={flipping}
+                ariaLabel={currentFace === "front" ? faceFrontLabel : faceBackLabel}
+              />
+            </div>
+            {previewNote && <span className="cfg__preview-note">{previewNote}</span>}
           </div>
           <div className="cfg__preview-actions">
             {/* ≤480px: sikke (240px) yan sütunlara yer bırakmıyor. Etiketler görsel olarak
@@ -859,9 +1123,9 @@ export function CoinConfigurator(props: Props) {
             </button>
           </div>
           <div className="cfg__price-box">
-            <div className="cfg__price-label">{redeemCode ? redeemAppliedLabel : priceLabel}</div>
-            <div className="mon-price cfg__price">{totalText ?? "—"}</div>
-            <div className="cfg__price-sub">{totalText ? priceSub : priceUnavailableText}</div>
+            <div className={cx("cfg__price-label", redeemCode && "is-redeemed")}>{redeemCode ? redeemAppliedLabel : priceLabel}</div>
+            <div key={pricePop} className={cx("mon-price cfg__price", pricePop > 0 && "mon-anim-price-pop")}>{shownTotal ?? "—"}</div>
+            <div className="cfg__price-sub">{shownTotal ? priceSub : priceUnavailableText}</div>
           </div>
         </div>
 
@@ -869,7 +1133,20 @@ export function CoinConfigurator(props: Props) {
         <div className="cfg__form">
           {/* Adım 1 */}
           <section className="cfg__step">
-            <div className="mon-step-num">{step1Num}</div>
+            {sizeChoices.length > 0 && (
+              <div className="cfg__size">
+                <div className="cfg__size-label" id="mon-size-label">{sizeLabel}</div>
+                <div className="cfg__size-grid" role="group" aria-labelledby="mon-size-label">
+                  {sizeChoices.map((sz) => (
+                    <button key={sz} type="button" className={cx("cfg__size-card", size === sz && "is-active")} aria-pressed={size === sz} onClick={() => setSize(sz)}>
+                      <span className={`cfg__size-disc cfg__size-disc--${sz}`} aria-hidden="true" />
+                      <span className="cfg__size-mm">{sz === "22" ? size22Title : sz === "26" ? size26Title : size32Title}</span>
+                      <span className="cfg__size-sub">{sz === "22" ? size22Sub : sz === "26" ? size26Sub : size32Sub}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <h3 className="cfg__step-title">{step1Title} <em>{step1TitleAccent}</em></h3>
             {step1Hint && <p className="cfg__hint">{step1Hint}</p>}
             <div className="cfg__materials">
@@ -878,27 +1155,35 @@ export function CoinConfigurator(props: Props) {
                   <span className={`cfg__swatch cfg__swatch--${m.key}`} aria-hidden="true" />
                   <span className="cfg__mat-name">{m.name}</span>
                   <span className="cfg__mat-price">{m.price ?? ""}</span>
-                  <span className="cfg__mat-spec">{[m.spec, coinDiameter].filter(Boolean).join(" · ")}</span>
+                  <span className="cfg__mat-spec">{m.spec}</span>
                 </button>
               ))}
             </div>
+            {chainNote && <p className="cfg__mat-note">{chainNote}</p>}
             {!product && materialMissingText && <p className="cfg__notice">{materialMissingText}</p>}
             {platingAllowed(material) && (
-              <label className={cx("cfg__plate", isPlated && "is-active")}>
-                <input type="checkbox" checked={isPlated} onChange={(e) => setPlated((p) => ({ ...p, [material]: (e.target as HTMLInputElement).checked }))} />
-                <span className="cfg__plate-box" aria-hidden="true" />
-                <span className="cfg__plate-body">
-                  <span className="cfg__plate-name">{platingTitle}</span>
-                  <span className="cfg__plate-desc">{material === "14k" ? platingDesc14k : platingDescSilver}</span>
-                </span>
-                {platingLabel && <span className={cx("cfg__plate-price", platingLabel === platingFreeText && "is-free")}>{platingLabel}</span>}
-              </label>
+              <>
+                <div className={cx("cfg__plate", isPlated && "is-active")} onClick={(e) => onPlateCardClick(e, "main")}>
+                  <input type="checkbox" checked={isPlated} aria-label={platingTitle} onChange={(e) => onPlateChange((e.target as HTMLInputElement).checked, "main")} />
+                  <span className="cfg__plate-box" aria-hidden="true" />
+                  <span className="cfg__plate-body">
+                    <span className="cfg__plate-name">
+                      {platingTitle}{" "}
+                      <button ref={plateInfoRef} type="button" className="cfg__info-dot cfg__info-dot--sm" aria-label={platingInfoAria} onClick={() => openPlateCallout("main")}>
+                        i
+                      </button>
+                    </span>
+                    <span className="cfg__plate-desc">{material === "14k" ? platingDesc14k : platingDescSilver}</span>
+                  </span>
+                  {platingLabel && <span className={cx("cfg__plate-price", platingLabel === platingFreeText && "is-free")}>{platingLabel}</span>}
+                </div>
+                {plateCallout?.where === "main" && plateCareNode(plateInfoRef)}
+              </>
             )}
           </section>
 
           {/* Adım 2 — 1. Yüz */}
           <section className="cfg__step" ref={frontStepRef}>
-            <div className="mon-step-num">{step2Num}</div>
             <h3 className="cfg__step-title">{step2Title} <em>{step2TitleAccent}</em></h3>
             {step2Hint && <p className="cfg__hint">{step2Hint}</p>}
             <FaceDesigner
@@ -915,6 +1200,7 @@ export function CoinConfigurator(props: Props) {
               photoTooLargeToast={photoTooLargeToast}
               photoTypeToast={photoTypeToast}
               consentMissing={consentMissing.front}
+              size22={is22}
             />
           </section>
 
@@ -922,7 +1208,6 @@ export function CoinConfigurator(props: Props) {
 
           {/* Adım 3 — 2. Yüz */}
           <section className="cfg__step" ref={backStepRef}>
-            <div className="mon-step-num">{step3Num}</div>
             <h3 className="cfg__step-title">{step3Title} <em>{step3TitleAccent}</em></h3>
             {step3Hint && <p className="cfg__hint">{step3Hint}</p>}
             <label className={cx("cfg__back-toggle", backEnabled && "is-active")}>
@@ -937,7 +1222,7 @@ export function CoinConfigurator(props: Props) {
               face="back"
               state={back}
               onChange={patchBack}
-              thumbs={thumbs}
+              thumbs={backThumbs}
               glyphGuideSrc={glyphSrc}
               texts={faceTexts}
               onActivate={() => backEnabled && flipTo("back", false)}
@@ -949,23 +1234,11 @@ export function CoinConfigurator(props: Props) {
               samePhoto={{ on: samePhoto, onToggle: toggleSamePhoto }}
               consentMissing={consentMissing.back}
               disabled={!backEnabled}
+              size22={is22}
             />
           </section>
 
-          {/* Zincir uzunluğu (referans v2) */}
-          <div className="cfg__chain">
-            <div className="cfg__chain-label" id="mon-chain-label">{chainLabel}</div>
-            {chainSub && <p className="cfg__chain-sub">{chainSub}</p>}
-            <div className="cfg__chain-row" role="group" aria-labelledby="mon-chain-label">
-              {CHAIN_LENGTHS.map((c) => (
-                <button key={c} type="button" className={cx("cfg__chain-btn", chain === c && "is-active")} aria-pressed={chain === c} onClick={() => setChain(c)}>
-                  {c === "50" ? chain50Text : c === "55" ? chain55Text : chain60Text}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {showGiftNote && (
+          {giftNoteVisible && (
             <div ref={giftNoteRef}>
             <GiftNote
               allowed={giftAllowed}
@@ -992,11 +1265,10 @@ export function CoinConfigurator(props: Props) {
 
           {/* Adım 4 — Özet */}
           <section className="cfg__step">
-            <div className="mon-step-num">{step4Num}</div>
             <h3 className="cfg__step-title">{step4Title} <em>{step4TitleAccent}</em></h3>
             {step4Hint && <p className="cfg__hint">{step4Hint}</p>}
 
-            {styleTest.length > 0 && (
+            {styleTestVisible && styleTest.length > 0 && (
               <div className="cfg__style-test">
                 {styleTestLabel && <p className="cfg__style-label">{styleTestLabel}</p>}
                 <div className="cfg__style-grid">
@@ -1015,7 +1287,13 @@ export function CoinConfigurator(props: Props) {
                 <span className="cfg__k">{sumMaterial}</span>
                 <span className="cfg__v">
                   {materialLabel}
-                  {(materialSpecs[material] || coinDiameter) && <span className="cfg__v-note"> · {[materialSpecs[material], coinDiameter].filter(Boolean).join(" · ")} {specNote}</span>}
+                  {(materialSpecs[material] || diameterText) && (
+                    <span className="cfg__v-note">
+                      {" · "}
+                      {[materialSpecs[material], diameterText].filter(Boolean).join(" · ")}
+                      {specNote ? ` ${specNote}` : ""}
+                    </span>
+                  )}
                 </span>
               </div>
               {!isGift && (
@@ -1032,20 +1310,22 @@ export function CoinConfigurator(props: Props) {
               )}
               <div className="cfg__row cfg__row--total">
                 <span className="cfg__k">{sumTotal}</span>
-                <span className="cfg__v cfg__total">{totalText ?? "—"}</span>
+                <span className="cfg__v cfg__total">{shownTotal ?? "—"}</span>
               </div>
             </div>
 
             {showGiftMode && (
               <div className="cfg__gift">
-                <button type="button" className={cx("cfg__gift-self", giftMode === "self" && "is-active")} role="tab" aria-selected={giftMode === "self"} onClick={() => setGiftMode("self")}>
+                {/* Teslim Al paneli açıkken de "Kendim İçin" seçili kalır (referans v4). Teslim Al sekme değil, aç/kapa düğmesi
+                    (aria-expanded); böylece aynı anda yalnız bir sekme seçili duyurulur. */}
+                <button type="button" className={cx("cfg__gift-self", giftMode !== "gift" && "is-active")} role="tab" aria-selected={giftMode !== "gift"} onClick={() => setGiftMode("self")}>
                   <span aria-hidden="true">✦</span> {giftSelfText}
                 </button>
                 <div className="cfg__gift-tabs" role="tablist">
                   <button type="button" className={cx("cfg__gift-tab", giftMode === "gift" && "is-active")} role="tab" aria-selected={giftMode === "gift"} onClick={() => setGiftMode("gift")}>
                     <span aria-hidden="true">❦</span> {giftGiftText}
                   </button>
-                  <button type="button" className={cx("cfg__gift-tab", giftMode === "redeem" && "is-active")} role="tab" aria-selected={giftMode === "redeem"} onClick={() => setGiftMode("redeem")}>
+                  <button type="button" className={cx("cfg__gift-tab", giftMode === "redeem" && "is-active")} aria-expanded={giftMode === "redeem"} onClick={() => setGiftMode((m) => (m === "redeem" ? "self" : "redeem"))}>
                     <span aria-hidden="true">✦</span> {giftRedeemText}
                   </button>
                 </div>
@@ -1054,8 +1334,8 @@ export function CoinConfigurator(props: Props) {
                   <div className="cfg__redeem mon-anim-reveal">
                     {redeemIntro && <p className="cfg__redeem-intro">{redeemIntro}</p>}
                     <div className="cfg__redeem-row">
-                      <input type="text" className="mon-field cfg__redeem-input" placeholder={redeemPlaceholder} maxLength={40} value={redeemInput} onInput={(e) => setRedeemInput((e.target as HTMLInputElement).value)} />
-                      <button type="button" className="mon-btn mon-btn--gold" onClick={submitRedeem}>{redeemButton}</button>
+                      <input type="text" className="mon-field cfg__redeem-input" placeholder={redeemPlaceholder} maxLength={40} value={redeemInput} disabled={redeemUsed} onInput={(e) => setRedeemInput((e.target as HTMLInputElement).value)} />
+                      <button type="button" className="mon-btn mon-btn--gold" disabled={redeemUsed} onClick={submitRedeem}>{redeemButton}</button>
                     </div>
                     {redeemMsg && <p className={cx("cfg__redeem-msg", redeemMsg.ok ? "is-ok" : "is-err")}>{redeemMsg.text}</p>}
                   </div>
@@ -1065,8 +1345,21 @@ export function CoinConfigurator(props: Props) {
                   <div className="cfg__gift-panel mon-anim-fade-up">
                     {giftIntro && <p className="cfg__gift-intro">{giftIntro}</p>}
                     {giftChooseLabel && <div className="mon-label cfg__gift-label">{giftChooseLabel}</div>}
+                    {/* 2. yüz anahtarı (referans v4): ana adımdaki seçimle ortak; sertifika ürününde "2. Yüz" opsiyonu varsa gösterilir. */}
+                    {giftBackOpt && (
+                      <>
+                        <label className={cx("cfg__back-toggle cfg__back-toggle--gift", backEnabled && "is-active")}>
+                          <input type="checkbox" checked={backEnabled} onChange={(e) => setBackEnabled((e.target as HTMLInputElement).checked)} />
+                          <span className="cfg__back-box" aria-hidden="true" />
+                          <span className="cfg__back-text">
+                            {backToggleText} {giftBackPriceText && <b>(+{giftBackPriceText})</b>}
+                          </span>
+                        </label>
+                        {backToggleDesc && <p className="cfg__back-desc">{backToggleDesc}</p>}
+                      </>
+                    )}
                     <div className="cfg__gift-cards">
-                      {materialCards.map((m) => (
+                      {giftCards.map((m) => (
                         <button key={m.key} type="button" className={cx("mon-card cfg__gift-card", material === m.key && "is-active")} aria-pressed={material === m.key} onClick={() => setMaterial(m.key)}>
                           <span className={`cfg__swatch cfg__swatch--${m.key} cfg__swatch--sm`} aria-hidden="true" />
                           <span className="cfg__gift-name">{m.name}</span>
@@ -1074,6 +1367,26 @@ export function CoinConfigurator(props: Props) {
                         </button>
                       ))}
                     </div>
+                    {/* Kaplama kartı (referans v4): sertifika ürününde "Kaplama" opsiyonu varsa; ana adımdaki seçimle ortak. */}
+                    {platingAllowed(material) && giftPlatingOpt && (
+                      <>
+                        <div className={cx("cfg__plate", isPlated && "is-active")} onClick={(e) => onPlateCardClick(e, "gift")}>
+                          <input type="checkbox" checked={isPlated} aria-label={platingTitle} onChange={(e) => onPlateChange((e.target as HTMLInputElement).checked, "gift")} />
+                          <span className="cfg__plate-box" aria-hidden="true" />
+                          <span className="cfg__plate-body">
+                            <span className="cfg__plate-name">
+                              {platingTitle}{" "}
+                              <button ref={giftPlateInfoRef} type="button" className="cfg__info-dot cfg__info-dot--sm" aria-label={platingInfoAria} onClick={() => openPlateCallout("gift")}>
+                                i
+                              </button>
+                            </span>
+                            <span className="cfg__plate-desc">{material === "14k" ? platingDesc14k : platingDescSilver}</span>
+                          </span>
+                          {giftPlatingLabel && <span className={cx("cfg__plate-price", giftPlatingLabel === platingFreeText && "is-free")}>{giftPlatingLabel}</span>}
+                        </div>
+                        {plateCallout?.where === "gift" && plateCareNode(giftPlateInfoRef)}
+                      </>
+                    )}
                     {!giftProduct && giftMissingText && <p className="cfg__notice">{giftMissingText}</p>}
                   </div>
                 )}
@@ -1091,10 +1404,18 @@ export function CoinConfigurator(props: Props) {
             )}
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}
 
+            {/* Baştaki simge altın (referans v4 .trust b); iade satırı tam genişlikte, ortalı, iki satır. */}
             <div className="cfg__trust">
-              {[trust1, trust2, trust3, trust4].filter(Boolean).map((t, i) => (
-                <span key={i}>{t}</span>
+              {[trust1, trust2, trust3].filter(Boolean).map((t, i) => (
+                <span key={i}>{trustParts(t)}</span>
               ))}
+              {(trust4 || trust4Line2) && (
+                <span className="cfg__trust-return">
+                  {trustParts(trust4)}
+                  {trust4 && trust4Line2 && <br />}
+                  {trust4Line2}
+                </span>
+              )}
             </div>
           </section>
         </div>
@@ -1115,13 +1436,14 @@ export function CoinConfigurator(props: Props) {
         ]}
         closeLabel={dirModalCloseLabel}
         onClose={closeDirInfo}
+        returnFocusTo={dirInfoOpener.current}
       />
       <PhotoGuideModal
         open={guideOpen}
         title={pgTitle}
         intro={pgIntro}
         imageSrc={imgSrc(photoGuideImage)}
-        imageAlt={pgCaption || pgTitle}
+        imageAlt={pgImageAlt || pgCaption || pgTitle}
         caption={pgCaption}
         bodyHtml={pgBody}
         cancelText={pgCancel}
@@ -1130,11 +1452,9 @@ export function CoinConfigurator(props: Props) {
         onCancel={() => closeGuide(false)}
         onConfirm={() => closeGuide(true)}
       />
-      {toast && (
-        <div className="cfg__toast mon-anim-fade-up" role="status">
-          {toast}
-        </div>
-      )}
+      <div className={cx("cfg__toast", toastShow && "is-show")} role="status" aria-live="polite">
+        {toast && <span key={toastN}>{toast}</span>}
+      </div>
     </section>
   );
 }

@@ -52,7 +52,7 @@
 .faq-item[open] .faq-item__mark::after { transform: rotate(90deg); opacity: 0; }
 
 .faq-item__a {
-  padding: 0 44px 26px 44px;
+  padding: 0 44px 26px 45px;
   text-align: left;
   animation: faq-item-open .3s var(--ease-lux);
 }
@@ -75,7 +75,7 @@
 @media (max-width: bp(5Xmvk6D0gV)) {
   .faq-item__q { gap: 12px; padding: 18px 2px; }
   .faq-item__qt { font-size: 13.5px; }
-  .faq-item__a { padding: 0 8px 22px 36px; }
+  .faq-item__a { padding: 0 0 20px 2px; }   /* referans v4: mobilde girintisiz */
   .faq-item__a p { font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {

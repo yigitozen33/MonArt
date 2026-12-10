@@ -49,4 +49,6 @@ export interface Props {
   bespokeAlertCloseLabel?: string;
   bespokeAlertPhoneLabel?: string;
   bespokeAlertPhone?: string;
+  cancelLink?: IkasNavigationLink | null;
+  messageSignature?: string;
 }

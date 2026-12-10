@@ -12,7 +12,8 @@ interface Props {
   onConfirm: () => void;
 }
 
-/** "Mühürlenmeden önce son kontrol" — mermer dokulu onay modalı. */
+/** "Mühürlenmeden önce son kontrol" — mermer dokulu onay modalı. Gündüz açık mermer (taban), gece koyu mermer
+    (CoinConfigurator/styles.css `.cfg.mon-night .seal__*`; referans v4). */
 export default function SealModal({ open, title, html, cancelText, confirmText, onCancel, onConfirm }: Props) {
   useScrollLock(open);
   useEffect(() => {
@@ -37,13 +38,13 @@ export default function SealModal({ open, title, html, cancelText, confirmText, 
               <path d="M22 32 L30 40 L44 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <h3 id="mon-seal-title" className="seal__title">{title}</h3>
+          <h3 id="mon-seal-title" className="seal__title mon-gold-text">{title}</h3>
           <div className="seal__text" dangerouslySetInnerHTML={{ __html: html }} />
           <div className="seal__actions">
-            <button type="button" className="mon-btn mon-btn--outline seal__cancel" onClick={onCancel}>
+            <button type="button" className="mon-btn seal__cancel" onClick={onCancel}>
               {cancelText}
             </button>
-            <button type="button" className="mon-btn mon-btn--gold seal__confirm" onClick={onConfirm}>
+            <button type="button" className="mon-btn seal__confirm" onClick={onConfirm}>
               {confirmText}
             </button>
           </div>

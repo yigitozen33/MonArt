@@ -47,14 +47,37 @@
   text-wrap: pretty;
 }
 
-/* ---------- Form kartı ---------- */
+/* ---------- Form kartı ----------
+   Referans: özel tasarım paneli iki temada da koyu (#0a0a0e) ve altını tema bağımsız açık (#D6B863).
+   Gündüzde de gece tonları kartın içinde yerel token olarak tanımlanır; alt bileşenler
+   (FormField, ReferenceUpload, ConsentCheck, FormSuccess) token'ları buradan alır. */
 .bq__card {
+  --gold: #D6B863;
+  --gold-light: #F0D060;
+  --gold-dim: #8B6914;
+  --gold-deep: #5A4310;
+  --heading: #F0E4C2;
+  --text: rgba(214, 206, 186, 0.82);
+  --text-dim: rgba(214, 206, 186, 0.75);
+  --text-muted: rgba(214, 206, 186, 0.4);
+  --ink: #EFE7D2;
+  --ink-soft: rgba(214, 206, 186, 0.78);
+  --line: color-mix(in srgb, #D6B863 20%, transparent);
+  --line-strong: color-mix(in srgb, #D6B863 26%, transparent);
+  --border-outline: color-mix(in srgb, #D6B863 30%, transparent);
+  --surface-hover: color-mix(in srgb, #D6B863 8%, transparent);
+  --surface-input: color-mix(in srgb, #D6B863 4%, transparent);
+  --bg-page: rgba(255, 255, 255, 0.05);
+  --dark: #0a0a0e;
+  --error: #E07A6E;
+  --sh-focus: none;
   min-width: 0;
   padding: 40px 44px 36px;
-  background: var(--dark);
-  border: 1px solid var(--line-strong);
-  border-top: 2px solid var(--gold);
+  color: var(--text);
+  background: #0a0a0e;
+  border: 1px solid color-mix(in srgb, #D6B863 38%, transparent);
   border-radius: var(--r-card, 4px);
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.6);
 }
 .bq__form {
   display: grid;
@@ -64,9 +87,9 @@
   margin: 0;
   padding: 14px 17px;
   font-family: var(--f-body);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.7;
-  color: color-mix(in srgb, var(--text) 85%, transparent);
+  color: var(--text);
   border-left: 2px solid var(--gold);
   background: var(--surface-hover);
   text-wrap: pretty;
@@ -104,5 +127,21 @@
    Özel tasarım etiketleri Cinzel 400; onay metni gündüz 300, gece 400. */
 .bq .mf-label { font-weight: 400; }
 .bq .ru__lead { font-weight: 400; }
-.bq .mf-consent__text { font-weight: 300; letter-spacing: 0.012em; }
-.bq.mon-night .mf-consent__text { font-weight: 400; letter-spacing: normal; }
+/* Kart her temada koyu: onay metni gece ağırlığında (400). */
+.bq .mf-consent__text { font-weight: 400; }
+
+/* Referans alanları: 13px, koyu zeminde açık metin; not alanı 96px. */
+.bq__card .mf-control {
+  font-size: 13px;
+  color: #EFE7D2;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: color-mix(in srgb, #D6B863 26%, transparent);
+  transition: border-color var(--dur, .25s), background var(--dur, .25s);
+}
+.bq__card .mf-control::placeholder { color: rgba(214, 206, 186, 0.4); }
+.bq__card .mf-control:hover { border-color: color-mix(in srgb, #D6B863 45%, transparent); }
+.bq__card .mf-control:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.08); }
+.bq__card .mf-select .mf-control.is-placeholder { color: rgba(214, 206, 186, 0.4); }
+.bq__card .mf-select option { background: #0e0d13; color: #EFE7D2; }
+.bq__card .mf-field.has-error .mf-control { border-color: var(--error); }
+.bq__card textarea.mf-control { min-height: 96px; }

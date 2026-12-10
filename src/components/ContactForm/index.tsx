@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks";
 import { Props } from "./types";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
+import { linkAttrs } from "../../utils/links";
 import {
   buildMessage,
   isValidEmail,
@@ -41,6 +42,7 @@ export function ContactForm(props: Props) {
     consentError = "",
     submitText = "Mesajı Gönder",
     submittingText = "Gönderiliyor…",
+    cancelLink,
     requiredError = "",
     emailError = "",
     phoneError = "",
@@ -49,6 +51,7 @@ export function ContactForm(props: Props) {
     successText = "",
     successButtonText = "",
     messageTag = "",
+    messageSignature = "— MonetArts iletişim formu",
     showInfo = true,
     infoTitle = "",
     infoEmailLabel = "",
@@ -128,7 +131,7 @@ export function ContactForm(props: Props) {
         [plainLabel(subjectLabel), subject],
         [plainLabel(orderLabel), values.order],
       ],
-      [values.message],
+      [values.message, messageSignature],
     );
     const ok = await sendContactMessage({
       firstName: values.firstName.trim(),
@@ -270,7 +273,7 @@ export function ContactForm(props: Props) {
               <FormField id="cf-message" label={messageLabel} error={errors.message}>
                 <textarea
                   className="mon-field mf-control"
-                  rows={6}
+                  rows={5}
                   placeholder={messagePlaceholder || undefined}
                   value={values.message}
                   onInput={set("message")}
@@ -296,7 +299,12 @@ export function ContactForm(props: Props) {
                     {failureText}
                   </p>
                 )}
-                <button type="submit" className="mon-btn mon-btn--gold mon-btn--lg cf__submit" disabled={sending} aria-busy={sending}>
+                {cancelLink?.href && cancelLink.label && (
+                  <a className="mon-btn mon-btn--outline mon-btn--lg cf__btn cf__cancel" {...linkAttrs(cancelLink)}>
+                    {cancelLink.label}
+                  </a>
+                )}
+                <button type="submit" className="mon-btn mon-btn--gold mon-btn--lg cf__btn cf__submit" disabled={sending} aria-busy={sending}>
                   {sending ? submittingText : submitText}
                 </button>
               </div>

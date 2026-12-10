@@ -23,6 +23,14 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
+/* referans v4: gece nabzı .72 opaklığa iner (gündüz .9 — global .mon-glow-text) */
+@media (prefers-reduced-motion: no-preference) {
+  .bespoke.mon-night .bespoke__eyebrow { animation-name: bespoke-glow-pulse-night; }
+}
+@keyframes bespoke-glow-pulse-night {
+  0%, 100% { background-position: 0% 50%; opacity: .72; }
+  50%      { background-position: 100% 50%; opacity: 1; }
+}
 .bespoke__title {
   display: block;
   margin: 0 0 14px;

@@ -27,14 +27,17 @@
   font-weight: 400;
   letter-spacing: 0.46em;
   text-transform: uppercase;
-  color: var(--gold-dim);
+  color: var(--gold-deep);
 }
 .amb__eyebrow-line {
   flex: none;
   width: 42px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-dim));
+  background: linear-gradient(90deg, transparent, rgba(122, 88, 16, 0.6));
 }
+/* Gece: referansta eyebrow ve çizgisi --gold-dim */
+.amb.mon-night .amb__eyebrow { color: var(--gold-dim); }
+.amb.mon-night .amb__eyebrow-line { background: linear-gradient(90deg, transparent, var(--gold-dim)); }
 .amb__eyebrow-line--end { transform: scaleX(-1); }
 .amb__title {
   display: block;
@@ -66,9 +69,10 @@
   font-size: 15.5px;
   line-height: 1.85;
   letter-spacing: 0.012em;
-  color: var(--text);
+  color: #4A3608;
   text-wrap: pretty;
 }
+.amb.mon-night .amb__copy p { color: var(--text); }
 .amb__copy p:last-child { margin-bottom: 0; }
 
 /* ---------- Form ---------- */
@@ -113,6 +117,8 @@
   .amb__copy p { font-size: 14.5px; line-height: 1.78; }
 }
 @media (max-width: bp(5Xmvk6D0gV)) {
+  .amb__form { gap: 18px; }
+  .amb .mf-row { gap: 18px; }
   .amb__eyebrow { gap: 12px; letter-spacing: 0.32em; }
   .amb__eyebrow-line { width: 28px; }
   .amb__form { padding-top: 32px; }
@@ -121,6 +127,36 @@
 
 /* Referans tipografisi (yerel; ortak FormField ve global.css değişmez).
    Elçi formu etiketi Montserrat 9.5/500; onay metni gündüz 300, gece 400. */
-.amb .mf-label { font-family: var(--f-ui); font-size: 9.5px; font-weight: 500; letter-spacing: 0.24em; }
+.amb .mf-label { font-family: var(--f-ui); font-size: 9.5px; font-weight: 500; letter-spacing: 0.24em; color: var(--gold-deep); }
+.amb.mon-night .mf-label { color: var(--gold-dim); }
+
+/* Referans elçi alanları: 14.5px, 13px 15px iç boşluk, vizyon alanı 112px.
+   Gündüz yarı saydam beyaz zemin + bronz çerçeve; gece koyu zemin + açık altın metin. */
+.amb .mf-control {
+  padding: 13px 15px;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+  color: #2A1E08;
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(138, 105, 20, 0.38);
+  transition: border-color var(--dur, .25s), box-shadow var(--dur, .25s), background var(--dur, .25s);
+}
+.amb .mf-control::placeholder { color: rgba(94, 72, 15, 0.42); }
+.amb .mf-control:hover { border-color: rgba(138, 105, 20, 0.6); }
+.amb .mf-control:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
+}
+.amb textarea.mf-control { min-height: 112px; }
+.amb.mon-night .mf-control {
+  color: var(--gold-light);
+  background: rgba(4, 4, 12, 0.6);
+  border-color: var(--line-strong);
+}
+.amb.mon-night .mf-control::placeholder { color: var(--text-dim); }
+.amb.mon-night .mf-control:hover { border-color: var(--gold-dim); }
+.amb.mon-night .mf-control:focus { border-color: var(--gold); background: rgba(201, 168, 76, 0.04); }
+.amb .mf-field.has-error .mf-control { border-color: var(--error); }
 .amb .mf-consent__text { font-weight: 300; letter-spacing: 0.012em; }
 .amb.mon-night .mf-consent__text { font-weight: 400; letter-spacing: normal; }

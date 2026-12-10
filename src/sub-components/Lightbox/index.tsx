@@ -24,6 +24,8 @@ interface Props {
   nextLabel: string;
   closeLabel: string;
   zoomLabel: string;
+  /** Gece şeması (ipucu metni gecede italik). */
+  night?: boolean;
 }
 
 const DOUBLE_TAP_MS = 320;
@@ -34,11 +36,14 @@ const SWIPE_PX = 40;
  * ← → / Esc klavye, kaydırma, masaüstünde tık / dokunmatikte çift dokunma ile ×2 zoom.
  */
 const Lightbox = observer(function Lightbox(props: Props) {
-  const { items, index, onIndexChange, onClose, ctaLabel, hint, prevLabel, nextLabel, closeLabel, zoomLabel } = props;
+  const { items, index, onIndexChange, onClose, ctaLabel, hint, prevLabel, nextLabel, closeLabel, zoomLabel, night } = props;
   const count = items.length;
   const open = index !== null && count > 0;
 
   const [zoomed, setZoomed] = useState(false);
+  /* Görsel oranı yüklenince doğal boyuttan okunur (CDN küçük kaynak dönse de oran doğrudur);
+     çerçeve ve halka gölgesi görselin kendi kutusuna oturur. */
+  const [ratios, setRatios] = useState<Record<string, number>>({});
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -138,7 +143,7 @@ const Lightbox = observer(function Lightbox(props: Props) {
   };
 
   return (
-    <div className={cx("lb", open && "is-open")} aria-hidden={!open}>
+    <div className={cx("lb", night && "lb--night", open && "is-open")} aria-hidden={!open}>
       <div ref={panelRef} className="lb__panel" role="dialog" aria-modal="true" aria-label={item?.title || undefined}>
         <button ref={closeRef} type="button" className="lb__close" aria-label={closeLabel} onClick={onClose}>
           <span aria-hidden="true">×</span>
@@ -170,6 +175,14 @@ const Lightbox = observer(function Lightbox(props: Props) {
               sizes="(max-width: 860px) 92vw, 70vw"
               alt={item.alt}
               draggable={false}
+              style={{ "--lb-ratio": String(ratios[item.image.id] ?? 1) } as unknown as Record<string, string>}
+              onLoad={(e) => {
+                const img = e.currentTarget as HTMLImageElement;
+                const id = item.image.id;
+                if (!img.naturalWidth || !img.naturalHeight) return;
+                const r = img.naturalWidth / img.naturalHeight;
+                setRatios((prev) => (prev[id] === r ? prev : { ...prev, [id]: r }));
+              }}
             />
           )}
         </div>

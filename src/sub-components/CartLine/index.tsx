@@ -150,7 +150,8 @@ const CartLine = observer(function CartLine({ cart, item, texts, variant = "draw
           disabled={busy}
           onClick={() => run(() => removeItem(item))}
         >
-          <TrashIcon className="mon-icon" />
+          {/* Çekmece: referanstaki "×"; sepet sayfası: çöp kutusu */}
+          {isPage ? <TrashIcon className="mon-icon" /> : <span aria-hidden="true">×</span>}
         </button>
       )}
     </li>

@@ -7,6 +7,9 @@
   color: var(--text);
   scroll-margin-top: var(--header-h, 84px);
 }
+/* Mühür ve foto rehberi arka planı (referans v4): gündüz açık kahve sis. Gecede değişken tanımsız kalır,
+   alt bileşenler 2,2,5 tabanlı kendi değerini kullanır (R3 gece tonu kararı). */
+.cfg:not(.mon-night) { --cfg-modal-scrim: rgba(60,44,12,0.34); }
 
 /* Başlık */
 .cfg__head { max-width: var(--w-page, 1320px); margin: 0 auto 56px; text-align: center; }
@@ -62,7 +65,30 @@
   color: var(--gold-dim);
 }
 .cfg__dot { width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--gold); }
-.cfg__stage { width: 100%; max-width: 280px; aspect-ratio: 1 / 1; margin: 0 auto 18px; }
+.cfg__stage { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1 / 1; margin: 0 auto 26px; }
+/* Sikkenin altında "Önizleme" etiketi (referans v4 .preview__note): masaüstünde sahnenin 22px altında. */
+.cfg__preview-note {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  transform: translateX(-50%);
+  font-family: var(--f-body);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #8A6E2A;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cfg.mon-night .cfg__preview-note { color: rgba(201,168,76,.75); }
+/* Önizleme sikkesinin gölgesi (referans v4): gündüz hafif doğal gölge, gecede gölge yok. --sh-coin global token değişmez. */
+.cfg__stage .coin-canvas { filter: drop-shadow(0 8px 16px rgba(0,0,0,.15)); }
+.cfg.mon-night .cfg__stage .coin-canvas { filter: none; }
+/* Önizlemede gerçek oran (referans v4): 22 / 32 = .6875, 26 / 32 = .8125. Ölçek sarmalayıcıda; canvas'ın çevirme dönüşümü ayrı kalır. */
+.cfg__stage-coin { width: 100%; height: 100%; transform-origin: center; transition: transform .35s var(--ease-coin, ease); }
+.cfg__stage.is-22 .cfg__stage-coin { transform: scale(.6875); }
+.cfg__stage.is-26 .cfg__stage-coin { transform: scale(.8125); }
 .cfg__preview-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .cfg__flip, .cfg__clear {
   display: inline-flex;
@@ -92,12 +118,13 @@
 .cfg__clear:hover { background: var(--gold-grad); color: var(--on-gold); letter-spacing: 0.34em; }
 .cfg__price-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(201,168,76,0.22); text-align: center; }
 .cfg__price-label { margin-bottom: 8px; font-family: var(--f-ui); font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dim); }
+/* Sertifika ile teslim alınan tasarım (referans v4 body.redeemed) */
+.cfg__price-label.is-redeemed { color: var(--gold); }
 .cfg__price-sub { margin-top: 6px; font-family: var(--f-body); font-weight: 300; letter-spacing: 0.012em; font-size: 12.5px; color: var(--gold-dim); }
 
 /* ---- Sağ: adımlar ---- */
 .cfg__form { display: flex; flex-direction: column; gap: 64px; min-width: 0; }
 .cfg__step { display: flex; flex-direction: column; gap: 0; }
-.cfg__step .mon-step-num { text-transform: none; }
 .cfg__step-title {
   margin: 10px 0 6px;
   font-family: var(--f-deco);
@@ -106,10 +133,52 @@
   text-transform: uppercase;
   color: var(--heading);
 }
+/* Adım etiketi (01 — Materyal vb.) kaldırıldı; başlık adımın en üstünde */
+.cfg__step-title:first-child { margin-top: 0; }
 .cfg__step-title em { font-style: italic; color: var(--gold); }
 .cfg__hint { margin: 0 0 28px; font-family: var(--f-body); font-weight: 300; letter-spacing: 0.012em; font-size: 15px; color: var(--ink-soft); }
 .cfg__notice { margin: 12px 0 0; font-family: var(--f-body); font-style: italic; font-size: 12.5px; color: var(--gold-dim); }
 .cfg__notice--center { text-align: center; }
+
+/* Boyut seçimi (referans v4 .size-*): gündüz tabanı, gece kuralı aşağıda */
+.cfg__size { margin: 6px 0 26px; }
+.cfg__size-label { margin-bottom: 12px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
+.cfg__size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cfg__size-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 4px;
+  padding: 18px 14px 16px;
+  background: rgba(255,255,255,.6);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  transition: border-color .3s, background .3s;
+}
+.cfg__size-card:hover { border-color: rgba(201,168,76,.42); }
+/* Gündüz seçili kart zemini beyaz .6 kalır (referansta body.theme-day .size-card is-active zeminini ezer); altın ton yalnız gece. */
+.cfg__size-card.is-active { border-color: var(--gold); box-shadow: inset 0 0 24px rgba(201,168,76,.08); }
+.cfg__size-card.is-active::after { content: "✦"; position: absolute; top: 8px; right: 10px; font-size: 11px; color: var(--gold); }
+.cfg__size-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cfg__size-disc {
+  display: block;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7d896 0%, #d9b25a 40%, #8b6914 100%);
+  box-shadow: inset 0 0 10px rgba(0,0,0,.45), 0 0 0 1px rgba(201,168,76,.32);
+}
+.cfg__size-disc--22 { width: 30px; height: 30px; }
+.cfg__size-disc--26 { width: 36px; height: 36px; }
+.cfg__size-disc--32 { width: 44px; height: 44px; }
+.cfg__size-mm { font-family: var(--f-deco); font-weight: 700; font-size: 17px; color: var(--gold-light); }
+.cfg__size-sub { font-family: var(--f-body); font-size: 11px; font-weight: 300; letter-spacing: .04em; color: #5a4a2c; }
+.cfg.mon-night .cfg__size-card { background: rgba(11,11,20,.5); }
+.cfg.mon-night .cfg__size-card.is-active { background: rgba(201,168,76,.06); }
+.cfg.mon-night .cfg__size-sub { color: rgba(255,255,255,.6); }
 
 /* Materyal kartları */
 .cfg__materials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -126,7 +195,8 @@
 .cfg__swatch--14k { background: var(--swatch-14k); }
 .cfg__swatch--22k { background: var(--swatch-22k); }
 .cfg__swatch--sm { width: 34px; height: 34px; margin-bottom: 7px; }
-.cfg__mat-name { display: block; margin-bottom: 4px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+/* Ad iki satır yüksekliği alır; tek satırlık adlar ortalanır, fiyatlar hizalı kalır (referans v4 .mat-name). */
+.cfg__mat-name { display: flex; align-items: center; justify-content: center; min-height: 2lh; margin-bottom: 4px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
 .cfg__mat-price { display: block; min-height: 1.2em; font-family: var(--f-deco); font-weight: 700; font-size: 16px; color: var(--gold-light); }
 .cfg__mat-spec { display: block; margin-top: 6px; font-family: var(--f-body); font-size: 11px; letter-spacing: 0.06em; color: var(--gold-dim); }
 
@@ -165,6 +235,36 @@
   white-space: nowrap;
 }
 .cfg__plate-price.is-free { color: var(--success); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
+/* Kaplama adının yanındaki küçük "i" (referans v4 .info-dot.info-dot--sm); FaceDesigner .fd__info-dot ile aynı görünüm.
+   <label> içinde: tıklama onay kutusunu değiştirmez (index.tsx onPlateInfo). */
+.cfg__info-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  font-family: var(--f-body);
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.cfg__info-dot--sm { width: 18px; height: 18px; font-size: 11px; margin-inline-start: 6px; vertical-align: 1px; }
+.cfg__info-dot:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); border-color: var(--gold); }
+.cfg__info-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent); }
+/* Bilgi balonu (InfoCallout) gece renkleri: referans v4 .info-callout taban değerleri; gündüz değerleri bileşenin kendi CSS'inde. */
+.cfg.mon-night .icall { border-color: rgba(201,168,76,.45); background: rgba(201,168,76,.07); }
+.cfg.mon-night .icall__text { color: rgba(255,255,255,.82); }
+.cfg.mon-night .icall__x { color: rgba(255,255,255,.55); }
+.cfg.mon-night .icall__x:hover { color: var(--gold); }
 .cfg__plate { border-radius: var(--r-card); }
 .cfg__back-toggle { grid-template-columns: 20px 1fr; margin-top: 4px; border-radius: var(--r-card) var(--r-card) 0 0; }
 .cfg__back-text { font-family: var(--f-body); font-size: 14px; letter-spacing: 0.01em; color: var(--text); }
@@ -190,28 +290,8 @@
 .cfg__note-input { resize: vertical; min-height: 74px; font-size: 13px; line-height: 1.6; border-radius: var(--r-input); }
 .cfg__note-count { justify-self: end; font-family: var(--f-body); font-size: 10.5px; letter-spacing: .06em; color: var(--text-muted); }
 
-/* Zincir uzunluğu (referans v2) — etiket ve anahtar FaceDesigner'ın cinsiyet alanıyla aynı görünüm */
-.cfg__chain { display: flex; flex-direction: column; gap: 10px; }
-.cfg__chain-label { font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
-.cfg__chain-sub { margin: -3px 0 1px; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
-.cfg__chain-row { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 460px; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.cfg__chain-btn {
-  background: transparent;
-  border: none;
-  padding: 14px;
-  font-family: var(--f-ui);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--gold-dim);
-  cursor: pointer;
-  transition: background var(--dur), color var(--dur), box-shadow var(--dur);
-}
-.cfg__chain-btn + .cfg__chain-btn { border-left: 1px solid var(--line); }
-.cfg__chain-btn:first-child { border-radius: calc(var(--r-card) - 1px) 0 0 calc(var(--r-card) - 1px); }
-.cfg__chain-btn:last-child { border-radius: 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0; }
-.cfg__chain-btn:hover { color: var(--gold); }
-.cfg__chain-btn.is-active { background: var(--surface-hover); color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--gold); }
+/* Zincir notu (referans v4 .mat-chain-note): materyal kartlarının altında, .field-sub görünümü */
+.cfg__mat-note { margin: 12px 0 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
 
 /* Atölye açıklaması: yan yana düzende masaüstü metni, alt alta düzende mobil metni */
 .cfg__desc-narrow { display: none; }
@@ -288,7 +368,6 @@
 .cfg:not(.mon-night) .cfg__step-title { color: var(--gold-light); }
 .cfg:not(.mon-night) .cfg__title em,
 .cfg:not(.mon-night) .cfg__step-title em { color: var(--cfg-day-em); }
-.cfg:not(.mon-night) .cfg__step .mon-step-num { color: var(--cfg-day-label); }
 .cfg:not(.mon-night) .cfg__desc,
 .cfg:not(.mon-night) .cfg__hint,
 .cfg:not(.mon-night) .cfg__mat-name,
@@ -311,14 +390,13 @@
 .cfg:not(.mon-night) .fd__sugg-desc,
 .cfg:not(.mon-night) .fd__upload-text span { color: var(--cfg-day-text-2); }
 .cfg:not(.mon-night) .fd__gender-btn,
-.cfg:not(.mon-night) .cfg__chain-btn,
 .cfg:not(.mon-night) .cfg__gift-self.is-active { color: var(--text); }
 .cfg:not(.mon-night) .fd__opt-name,
 .cfg:not(.mon-night) .cfg__plate-name { color: var(--ink); }
 .cfg:not(.mon-night) .fd__opt-desc,
 .cfg:not(.mon-night) .fd__field-sub,
 .cfg:not(.mon-night) .cfg__plate-desc,
-.cfg:not(.mon-night) .cfg__chain-sub { color: var(--cfg-day-soft); }
+.cfg:not(.mon-night) .cfg__mat-note { color: var(--cfg-day-soft); }
 .cfg:not(.mon-night) .fd__count:not(.is-max) { color: var(--cfg-day-text); }
 .cfg:not(.mon-night) .fd__text::placeholder { color: color-mix(in srgb, var(--gold-light) 45%, transparent); }
 .cfg:not(.mon-night) .fd__sugg-item:not(:disabled) { opacity: 1; }
@@ -339,7 +417,7 @@
 .cfg.mon-night .fd__sub { letter-spacing: 0.04em; }
 .cfg.mon-night .fd__sub--glyph { letter-spacing: 0.22em; }
 .cfg.mon-night .fd__field-sub,
-.cfg.mon-night .cfg__chain-sub { font-style: italic; font-weight: 400; }
+.cfg.mon-night .cfg__mat-note { font-style: italic; font-weight: 400; color: rgba(255,255,255,.5); }
 .cfg.mon-night .seal__text { font-weight: 400; letter-spacing: normal; }
 .cfg.mon-night .cfg__style-opt { border-color: rgba(255,255,255,0.55); }
 .cfg.mon-night .cfg__style-opt:hover { border-color: rgba(201,168,76,0.7); }
@@ -377,11 +455,15 @@
 .cfg__redeem-row { display: flex; gap: 10px; }
 .cfg__redeem-input { flex: 1; font-size: 14px; letter-spacing: 0.04em; text-transform: none; }
 .cfg__redeem-msg { margin: 12px 0 0; font-family: var(--f-body); font-size: 13px; line-height: 1.5; }
-.cfg__redeem-msg.is-ok { color: var(--success); }
+.cfg__redeem-msg.is-ok { color: var(--gold-light); }
+.cfg__redeem-input:disabled, .cfg__redeem-row .mon-btn:disabled { opacity: .5; cursor: not-allowed; }
 .cfg__redeem-msg.is-err { color: var(--error-soft); }
 .cfg__gift-panel { margin-top: 16px; padding: 20px 20px 22px; border: 1px solid rgba(201,168,76,0.28); border-radius: var(--r-card); background: rgba(201,168,76,0.035); }
 .cfg__gift-intro { margin: 0 0 18px; font-family: var(--f-body); font-size: 14px; line-height: 1.85; color: var(--text); text-wrap: pretty; }
 .cfg__gift-label { display: block; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.24em; }
+/* Hediye panelinde 2. yüz anahtarı (referans v4: margin 0 0 16px; açıklama 0 0 20px) */
+.cfg__back-toggle--gift { margin-top: 0; }
+.cfg__gift-panel .cfg__plate { margin-top: 16px; }
 .cfg__gift-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cfg__gift-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 8px 14px; background: transparent; cursor: pointer; color: inherit; font: inherit; }
 .cfg__gift-name { font-family: var(--f-ui); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; line-height: 1.3; color: var(--text); }
@@ -393,18 +475,28 @@
 .cfg__add { margin-top: 24px; }
 .cfg__add:disabled { opacity: .45; cursor: not-allowed; animation: none; }
 .cfg__trust { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 24px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); text-align: start; }
+/* Baştaki simge altın (referans v4 .trust span b) */
+.cfg__trust-icon { margin-right: 6px; font-weight: 600; color: var(--gold); }
+/* İade satırı: diğerlerinin altında tam genişlik, ortalı, iki satır (referans v4 trust_return) */
+.cfg__trust-return { flex: 0 0 100%; margin: 6px auto 0; text-align: center; line-height: 2; letter-spacing: 0.22em; }
 
 /* Toast */
+/* Konum, süre (2400 ms, index.tsx) ve çıkış hareketi referans v4 .toast; köşesiz. Renkler token'da. */
 .cfg__toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
+  bottom: 36px;
+  transform: translateX(-50%) translateY(10px);
   z-index: var(--z-toast, 999);
   max-width: min(520px, 92vw);
-  padding: 12px 20px;
+  padding: 14px 22px;
   border: 1px solid var(--gold);
-  border-radius: var(--r-card);
+  border-radius: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Kapanınca solma bitince gizlenir: eski bildirim ekran okuyucunun sanal imleciyle okunmasın. */
+  transition: opacity .3s, transform .3s, visibility 0s linear .3s;
   background: var(--dark);
   box-shadow: var(--sh-modal);
   font-family: var(--f-ui);
@@ -414,6 +506,7 @@
   color: var(--gold-light);
   text-align: center;
 }
+.cfg__toast.is-show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); transition: opacity .3s, transform .3s, visibility 0s; }
 
 /* ---- Mobil ≤ 860px ---- */
 @media (max-width: bp(5pw2fQi7Yr)) {
@@ -438,12 +531,16 @@
     align-items: start;
     will-change: transform;
   }
-  /* mobil yapışkan çubuk gündüzde de zeminli kalır (içerik altından kayar) */
+  /* mobil yapışkan çubuk gündüzde opak açık mermer + alt çizgi + gölge (referans v4; #FBF7EE ≈ Day zemin slot'ları) */
   .cfg:not(.mon-night) .cfg__preview {
-    background: color-mix(in srgb, var(--dark) 70%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--black) 60%, var(--bg-page));
+    border-bottom: 1px solid rgba(201,168,76,0.30);
+    box-shadow: 0 14px 32px -14px rgba(60,44,12,0.38);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
+  .cfg:not(.mon-night) .cfg__price { color: var(--cfg-day-text); }
+  .cfg:not(.mon-night) .cfg__price-label:not(.is-redeemed) { color: var(--gold-light); }
   /* gece: opak zemin + alt çizgi (referans v2) */
   .cfg.mon-night .cfg__preview {
     background: var(--dark);
@@ -452,8 +549,12 @@
   .cfg__face-label { display: none; }
   /* Sikke orta sütundan geniş; negatif yatay margin taşmayı iki yana eşit dağıtır (justify-self tek başına başa hizalıyor). */
   .cfg__stage { grid-column: 2; grid-row: 1; width: 240px; height: 240px; max-width: none; margin: 0 calc((100% - 240px) / 2); justify-self: center; align-self: start; position: relative; z-index: 2; }
+  /* "Önizleme" etiketi mobilde sahnenin içinde, alttan 6px (referans v4) */
+  .cfg__preview-note { bottom: 6px; font-size: 8.5px; letter-spacing: 0.26em; }
   .cfg__preview-actions { grid-column: 1; grid-row: 1; align-items: stretch; gap: 8px; }
-  .cfg__flip, .cfg__clear { padding: 8px 10px; font-size: 8.5px; letter-spacing: 0.14em; justify-content: center; }
+  .cfg__flip, .cfg__clear { padding: 8px 12px; font-size: 8.5px; letter-spacing: 0.14em; justify-content: center; }
+  /* Temizle üstte, Yüzü Çevir altta (referans v4). ≤480px ikon düzeni (kullanıcı kararı) aynı sırayla kalır. */
+  .cfg__clear { order: -1; }
   /* Referans 58px; kullanıcı kararı (18.09.2026) fiyatı çubuğun sağ üstüne çekmek. 38px'te
      "TOPLAM FİYAT" çevir düğmesinin üst hizasına gelir ve ₺ sikkenin kenarından kurtulur.
      Sağ 18px sayfa gutter'ıyla aynı hizada, bilerek değiştirilmedi. */
@@ -466,7 +567,7 @@
   .cfg__materials { grid-template-columns: 1fr; gap: 10px; }
   .cfg__mat { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 14px; padding: 14px 16px; text-align: left; }
   .cfg__swatch { grid-row: 1 / 3; width: 36px; height: 36px; margin: 0; }
-  .cfg__mat-name { grid-column: 2; grid-row: 1; margin: 0; }
+  .cfg__mat-name { grid-column: 2; grid-row: 1; margin: 0; min-height: 0; justify-content: flex-start; }
   .cfg__mat-price { grid-column: 3; grid-row: 1 / 3; font-size: 14px; }
   .cfg__mat-spec { grid-column: 2; grid-row: 2; margin-top: 3px; }
 }
@@ -479,8 +580,8 @@
   .cfg__summary { padding: 18px 16px; }
   .cfg__row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cfg__v { text-align: left; }
-  .cfg__chain-row { max-width: none; }
-  .cfg__chain-btn { padding: 14px 8px; letter-spacing: 0.18em; }
+  .cfg__size-grid { gap: 8px; }
+  .cfg__size-card { padding: 16px 6px 14px; }
 }
 /* 240px sikke + iki 96px yan sütun + boşluk + kenar payı = 488px ister. Altında sikke
    düğmelerin üstüne biniyordu (400px'te 34px). Kullanıcı kararı (18.09.2026): sikke tam
@@ -508,8 +609,32 @@
   .cfg__price { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cfg__flip, .cfg__clear { transition: none; }
+  .cfg__flip, .cfg__clear, .cfg__stage-coin, .cfg__size-card, .cfg__toast { transition: none; }
 }
+
+/* Mühür penceresi — gece (referans v4 koyu mermer + okunurluk renkleri; gündüz tabanı SealModal/styles.css) */
+.cfg.mon-night .seal__panel {
+  border-color: rgba(201,168,76,0.42);
+  box-shadow: 0 40px 100px -20px rgba(0,0,0,0.95), 0 0 80px rgba(201,168,76,0.10), inset 0 0 0 1px rgba(255,235,180,0.06);
+  background: linear-gradient(160deg, #16151b 0%, #0a0a10 55%, #07070b 100%);
+}
+.cfg.mon-night .seal__marble {
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(201,168,76,0.10) 0%, transparent 55%),
+    radial-gradient(80% 60% at 100% 100%, rgba(120,90,30,0.10) 0%, transparent 55%);
+}
+.cfg.mon-night .seal__marble::before,
+.cfg.mon-night .seal__marble::after { display: block; }
+.cfg.mon-night .seal__inner { background: none; }
+.cfg.mon-night .seal__text { color: rgba(238,232,218,0.96); }
+.cfg.mon-night .seal__text em,
+.cfg.mon-night .seal__text strong { color: #F7E4A8; }
+.cfg.mon-night .seal__cancel { color: #EFE8D6; background: rgba(0,0,0,0.55); border-color: rgba(201,168,76,0.5); }
+.cfg.mon-night .seal__cancel:hover { color: #FFF3CC; border-color: rgba(201,168,76,0.85); }
+
+/* Foto rehberi — gece (gündüz tabanı PhotoGuideModal/styles.css) */
+.cfg.mon-night .pguide__panel { background: var(--dark); border-color: var(--line); box-shadow: var(--sh-modal); }
+.cfg.mon-night .pguide__figure figcaption { background: rgba(201,168,76,0.04); border-top-color: rgba(201,168,76,0.15); color: var(--gold-dim); }
 
 /* Hediye notu parşömeni — gece renkleri (gündüz GiftNote/styles.css'te; referans body:not(.theme-day)) */
 .cfg.mon-night .gn__title,

@@ -27,3 +27,6 @@
 @media (max-width: bp(5pw2fQi7Yr)) {
   .faq { padding: 56px var(--gutter-m, 16px) var(--section-y-m, 56px); }
 }
+@media (max-width: bp(5Xmvk6D0gV)) {
+  .faq__title { margin-bottom: 24px; }
+}

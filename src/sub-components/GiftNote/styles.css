@@ -82,7 +82,7 @@
 .gn__tab-lock { position: absolute; top: 10px; inset-inline-end: 10px; width: 9px; height: 7px; border: 1.2px solid currentColor; border-radius: 1.5px; }
 .gn__tab-lock::before { content: ""; position: absolute; left: 1px; bottom: 100%; width: 5px; height: 5px; border: 1.2px solid currentColor; border-bottom: none; border-radius: 3px 3px 0 0; }
 
-/* Kağıt: yırtık kenarlı PNG; gölge ve UV karartması kağıdın şeklini izler.
+/* Kağıt: yırtık kenarlı PNG; gölge kağıdın şeklini izler.
    Gündüz gölgesi sıcak ve hafif (referansın siyah gölgesi açık zeminde gri leke gibiydi); gece referans değeri. */
 .gn__sheet { position: relative; width: 100%; max-width: 380px; }
 .gn__sheet::before {
@@ -93,18 +93,6 @@
   filter: drop-shadow(0 8px 14px rgba(90,60,20,.22));
   pointer-events: none;
 }
-.gn__sheet::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(8,2,22,.74);
-  opacity: 0;
-  transition: opacity .5s;
-  pointer-events: none;
-  -webkit-mask: var(--paper) center / 100% 100% no-repeat;
-  mask: var(--paper) center / 100% 100% no-repeat;
-}
-.gn__sheet.is-uv::after { opacity: 1; }
 
 .gn__safe { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .gn__text {
@@ -118,19 +106,44 @@
   line-height: 1.3;
   color: #3B2A12;
 }
-.gn__text--roma { font-family: "Cinzel", serif; font-weight: 500; letter-spacing: .04em; color: #F1DDA6; }
-/* Osmanlı el yazısı: kuyruklar satır kutusundan taşar, iç payla güvenli alanda tutulur; her satır ortalı */
+/* Roma: anıt yazısı Capitalis Oasis (gömülü font, src/utils/capitalis-font.ts; yedek Cinzel), metin büyük harf (referans v4) */
+.gn__text--roma { font-family: "Capitalis Oasis", "Cinzel", serif; font-weight: 400; letter-spacing: .03em; color: #F1DDA6; }
+/* Osmanlı: saçaklı el yazısı Mea Culpa (yedek Rakkas, Google Fonts; referans v4). Kuyruklar satır kutusundan taşar,
+   iç payla güvenli alanda tutulur; her satır ortalı. */
 .gn__text--osmanli {
   box-sizing: border-box;
   padding: .35em .45em;
-  font-family: "Pinyon Script", cursive;
+  font-family: "Mea Culpa", "Rakkas", cursive;
   font-weight: 400;
-  line-height: 1.75;
-  letter-spacing: 0;
-  word-spacing: .04em;
+  line-height: 1.85;
+  letter-spacing: .01em;
+  word-spacing: .1em;
   text-align: center;
   color: #111;
 }
+/* Kelime bölünmesin (aksan span'ları kelimeyi kırmasın) */
+.gn__w { white-space: nowrap; }
+/* Fontta olmayan aksanlar CSS ile çizilir (referans v4 .dia, monart-lux.css:5546-5562) */
+.gn__dia { position: relative; display: inline-block; line-height: 1; }
+.gn__dia::before, .gn__dia::after { content: ""; position: absolute; left: 50%; pointer-events: none; }
+/* çengel (Ş Ç): harfin tabanına sabit kanca */
+.gn__dia--ced::after { bottom: -.06em; width: .16em; height: .2em; margin-left: -.05em; border: .055em solid currentColor; border-left: none; border-top: none; border-radius: 0 0 .16em 0; box-sizing: border-box; }
+/* nokta (İ) */
+.gn__dia--dot::after { top: -.14em; width: .13em; height: .13em; margin-left: -.065em; border-radius: 50%; background: currentColor; }
+/* iki nokta (Ö Ü Ë Ï Ÿ) */
+.gn__dia--uml::before, .gn__dia--uml::after { top: -.14em; width: .12em; height: .12em; border-radius: 50%; background: currentColor; }
+.gn__dia--uml::before { margin-left: -.2em; }
+.gn__dia--uml::after { margin-left: .08em; }
+/* kısa (Ğ) */
+.gn__dia--brv::after { top: -.2em; width: .34em; height: .12em; margin-left: -.17em; border: .055em solid currentColor; border-top: none; border-radius: 0 0 .3em .3em; box-sizing: border-box; }
+/* aksan (É È À Ù) */
+.gn__dia--acu::after, .gn__dia--grv::after { top: -.2em; width: .06em; height: .2em; margin-left: -.03em; background: currentColor; border-radius: .03em; }
+.gn__dia--acu::after { transform: rotate(38deg); }
+.gn__dia--grv::after { transform: rotate(-38deg); }
+/* şapka (Ê Â Î Ô Û) */
+.gn__dia--cir::before, .gn__dia--cir::after { top: -.19em; width: .055em; height: .17em; background: currentColor; border-radius: .03em; }
+.gn__dia--cir::before { margin-left: -.09em; transform: rotate(-40deg); }
+.gn__dia--cir::after { margin-left: .035em; transform: rotate(40deg); }
 .gn__text--misir { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; column-gap: .55em; row-gap: .34em; line-height: 1; transition: filter .5s; }
 .gn__text--stack { flex-direction: column; flex-wrap: nowrap; align-items: center; row-gap: .32em; }
 .gn__row { display: flex; justify-content: center; align-items: center; column-gap: .34em; }
@@ -147,36 +160,7 @@
 }
 .gn__ph { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 18px; letter-spacing: 0; text-align: center; color: rgba(59,42,18,.5); }
 .gn__sheet--roma .gn__ph { color: rgba(241,221,166,.6); }
-.gn__sheet.is-uv .gn__g { background: #00FF88; }
-.gn__sheet.is-uv .gn__text--misir { filter: drop-shadow(0 0 2px rgba(0,255,136,.95)) drop-shadow(0 0 9px rgba(0,255,136,.6)); }
-.gn__sheet.is-uv .gn__ph { color: rgba(0,255,136,.7); }
-
-/* UV düğmesi (yalnız Mısır) */
-.gn__uv {
-  position: absolute;
-  z-index: 2;
-  top: 3.2%;
-  inset-inline-end: 4%;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid rgba(74,50,18,.45);
-  border-radius: 50%;
-  background: rgba(243,230,196,.85);
-  color: #4A3212;
-  cursor: pointer;
-  transition: background .3s, color .3s, border-color .3s, box-shadow .3s;
-}
-.gn__uv svg { grid-area: 1 / 1; width: 19px; height: 19px; transition: opacity .3s, transform .4s; }
-.gn__uv-sun { opacity: 0; transform: rotate(-40deg); }
-.gn__uv[aria-pressed="true"] { background: rgba(8,2,22,.85); border-color: rgba(0,255,136,.6); color: #00FF88; box-shadow: 0 0 12px rgba(0,255,136,.45); }
-.gn__uv[aria-pressed="true"] .gn__uv-moon { opacity: 0; transform: rotate(40deg); }
-.gn__uv[aria-pressed="true"] .gn__uv-sun { opacity: 1; transform: none; }
-.gn__uv:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-/* Öneriler */
+/* Öneriler (referans v4: sayaçtan sonra, "Notu Kaydet"ten önce) */
 .gn__sugg { display: grid; gap: 8px; margin: 0 0 18px; }
 .gn__label { margin-bottom: 8px; font-family: var(--f-body); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #5a4a2c; }
 .gn__sugg .gn__label { margin-bottom: 0; }
@@ -218,5 +202,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gn__card.is-missing { animation: none; }
-  .gnm, .gnm__panel, .gn__sheet::after, .gn__g, .gn__text--misir, .gn__uv, .gn__uv svg { transition: none; }
+  .gnm, .gnm__panel, .gn__g, .gn__text--misir { transition: none; }
 }

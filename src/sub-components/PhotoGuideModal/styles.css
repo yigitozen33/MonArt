@@ -9,8 +9,16 @@
   pointer-events: none;
 }
 .pguide.is-open { pointer-events: auto; }
-.pguide__backdrop { opacity: 0; transition: opacity .32s ease; }
+/* Arka plan: gündüz açık kahve sis (--cfg-modal-scrim, CoinConfigurator CSS'inde), gece 2,2,5 tabanı (referans v4 .86 + blur 6px). */
+.pguide__backdrop {
+  background: var(--cfg-modal-scrim, rgba(2,2,5,0.86));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .32s ease;
+}
 .pguide.is-open .pguide__backdrop { opacity: 1; }
+/* Gündüz tabanı açık panel (referans v4 body.theme-day .photo-guide-modal__panel); gece CoinConfigurator CSS'inde. */
 .pguide__panel {
   position: relative;
   width: 100%;
@@ -18,10 +26,14 @@
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   padding: 32px 32px 28px;
+  background: linear-gradient(180deg, #FBF6EC 0%, #F1E9D7 100%);
+  border-color: var(--line-strong);
+  box-shadow: 0 40px 90px -30px rgba(74,54,10,0.45);
   color: var(--text);
 }
 .pguide.is-open .pguide__panel { transform: none; opacity: 1; }
-.pguide__close { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; }
+.pguide__close { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; transition: background .2s, transform .2s; }
+.pguide__close:hover { transform: rotate(90deg); }
 .pguide__head { text-align: center; margin: 0 auto 22px; padding: 0 28px; max-width: 900px; }
 .pguide__title {
   margin: 0 0 8px;
@@ -32,26 +44,31 @@
   text-transform: uppercase;
 }
 .pguide__intro { margin: 0; font-family: var(--f-body); font-size: 17px; line-height: 1.5; color: var(--text-dim); }
-.pguide__figure { margin: 0 auto 24px; max-width: 980px; text-align: center; }
-.pguide__figure img { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-strong); }
+/* Görsel çerçeveli kutuda, alt yazı kutunun alt bandı (referans v4 .photo-guide-modal__images figure) */
+.pguide__figure {
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 10px;
+  background: #000;
+}
+.pguide__figure img { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; background: #000; }
 .pguide__figure figcaption {
-  margin-top: 10px;
+  padding: 10px 10px 12px;
+  border-top: 1px solid var(--line);
+  background: rgba(138,106,24,0.06);
   font-family: var(--f-ui);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.32em;
-  color: var(--gold-dim);
+  text-align: center;
+  color: var(--gold);
 }
-.pguide__body {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  max-width: 1100px;
-  margin: 0 auto 26px;
-}
-.pguide__body h4 {
-  grid-column: 1 / -1;
-  margin: 8px 0 -8px;
+/* Maddeler tek sütun, kutusuz (referans v4 .pg-guide) */
+.pguide__body { display: grid; gap: 18px; margin: 0 0 24px; text-align: left; }
+.pguide__item--rules { padding-top: 16px; border-top: 1px solid rgba(201,168,76,0.2); }
+.pguide__item h4 {
+  margin: 0 0 8px;
   font-family: var(--f-ui);
   font-size: 15px;
   font-weight: 700;
@@ -59,19 +76,19 @@
   text-transform: uppercase;
   color: var(--gold);
 }
-.pguide__body p {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  background: color-mix(in oklch, var(--gold) 5%, transparent);
+.pguide__item p {
+  margin: 0 0 6px;
   font-family: var(--f-body);
   font-size: 15px;
   line-height: 1.6;
   color: var(--text);
+  opacity: .92;
   text-wrap: pretty;
 }
-.pguide__body p em { font-style: normal; font-weight: 400; letter-spacing: .03em; color: var(--gold-dim); }
-.pguide__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pguide__item p:last-child { margin-bottom: 0; }
+.pguide__item p em { font-style: normal; font-weight: 400; letter-spacing: .03em; color: var(--gold-dim); }
+.pguide__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.pguide__actions .mon-btn { min-width: 168px; }
 
 @media (max-width: bp(5pw2fQi7Yr)) {
   .pguide { padding: 0; align-items: stretch; }
@@ -79,6 +96,10 @@
   .pguide__head { padding: 0; }
   .pguide__title { font-size: 22px; }
   .pguide__intro { font-size: 13px; }
-  .pguide__body { grid-template-columns: 1fr; }
+  .pguide__figure img { max-height: 70vh; }
   .pguide__actions .mon-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pguide__close, .pguide__backdrop { transition: none; }
+  .pguide__close:hover { transform: none; }
 }

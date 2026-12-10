@@ -4,7 +4,7 @@
   padding: var(--section-y, 96px) var(--gutter, 28px) 40px;
   background: var(--bg-page);
   color: var(--text);
-  scroll-margin-top: var(--header-h, 84px);
+  scroll-margin-top: calc(var(--header-h, 84px) + 6px);   /* referans 90px */
 }
 .origin__inner { max-width: var(--w-prose, 760px); margin: 0 auto; text-align: center; }
 .origin__eyebrow { display: block; margin-bottom: 22px; font-size: 11px; letter-spacing: 0.42em; }
@@ -19,7 +19,10 @@
   color: var(--heading);
   text-wrap: balance;
 }
-.origin__accent { font-style: italic; color: var(--gold); }   /* referansta vurgu başlığın ağırlığını (500) alır */
+/* referansta vurgu başlığın ağırlığını (500) alır. Renk: gündüz #573F0C (en yakın token --gold-light #5A4310),
+   gece başlık rengi (referansta .it başlıktan miras) */
+.origin__accent { font-style: italic; color: var(--gold-light); }
+.origin.mon-night .origin__accent { color: inherit; }
 .origin__plaque {
   max-width: 680px;
   margin: 0 auto;

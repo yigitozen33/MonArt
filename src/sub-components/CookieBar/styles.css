@@ -1,0 +1,138 @@
+/* ===== Çerez bildirimi: sol altta yüzen kart (Header içinden, her sayfada) =====
+   Renkler token'dan; Header kökü gece şemasında .mon-night aldığı için token'lar kendiliğinden değişir. */
+.ckb {
+  box-sizing: border-box;
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: var(--z-overlay, 700);
+  width: min(400px, calc(100vw - 48px));
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card, 6px);
+  background:
+    radial-gradient(ellipse 90% 70% at 0% 0%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 70%),
+    var(--black);
+  color: var(--text);
+  overflow: hidden;
+  animation: ckb-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Üstte fırçalanmış altın kıl çizgi: sikke kenarı */
+.ckb::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--brushed-gold);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.ckb.is-leaving { animation: ckb-out 0.32s ease-in both; }
+.ckb--raised { bottom: 64px; }
+
+.ckb__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+/* Küçük mühür: çift halkalı sikke */
+.ckb__seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+}
+.ckb__seal::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.ckb__seal-star {
+  font-size: 12px;
+  line-height: 1;
+}
+.ckb__eyebrow {
+  display: block;
+  margin: 0;
+  letter-spacing: 0.38em;
+}
+
+.ckb__text {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.ckb__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-family: var(--f-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: color var(--dur, .25s), border-color var(--dur, .25s);
+}
+.ckb__link:hover { color: var(--gold-light); border-bottom-color: var(--gold); }
+.ckb__link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+.ckb__link-arrow {
+  font-size: 14px;
+  line-height: 1;
+  transition: transform var(--dur, .25s);
+}
+.ckb__link:hover .ckb__link-arrow { transform: translateX(2px); }
+
+.ckb__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.ckb__btn {
+  flex: 1 1 0;
+  min-height: 42px;
+}
+
+@keyframes ckb-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ckb-out {
+  to { opacity: 0; transform: translateY(12px); }
+}
+
+@media (max-width: bp(5Xmvk6D0gV)) {
+  .ckb {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding: 18px 18px 16px;
+  }
+  .ckb--raised { bottom: 56px; }
+  .ckb__head { margin-bottom: 10px; }
+  .ckb__actions { margin-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ckb, .ckb.is-leaving { animation: none; }
+  .ckb__link, .ckb__link-arrow { transition: none; }
+}
