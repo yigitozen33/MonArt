@@ -6,6 +6,7 @@ import { cx, useScrollLock } from "../../utils/theme-mode";
 import { ensureEmbeddedFont, ensureGoogleFont } from "../../utils/fonts";
 import { CAPITALIS_FONT_FAMILY, CAPITALIS_OASIS_TTF_BASE64 } from "../../utils/capitalis-font";
 import { GLYPH_CELL_W, GLYPH_ORDER, GLYPH_W, glyphKey } from "../../utils/hieroglyphs";
+import { parchmentText } from "../../utils/parchment-text";
 
 /** Kayıtlı notun kartta gösterilen kısa alıntısı. */
 const EXCERPT_LEN = 60;
@@ -194,7 +195,10 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
       <span className="gn__ph">{texts.glyphPlaceholder}</span>
     );
   } else {
-    content = trimmed ? scriptWords(trimmed.replace(/\s+/g, " "), active) : <span className="gn__ph">{texts.placeholder}</span>;
+    // Roma: rakamlar Roma rakamı; Roma ve Osmanlı: 15 karakteri aşan kelime boşlukla bölünür, sonra yazıya göre
+    // büyük harf ve aksan sentezi (scriptWords). Hepsi yalnız önizleme; siparişe yazılan metin değişmez.
+    const shown = parchmentText(trimmed, active);
+    content = shown ? scriptWords(shown, active) : <span className="gn__ph">{texts.placeholder}</span>;
   }
 
   /* Otomatik boyut: kısa not büyük, uzun not küçülerek güvenli alanı doldurur, asla taşmaz. */
