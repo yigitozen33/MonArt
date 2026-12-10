@@ -944,6 +944,14 @@
           "required": false,
           "defaultValue": "Sikkeyi çevir",
           "groupId": "action"
+        },
+        {
+          "name": "stampMask",
+          "displayName": "MA Darphane Mührü (maske)",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Doluysa iki yüze de konfigüratördeki kabartma MA mührü basılır (yalnız Roma kartında doldurun). Konfigüratörün 'Roma · MA Darphane Mührü' görseliyle aynı dosya.",
+          "groupId": "images"
         }
       ],
       "propGroups": [

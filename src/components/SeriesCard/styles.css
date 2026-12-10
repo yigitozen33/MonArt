@@ -70,6 +70,14 @@
   -webkit-user-select: none;
   user-select: none;
 }
+/* MA mührü katmanı: <img> ile aynı kutu, üstünde (StampLayer). */
+.series-card__stamp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .series-card__placeholder {
   width: 86%;
   height: 86%;

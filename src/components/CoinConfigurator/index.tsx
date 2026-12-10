@@ -1060,6 +1060,23 @@ export function CoinConfigurator(props: Props) {
     .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
   const activeStyle = styleTest.some((s) => s.i === styleOpt) ? styleOpt : styleTest[0]?.i;
 
+  /* Boyut seçimi (referans v4): 1. adımda ve "Miras Hediye Et" panelinde aynı kartlar, ortak seçim. */
+  const sizePicker = (where: "main" | "gift") =>
+    sizeChoices.length > 0 && (
+      <div className={cx("cfg__size", where === "gift" && "cfg__size--gift")}>
+        <div className="cfg__size-label" id={`mon-size-label-${where}`}>{sizeLabel}</div>
+        <div className="cfg__size-grid" role="group" aria-labelledby={`mon-size-label-${where}`}>
+          {sizeChoices.map((sz) => (
+            <button key={sz} type="button" className={cx("cfg__size-card", size === sz && "is-active")} aria-pressed={size === sz} onClick={() => setSize(sz)}>
+              <span className={`cfg__size-disc cfg__size-disc--${sz}`} aria-hidden="true" />
+              <span className="cfg__size-mm">{sz === "22" ? size22Title : sz === "26" ? size26Title : size32Title}</span>
+              <span className="cfg__size-sub">{sz === "22" ? size22Sub : sz === "26" ? size26Sub : size32Sub}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+
   return (
     <section
       ref={rootRef}
@@ -1133,20 +1150,7 @@ export function CoinConfigurator(props: Props) {
         <div className="cfg__form">
           {/* Adım 1 */}
           <section className="cfg__step">
-            {sizeChoices.length > 0 && (
-              <div className="cfg__size">
-                <div className="cfg__size-label" id="mon-size-label">{sizeLabel}</div>
-                <div className="cfg__size-grid" role="group" aria-labelledby="mon-size-label">
-                  {sizeChoices.map((sz) => (
-                    <button key={sz} type="button" className={cx("cfg__size-card", size === sz && "is-active")} aria-pressed={size === sz} onClick={() => setSize(sz)}>
-                      <span className={`cfg__size-disc cfg__size-disc--${sz}`} aria-hidden="true" />
-                      <span className="cfg__size-mm">{sz === "22" ? size22Title : sz === "26" ? size26Title : size32Title}</span>
-                      <span className="cfg__size-sub">{sz === "22" ? size22Sub : sz === "26" ? size26Sub : size32Sub}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {sizePicker("main")}
             <h3 className="cfg__step-title">{step1Title} <em>{step1TitleAccent}</em></h3>
             {step1Hint && <p className="cfg__hint">{step1Hint}</p>}
             <div className="cfg__materials">
@@ -1344,6 +1348,7 @@ export function CoinConfigurator(props: Props) {
                 {isGift && (
                   <div className="cfg__gift-panel mon-anim-fade-up">
                     {giftIntro && <p className="cfg__gift-intro">{giftIntro}</p>}
+                    {sizePicker("gift")}
                     {giftChooseLabel && <div className="mon-label cfg__gift-label">{giftChooseLabel}</div>}
                     {/* 2. yüz anahtarı (referans v4): ana adımdaki seçimle ortak; sertifika ürününde "2. Yüz" opsiyonu varsa gösterilir. */}
                     {giftBackOpt && (
