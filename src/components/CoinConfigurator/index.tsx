@@ -3,7 +3,6 @@ import {
   IkasProduct,
   IkasProductVariant,
   IkasImage,
-  cartStore,
   getDefaultSrc,
   getSrc,
   getDisplayedProductVariantTypes,
@@ -16,7 +15,6 @@ import {
   hasValidProductOptionSetValues,
   initProductOptionSetValues,
   addItemToCart,
-  saveCouponCode,
   formatCurrency,
   Router,
 } from "@ikas/bp-storefront";
@@ -59,8 +57,6 @@ import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/Gif
 import InfoCallout from "../../sub-components/InfoCallout";
 import { FlipIcon, TrashIcon } from "../../sub-components/Icons";
 
-type GiftMode = "self" | "gift" | "redeem";
-const GIFT_CODE_RE = /^MONETARTS-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const FLIP_MS = 280;
 /** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
 const ARTWORK_KEY_RE = /^(roma|osmanli|misir)[MF](Gold|Silver)(Nobust|Nosarik)?(Left)?(22)?$/;
@@ -160,7 +156,6 @@ function cardPrice(product: IkasProduct | null | undefined, key: MaterialKey, si
 export function CoinConfigurator(props: Props) {
   const {
     product,
-    giftProduct,
     photoGuideImage,
     glyphGuideImage,
     eyebrow = "✦ Atölye ✦",
@@ -267,24 +262,6 @@ export function CoinConfigurator(props: Props) {
     trust3 = "",
     trust4 = "",
     trust4Line2 = "",
-    showGiftMode = true,
-    giftSelfText = "Kendim İçin Tasarla",
-    giftGiftText = "Miras Hediye Et",
-    giftRedeemText = "Mirası Teslim Al",
-    giftIntro = "",
-    giftChooseLabel = "",
-    giftAddText = "Hediye Sertifikası Satın Al ✦",
-    giftAddedToast = "",
-    giftMissingText = "",
-    redeemIntro = "",
-    redeemPlaceholder = "MONETARTS-XXXX-XXXX-XXXX",
-    redeemButton = "Onayla",
-    redeemOkText = "",
-    redeemErrText = "",
-    redeemAppliedLabel = "",
-    redeemFailedToast = "",
-    redeemUsedText = "",
-    redeemUsedToast = "",
     sealTitle = "",
     sealText = "",
     sealCancel = "",
@@ -349,11 +326,10 @@ export function CoinConfigurator(props: Props) {
   }, []);
   /* "Kaplama Bakımı" bilgi balonu (referans v4): kaplama işaretlenince ya da "i"ye basınca kartın altında açılır.
      `n` her tetiklemede artar ve balonun key'i olur; böylece açık balon baştan başlar. */
-  const [plateCallout, setPlateCallout] = useState<{ where: "main" | "gift"; n: number } | null>(null);
-  const openPlateCallout = useCallback((where: "main" | "gift") => setPlateCallout((p) => ({ where, n: (p?.n ?? 0) + 1 })), []);
+  const [plateCallout, setPlateCallout] = useState<{ n: number } | null>(null);
+  const openPlateCallout = useCallback(() => setPlateCallout((p) => ({ n: (p?.n ?? 0) + 1 })), []);
   const closePlateCallout = useCallback(() => setPlateCallout(null), []);
   const plateInfoRef = useRef<HTMLButtonElement>(null);
-  const giftPlateInfoRef = useRef<HTMLButtonElement>(null);
   const [dirInfoOpen, setDirInfoOpen] = useState(false);
   /* Portre yönü penceresi balondaki "Tarihçeyi oku →" ile açılır (referans v4); kapanınca odak o yüzün "i"sine döner. */
   const dirInfoOpener = useRef<HTMLElement | null>(null);
@@ -362,12 +338,6 @@ export function CoinConfigurator(props: Props) {
     setDirInfoOpen(true);
   }, []);
   const closeDirInfo = useCallback(() => setDirInfoOpen(false), []);
-  const [giftMode, setGiftMode] = useState<GiftMode>("self");
-  const [redeemInput, setRedeemInput] = useState("");
-  const [redeemCode, setRedeemCode] = useState<string | null>(null);
-  const [redeemMsg, setRedeemMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  /* Sertifikalı tasarım keseye eklenince kod tüketilir; alan kapanır (referans v4 consumeRedemption). */
-  const [redeemUsed, setRedeemUsed] = useState(false);
   const [consentMissing, setConsentMissing] = useState<Record<FaceKey, boolean>>({ front: false, back: false });
   /* Stil testi yalnız görsel: seçim siparişe yazılmaz (referanstaki gibi). */
   const [styleOpt, setStyleOpt] = useState(0);
@@ -376,7 +346,6 @@ export function CoinConfigurator(props: Props) {
   const guideResolver = useRef<((ok: boolean) => void) | null>(null);
   const [adding, setAdding] = useState(false);
   const [optionsLoaded, setOptionsLoaded] = useState(false);
-  const [giftOptionsLoaded, setGiftOptionsLoaded] = useState(false);
   /* Toast metni kapanış geçişi boyunca kalır; görünürlük ayrı (referans v4: opaklık + kayma .3s, 2400 ms). */
   const [toast, setToast] = useState<string | null>(null);
   const [toastShow, setToastShow] = useState(false);
@@ -425,31 +394,11 @@ export function CoinConfigurator(props: Props) {
     };
   }, [product?.id]);
 
-  /* Hediye sertifikası ürünü: opsiyon seti varsa (2. Yüz, Kaplama) hediye panelindeki seçimler ona yazılır. */
-  useEffect(() => {
-    if (!giftProduct) return;
-    let cancelled = false;
-    setGiftOptionsLoaded(false);
-    getProductOptionSet(giftProduct)
-      .then(() => {
-        if (cancelled) return;
-        setOptionRealPrices(giftProduct);
-        setGiftOptionsLoaded(true);
-      })
-      .catch(() => setGiftOptionsLoaded(true));
-    return () => {
-      cancelled = true;
-    };
-  }, [giftProduct?.id]);
-
   const options = useMemo(() => (optionsLoaded ? allOptions(product) : []), [product, optionsLoaded]);
   /* Kaplama: admin'de birden fazla "Kaplama" opsiyonu olabilir (ör. 14K için ücretsiz ayrı opsiyon).
      Seçim `pickPlating`: materyale uyan (14K'da "14" geçen, gümüşte geçmeyen) opsiyonların en ucuzu. */
   const platingOpts = useMemo(() => findOptions(options, optPlating), [options, optPlating]);
   const backOpt = useMemo(() => findOption(options, optBackFace), [options, optBackFace]);
-  const giftOptions = useMemo(() => (giftOptionsLoaded ? allOptions(giftProduct) : []), [giftProduct, giftOptionsLoaded]);
-  const giftPlatingOpts = useMemo(() => findOptions(giftOptions, optPlating), [giftOptions, optPlating]);
-  const giftBackOpt = useMemo(() => findOption(giftOptions, optBackFace), [giftOptions, optBackFace]);
 
   /* Boyut: ürün Boyut varyantı taşıyorsa seçilebilir; ürün yokken (editör önizlemesi) tasarım için gösterilir. */
   const sizesOfProduct = useMemo(() => productSizes(product), [product]);
@@ -459,7 +408,6 @@ export function CoinConfigurator(props: Props) {
   const is22 = size === "22";
   /** Varyant seçiminde kullanılacak boyut; ürün boyutsuzsa null (yalnız materyal). */
   const variantSize: CoinSize | null = hasSizeVariant ? size : null;
-  const giftVariantSize: CoinSize | null = productSizes(giftProduct).includes(size) ? size : null;
 
   /* ------------------------------------------------------------ türetilmiş değerler */
   const isPlated = platingAllowed(material) && plated[material];
@@ -471,7 +419,6 @@ export function CoinConfigurator(props: Props) {
 
   const basePrice = variant ? getProductVariantFinalPrice(variant) : null;
   const platingOpt = pickPlating(platingOpts, material);
-  const giftPlatingOpt = pickPlating(giftPlatingOpts, material);
   const platingExtra = basePrice != null && isPlated ? optionExtraPrice(platingOpt, currencyCode, basePrice) : 0;
   const backExtra = basePrice != null && backEnabled ? optionExtraPrice(backOpt, currencyCode, basePrice) : 0;
   const totalPrice = basePrice != null ? basePrice + platingExtra + backExtra : null;
@@ -480,18 +427,6 @@ export function CoinConfigurator(props: Props) {
   const platingPriceText = platingUnitPrice != null && platingUnitPrice > 0 ? `+${formatCurrency(platingUnitPrice, currencyCode, currencySymbol)}` : null;
   /* "Ücretsiz" yalnız ikas tarafında da ücretsizse gösterilir; aksi halde gerçek fiyat yazılır. */
   const platingLabel = platingOpt ? (platingUnitPrice === 0 ? platingFreeText : platingPriceText) : material === "14k" ? platingFreeText : null;
-  /* Hediye modunda fiyat sertifika ürününden: varyant + (sertifikada opsiyon varsa) 2. yüz ve kaplama. */
-  const giftVariant = giftProduct ? variantFor(giftProduct, material, giftVariantSize) : undefined;
-  const giftBase = giftVariant ? getProductVariantFinalPrice(giftVariant) : null;
-  const giftCurrency = giftVariant?.prices?.[0]?.currency ?? currencyCode;
-  const giftSymbol = giftVariant?.prices?.[0]?.currencySymbol ?? currencySymbol;
-  const giftTotal =
-    giftBase != null
-      ? giftBase + (backEnabled ? optionExtraPrice(giftBackOpt, giftCurrency, giftBase) : 0) + (isPlated ? optionExtraPrice(giftPlatingOpt, giftCurrency, giftBase) : 0)
-      : null;
-  const giftTotalText = giftTotal != null ? formatCurrency(giftTotal, giftCurrency, giftSymbol) : null;
-  const giftPlatingUnit = giftPlatingOpt && giftBase != null ? optionExtraPrice(giftPlatingOpt, giftCurrency, giftBase) : null;
-  const giftPlatingLabel = giftPlatingUnit == null ? null : giftPlatingUnit === 0 ? platingFreeText : `+${formatCurrency(giftPlatingUnit, giftCurrency, giftSymbol)}`;
   const backPriceText = backOpt && basePrice != null ? formatCurrency(optionExtraPrice(backOpt, currencyCode, basePrice), currencyCode, currencySymbol) : null;
 
   const materialNames: Record<MaterialKey, string> = { silver: materialSilverName, "14k": material14kName, "22k": material22kName };
@@ -521,12 +456,6 @@ export function CoinConfigurator(props: Props) {
     }
     return cards.sort((a, b) => MATERIALS.indexOf(a.key) - MATERIALS.indexOf(b.key));
   }, [product, variant?.id, variantSize, backOpt, backEnabled, materialSilverName, material14kName, material22kName, materialSpecs.silver, materialSpecs["14k"], materialSpecs["22k"]]);
-
-  /* Hediye kartları: sertifika ürününün varyant fiyatları (+ sertifikada 2. Yüz opsiyonu varsa farkı). */
-  const giftCards: MaterialCard[] = materialCards.map((m) => ({
-    ...m,
-    price: giftProduct ? cardPrice(giftProduct, m.key, giftVariantSize, giftBackOpt, backEnabled) ?? m.price : m.price,
-  }));
 
   /** Yüzün sikke görseli; `readyLeft` → hazır sola bakan görsel, canvas aynalamaz. */
   const artwork = (face: FaceState): { src: string | null; readyLeft: boolean } => {
@@ -880,25 +809,8 @@ export function CoinConfigurator(props: Props) {
         showToast(cartErrorText);
         return;
       }
-      let doneToast = addedToast;
-      if (redeemCode && cartStore.cart) {
-        let r = await saveCouponCode(cartStore.cart, redeemCode);
-        /* ikas kupon kodlarını küçük harfle saklayabiliyor; büyük harfle reddedilirse küçük harfle yeniden dene. */
-        if (!r.success && cartStore.cart) r = await saveCouponCode(cartStore.cart, redeemCode.toLocaleLowerCase("en-US"));
-        setRedeemCode(null);
-        setRedeemInput("");
-        if (r.success) {
-          /* Sertifika tüketildi (referans v4): bildirim, kalıcı mesaj, alan kapalı. */
-          setRedeemUsed(true);
-          setRedeemMsg(redeemUsedText ? { ok: true, text: redeemUsedText } : null);
-          doneToast = redeemUsedToast || addedToast;
-        } else {
-          setRedeemMsg(null);
-          doneToast = redeemFailedToast || addedToast;
-        }
-      }
       if (optionSet) initProductOptionSetValues(optionSet);
-      showToast(doneToast);
+      showToast(addedToast);
       window.dispatchEvent(new CustomEvent("ikas:open-cart-sidebar"));
     } catch (err) {
       console.error("[CoinConfigurator] addToCart", err);
@@ -908,59 +820,18 @@ export function CoinConfigurator(props: Props) {
     }
   };
 
-  const addGift = async () => {
-    if (!giftProduct || adding) return;
-    setAdding(true);
-    try {
-      selectVariantFor(giftProduct, material, giftVariantSize);
-      // Sertifika ürününde 2. Yüz / Kaplama opsiyonu varsa hediye panelindeki seçim yazılır (referans v4 hediye paneli).
-      setCheckbox(giftBackOpt, backEnabled);
-      for (const o of giftPlatingOpts) setCheckbox(o, isPlated && o === giftPlatingOpt);
-      const giftSet = giftProduct.productOptionSet;
-      if (giftSet && !hasValidProductOptionSetValues(giftSet)) {
-        showToast(optionErrorText);
-        return;
-      }
-      const v = getSelectedProductVariant(giftProduct);
-      const result = await addItemToCart(v, giftProduct, 1);
-      if (!result.success) {
-        showToast(cartErrorText);
-        return;
-      }
-      showToast(giftAddedToast);
-      window.dispatchEvent(new CustomEvent("ikas:open-cart-sidebar"));
-    } catch (err) {
-      console.error("[CoinConfigurator] addGift", err);
-      showToast(cartErrorText);
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  const submitRedeem = () => {
-    if (redeemUsed) return;
-    const code = redeemInput.trim().toUpperCase();
-    if (GIFT_CODE_RE.test(code)) {
-      setRedeemCode(code);
-      setRedeemMsg({ ok: true, text: redeemOkText });
-    } else {
-      setRedeemCode(null);
-      setRedeemMsg({ ok: false, text: redeemErrText });
-    }
-  };
-
   /* ------------------------------------------------------------ kaplama bakımı balonu (referans v4) */
   /* Kullanıcı kaplamayı işaretleyince balon açılır; işaret kaldırılınca açılmaz, açık balon da kapanmaz. */
-  const onPlateChange = (checked: boolean, where: "main" | "gift") => {
+  const onPlateChange = (checked: boolean) => {
     setPlated((p) => ({ ...p, [material]: checked }));
-    if (checked) openPlateCallout(where);
+    if (checked) openPlateCallout();
   };
   /* Kart <label> değil: içindeki "i" düğmesi etiketin içinde geçersiz olur ve onay kutusunun adına karışır.
      Karta tıklamak kutuyu değiştirir; "i" düğmesi ve kutunun kendisi hariç (kutu kendi onChange'iyle çalışır). */
-  const onPlateCardClick = (e: MouseEvent, where: "main" | "gift") => {
+  const onPlateCardClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement | null;
     if (!t || t.closest("button, input")) return;
-    onPlateChange(!isPlated, where);
+    onPlateChange(!isPlated);
   };
   const plateCareNode = (returnFocusRef: { current: HTMLButtonElement | null }) =>
     plateCallout && (
@@ -1030,16 +901,13 @@ export function CoinConfigurator(props: Props) {
   // naturalWidth'ten, CSS maskesi yüzdeden hesapladığı için 1080 (1080×585) yeterli.
   const gnGlyphSrc = gnGlyphMask ? getSrc(gnGlyphMask, 1080) : null;
   const glyphSrc = imgSrc(glyphGuideImage);
-  const isGift = giftMode === "gift";
-  /* Kaplama kartı DOM'dan kalkınca (22K seçimi, hediye panelinin kapanması) balon da biter; yoksa kart geri
+  /* Kaplama kartı DOM'dan kalkınca (22K seçimi) balon da biter; yoksa kart geri
      gelince balon kendiliğinden yeniden açılır (referansta balon bir kez yaşar). */
   const mainPlateShown = platingAllowed(material);
-  const giftPlateShown = isGift && mainPlateShown && !!giftPlatingOpt;
   useEffect(() => {
-    if (plateCallout?.where === "main" && !mainPlateShown) setPlateCallout(null);
-    else if (plateCallout?.where === "gift" && !giftPlateShown) setPlateCallout(null);
-  }, [plateCallout, mainPlateShown, giftPlateShown]);
-  const shownTotal = isGift && giftProduct ? giftTotalText : totalText;
+    if (plateCallout && !mainPlateShown) setPlateCallout(null);
+  }, [plateCallout, mainPlateShown]);
+  const shownTotal = totalText;
   /* Fiyat değişince "price pop" (referans v4 renderPriceAndBadge(true)); ilk gösterimde oynamaz.
      Anahtar değişince öğe yeniden kurulur, animasyon baştan başlar. */
   const [pricePop, setPricePop] = useState(0);
@@ -1049,8 +917,6 @@ export function CoinConfigurator(props: Props) {
     lastShownTotal.current = shownTotal;
     if (prev != null && shownTotal != null && prev !== shownTotal) setPricePop((n) => n + 1);
   }, [shownTotal]);
-  /* Hediye panelindeki 2. yüz farkı sertifika ürününün opsiyonundan. */
-  const giftBackPriceText = giftBackOpt && giftBase != null ? formatCurrency(optionExtraPrice(giftBackOpt, giftCurrency, giftBase), giftCurrency, giftSymbol) : null;
   const styleTest = [
     { src: imgSrc(styleTestImage1), alt: styleTestAlt1 },
     { src: imgSrc(styleTestImage2), alt: styleTestAlt2 },
@@ -1060,12 +926,12 @@ export function CoinConfigurator(props: Props) {
     .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
   const activeStyle = styleTest.some((s) => s.i === styleOpt) ? styleOpt : styleTest[0]?.i;
 
-  /* Boyut seçimi (referans v4): 1. adımda ve "Miras Hediye Et" panelinde aynı kartlar, ortak seçim. */
-  const sizePicker = (where: "main" | "gift") =>
+  /* Boyut seçimi (referans v4): 1. adımdaki kartlar. */
+  const sizePicker =
     sizeChoices.length > 0 && (
-      <div className={cx("cfg__size", where === "gift" && "cfg__size--gift")}>
-        <div className="cfg__size-label" id={`mon-size-label-${where}`}>{sizeLabel}</div>
-        <div className="cfg__size-grid" role="group" aria-labelledby={`mon-size-label-${where}`}>
+      <div className="cfg__size">
+        <div className="cfg__size-label" id="mon-size-label">{sizeLabel}</div>
+        <div className="cfg__size-grid" role="group" aria-labelledby="mon-size-label">
           {sizeChoices.map((sz) => (
             <button key={sz} type="button" className={cx("cfg__size-card", size === sz && "is-active")} aria-pressed={size === sz} onClick={() => setSize(sz)}>
               <span className={`cfg__size-disc cfg__size-disc--${sz}`} aria-hidden="true" />
@@ -1081,7 +947,7 @@ export function CoinConfigurator(props: Props) {
     <section
       ref={rootRef}
       id={anchorId || undefined}
-      className={cx("cfg", theme.className, isGift && "is-gift")}
+      className={cx("cfg", theme.className)}
       style={{ ...theme.style, ...(!theme.isNight ? dayTextVars() : {}), ...(!theme.isNight && backgroundColor ? { backgroundColor } : {}) }}
     >
       <div className="cfg__head">
@@ -1140,7 +1006,7 @@ export function CoinConfigurator(props: Props) {
             </button>
           </div>
           <div className="cfg__price-box">
-            <div className={cx("cfg__price-label", redeemCode && "is-redeemed")}>{redeemCode ? redeemAppliedLabel : priceLabel}</div>
+            <div className="cfg__price-label">{priceLabel}</div>
             <div key={pricePop} className={cx("mon-price cfg__price", pricePop > 0 && "mon-anim-price-pop")}>{shownTotal ?? "—"}</div>
             <div className="cfg__price-sub">{shownTotal ? priceSub : priceUnavailableText}</div>
           </div>
@@ -1150,7 +1016,7 @@ export function CoinConfigurator(props: Props) {
         <div className="cfg__form">
           {/* Adım 1 */}
           <section className="cfg__step">
-            {sizePicker("main")}
+            {sizePicker}
             <h3 className="cfg__step-title">{step1Title} <em>{step1TitleAccent}</em></h3>
             {step1Hint && <p className="cfg__hint">{step1Hint}</p>}
             <div className="cfg__materials">
@@ -1167,13 +1033,13 @@ export function CoinConfigurator(props: Props) {
             {!product && materialMissingText && <p className="cfg__notice">{materialMissingText}</p>}
             {platingAllowed(material) && (
               <>
-                <div className={cx("cfg__plate", isPlated && "is-active")} onClick={(e) => onPlateCardClick(e, "main")}>
-                  <input type="checkbox" checked={isPlated} aria-label={platingTitle} onChange={(e) => onPlateChange((e.target as HTMLInputElement).checked, "main")} />
+                <div className={cx("cfg__plate", isPlated && "is-active")} onClick={onPlateCardClick}>
+                  <input type="checkbox" checked={isPlated} aria-label={platingTitle} onChange={(e) => onPlateChange((e.target as HTMLInputElement).checked)} />
                   <span className="cfg__plate-box" aria-hidden="true" />
                   <span className="cfg__plate-body">
                     <span className="cfg__plate-name">
                       {platingTitle}{" "}
-                      <button ref={plateInfoRef} type="button" className="cfg__info-dot cfg__info-dot--sm" aria-label={platingInfoAria} onClick={() => openPlateCallout("main")}>
+                      <button ref={plateInfoRef} type="button" className="cfg__info-dot cfg__info-dot--sm" aria-label={platingInfoAria} onClick={openPlateCallout}>
                         i
                       </button>
                     </span>
@@ -1181,7 +1047,7 @@ export function CoinConfigurator(props: Props) {
                   </span>
                   {platingLabel && <span className={cx("cfg__plate-price", platingLabel === platingFreeText && "is-free")}>{platingLabel}</span>}
                 </div>
-                {plateCallout?.where === "main" && plateCareNode(plateInfoRef)}
+                {plateCareNode(plateInfoRef)}
               </>
             )}
           </section>
@@ -1300,13 +1166,11 @@ export function CoinConfigurator(props: Props) {
                   )}
                 </span>
               </div>
-              {!isGift && (
-                <div className="cfg__row">
-                  <span className="cfg__k">{sumFront}</span>
-                  <span className="cfg__v">{faceSummary(front)}</span>
-                </div>
-              )}
-              {!isGift && backEnabled && (
+              <div className="cfg__row">
+                <span className="cfg__k">{sumFront}</span>
+                <span className="cfg__v">{faceSummary(front)}</span>
+              </div>
+              {backEnabled && (
                 <div className="cfg__row">
                   <span className="cfg__k">{sumBack}</span>
                   <span className="cfg__v">{faceSummary(back)}</span>
@@ -1318,95 +1182,9 @@ export function CoinConfigurator(props: Props) {
               </div>
             </div>
 
-            {showGiftMode && (
-              <div className="cfg__gift">
-                {/* Teslim Al paneli açıkken de "Kendim İçin" seçili kalır (referans v4). Teslim Al sekme değil, aç/kapa düğmesi
-                    (aria-expanded); böylece aynı anda yalnız bir sekme seçili duyurulur. */}
-                <button type="button" className={cx("cfg__gift-self", giftMode !== "gift" && "is-active")} role="tab" aria-selected={giftMode !== "gift"} onClick={() => setGiftMode("self")}>
-                  <span aria-hidden="true">✦</span> {giftSelfText}
-                </button>
-                <div className="cfg__gift-tabs" role="tablist">
-                  <button type="button" className={cx("cfg__gift-tab", giftMode === "gift" && "is-active")} role="tab" aria-selected={giftMode === "gift"} onClick={() => setGiftMode("gift")}>
-                    <span aria-hidden="true">❦</span> {giftGiftText}
-                  </button>
-                  <button type="button" className={cx("cfg__gift-tab", giftMode === "redeem" && "is-active")} aria-expanded={giftMode === "redeem"} onClick={() => setGiftMode((m) => (m === "redeem" ? "self" : "redeem"))}>
-                    <span aria-hidden="true">✦</span> {giftRedeemText}
-                  </button>
-                </div>
-
-                {giftMode === "redeem" && (
-                  <div className="cfg__redeem mon-anim-reveal">
-                    {redeemIntro && <p className="cfg__redeem-intro">{redeemIntro}</p>}
-                    <div className="cfg__redeem-row">
-                      <input type="text" className="mon-field cfg__redeem-input" placeholder={redeemPlaceholder} maxLength={40} value={redeemInput} disabled={redeemUsed} onInput={(e) => setRedeemInput((e.target as HTMLInputElement).value)} />
-                      <button type="button" className="mon-btn mon-btn--gold" disabled={redeemUsed} onClick={submitRedeem}>{redeemButton}</button>
-                    </div>
-                    {redeemMsg && <p className={cx("cfg__redeem-msg", redeemMsg.ok ? "is-ok" : "is-err")}>{redeemMsg.text}</p>}
-                  </div>
-                )}
-
-                {isGift && (
-                  <div className="cfg__gift-panel mon-anim-fade-up">
-                    {giftIntro && <p className="cfg__gift-intro">{giftIntro}</p>}
-                    {sizePicker("gift")}
-                    {giftChooseLabel && <div className="mon-label cfg__gift-label">{giftChooseLabel}</div>}
-                    {/* 2. yüz anahtarı (referans v4): ana adımdaki seçimle ortak; sertifika ürününde "2. Yüz" opsiyonu varsa gösterilir. */}
-                    {giftBackOpt && (
-                      <>
-                        <label className={cx("cfg__back-toggle cfg__back-toggle--gift", backEnabled && "is-active")}>
-                          <input type="checkbox" checked={backEnabled} onChange={(e) => setBackEnabled((e.target as HTMLInputElement).checked)} />
-                          <span className="cfg__back-box" aria-hidden="true" />
-                          <span className="cfg__back-text">
-                            {backToggleText} {giftBackPriceText && <b>(+{giftBackPriceText})</b>}
-                          </span>
-                        </label>
-                        {backToggleDesc && <p className="cfg__back-desc">{backToggleDesc}</p>}
-                      </>
-                    )}
-                    <div className="cfg__gift-cards">
-                      {giftCards.map((m) => (
-                        <button key={m.key} type="button" className={cx("mon-card cfg__gift-card", material === m.key && "is-active")} aria-pressed={material === m.key} onClick={() => setMaterial(m.key)}>
-                          <span className={`cfg__swatch cfg__swatch--${m.key} cfg__swatch--sm`} aria-hidden="true" />
-                          <span className="cfg__gift-name">{m.name}</span>
-                          <span className="cfg__gift-price">{m.price ?? ""}</span>
-                        </button>
-                      ))}
-                    </div>
-                    {/* Kaplama kartı (referans v4): sertifika ürününde "Kaplama" opsiyonu varsa; ana adımdaki seçimle ortak. */}
-                    {platingAllowed(material) && giftPlatingOpt && (
-                      <>
-                        <div className={cx("cfg__plate", isPlated && "is-active")} onClick={(e) => onPlateCardClick(e, "gift")}>
-                          <input type="checkbox" checked={isPlated} aria-label={platingTitle} onChange={(e) => onPlateChange((e.target as HTMLInputElement).checked, "gift")} />
-                          <span className="cfg__plate-box" aria-hidden="true" />
-                          <span className="cfg__plate-body">
-                            <span className="cfg__plate-name">
-                              {platingTitle}{" "}
-                              <button ref={giftPlateInfoRef} type="button" className="cfg__info-dot cfg__info-dot--sm" aria-label={platingInfoAria} onClick={() => openPlateCallout("gift")}>
-                                i
-                              </button>
-                            </span>
-                            <span className="cfg__plate-desc">{material === "14k" ? platingDesc14k : platingDescSilver}</span>
-                          </span>
-                          {giftPlatingLabel && <span className={cx("cfg__plate-price", giftPlatingLabel === platingFreeText && "is-free")}>{giftPlatingLabel}</span>}
-                        </div>
-                        {plateCallout?.where === "gift" && plateCareNode(giftPlateInfoRef)}
-                      </>
-                    )}
-                    {!giftProduct && giftMissingText && <p className="cfg__notice">{giftMissingText}</p>}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {isGift ? (
-              <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!giftProduct || adding} onClick={() => void addGift()}>
-                {adding ? addingText : giftAddText}
-              </button>
-            ) : (
-              <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!product || adding} onClick={addToCart}>
-                {adding ? addingText : addToCartText}
-              </button>
-            )}
+            <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!product || adding} onClick={addToCart}>
+              {adding ? addingText : addToCartText}
+            </button>
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}
 
             {/* Baştaki simge altın (referans v4 .trust b); iade satırı tam genişlikte, ortalı, iki satır. */}
