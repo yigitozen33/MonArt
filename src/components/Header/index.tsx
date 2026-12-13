@@ -51,7 +51,7 @@ export function Header(props: Props) {
     quantityLabel = "Adet",
     cartFrontLabel = "Ön",
     cartBackLabel = "Arka",
-    cartPlatingLabel = "24 Ayar Altın Kaplama",
+    cartPlatingLabel = "22 Ayar Altın Kaplama",
     cartSingleFaceText = "Ø 22 mm · Tek yüz",
     cartDoubleFaceText = "Ø 22 mm · Çift yüz",
     decreaseLabel = "Adedi azalt",

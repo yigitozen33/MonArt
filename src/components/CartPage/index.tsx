@@ -30,7 +30,7 @@ export function CartPage(props: Props) {
     continueLink,
     frontLabel = "Ön",
     backLabel = "Arka",
-    platingLabel = "24 Ayar Altın Kaplama",
+    platingLabel = "22 Ayar Altın Kaplama",
     singleFaceText = "Ø 22 mm · Tek yüz",
     doubleFaceText = "Ø 22 mm · Çift yüz",
     detailsLabel = "Tasarım Detayları",

@@ -136,7 +136,7 @@ function selectVariantFor(product: IkasProduct, key: MaterialKey, size: CoinSize
 }
 
 /** Kaplama opsiyonu: 14K'da adında "14" geçen, gümüşte geçmeyen opsiyonlar arasından en ucuzu (referans v4'te
-    24 ayar kaplama her materyalde ücretsiz; admin'de fiyat 0 olunca ücretsiz görünür). Materyale uyan opsiyon yoksa
+    22 ayar kaplama her materyalde ücretsiz; admin'de fiyat 0 olunca ücretsiz görünür). Materyale uyan opsiyon yoksa
     tüm opsiyonların en ucuzu. Gümüşte 14K opsiyonu yalnız ucuz diye seçilmez; sipariş satırına yanlış ad yazılır. */
 function pickPlating(opts: IkasProductOption[], material: MaterialKey): IkasProductOption | undefined {
   if (!opts.length) return undefined;
@@ -204,7 +204,7 @@ export function CoinConfigurator(props: Props) {
     size26Sub = "",
     size32Title = "32 mm",
     size32Sub = "",
-    platingTitle = "24 Ayar Altın Kaplama",
+    platingTitle = "22 Ayar Altın Kaplama",
     platingDescSilver = "",
     platingDesc14k = "",
     platingFreeText = "Ücretsiz",

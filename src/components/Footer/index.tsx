@@ -1,8 +1,10 @@
+import { useState } from "preact/hooks";
 import { getDefaultSrc } from "@ikas/bp-storefront";
 import { Props } from "./types";
 import { linkAttrs } from "../../utils/links";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 import NewsletterForm from "../../sub-components/NewsletterForm";
+import Dialog from "../../sub-components/Dialog";
 
 
 export function Footer(props: Props) {
@@ -28,6 +30,10 @@ export function Footer(props: Props) {
     legalLinks,
     copyrightText = "© MMXXVI · MonetArts · tüm hakları saklıdır",
     bottomLink,
+    sellerLinkText = "Satıcı Bilgileri",
+    sellerDialogTitle = "Satıcı Bilgileri",
+    sellerInfo = "",
+    sellerCloseLabel = "Kapat",
     backgroundColor = "#FFFFFF",
     anchorId = "iletisim",
   } = props;
@@ -37,6 +43,9 @@ export function Footer(props: Props) {
   const cols = columns?.links ?? [];
   const socials = socialLinks?.links ?? [];
   const legal = legalLinks?.links ?? [];
+  // Satıcının açık adresi ve iletişim bilgileri yalnız bu pencerede görünür (yasal metin paketi, Aralık 2026).
+  const hasSeller = !!(sellerLinkText && sellerInfo);
+  const [sellerOpen, setSellerOpen] = useState(false);
   const hasContact = !!(contactEmail || contactAddress || contactHours || contactButtonLink?.href);
 
   return (
@@ -130,17 +139,40 @@ export function Footer(props: Props) {
               <a className="mon-footer__base-link" {...linkAttrs(bottomLink)}>{bottomLink.label}</a>
             )}
           </div>
-          {legal.length > 0 && (
+          {(legal.length > 0 || hasSeller) && (
             <ul className="mon-footer__legal">
               {legal.map((l, i) => (
                 <li key={i}>
                   <a className="mon-footer__legal-link" {...linkAttrs(l)}>{l.label}</a>
                 </li>
               ))}
+              {hasSeller && (
+                <li>
+                  <button
+                    type="button"
+                    className="mon-footer__legal-link mon-footer__legal-btn"
+                    aria-haspopup="dialog"
+                    onClick={() => setSellerOpen(true)}
+                  >
+                    {sellerLinkText}
+                  </button>
+                </li>
+              )}
             </ul>
           )}
         </div>
       </div>
+
+      {hasSeller && (
+        <Dialog
+          open={sellerOpen}
+          title={sellerDialogTitle || sellerLinkText}
+          closeLabel={sellerCloseLabel}
+          onClose={() => setSellerOpen(false)}
+        >
+          <div className="mon-footer__seller" dangerouslySetInnerHTML={{ __html: sellerInfo }} />
+        </Dialog>
+      )}
     </footer>
   );
 }

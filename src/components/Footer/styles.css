@@ -181,3 +181,22 @@
 @media (max-width: bp(U8z79vEgVL)) {
   .mon-footer__cols { grid-template-columns: 1fr; }
 }
+
+/* "Satıcı Bilgileri": yasal satırın sonunda link görünümlü düğme + açtığı pencere */
+.mon-footer__legal-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.mon-footer__legal-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.mon-footer__seller {
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  text-align: left;
+}
+.mon-footer__seller p { margin: 0 0 10px; }
+.mon-footer__seller p:last-child { margin-bottom: 0; }
+.mon-footer__seller strong { color: var(--text-muted); font-weight: 500; }

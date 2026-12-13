@@ -26,4 +26,9 @@ export interface Props {
   bottomLink?: IkasNavigationLink | null;
   backgroundColor?: string;
   anchorId?: string;
+  sellerLinkText?: string;
+  sellerDialogTitle?: string;
+  /** Boş bırakılırsa link görünmez. */
+  sellerInfo?: string;
+  sellerCloseLabel?: string;
 }
