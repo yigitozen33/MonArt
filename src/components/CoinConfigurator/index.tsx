@@ -234,9 +234,6 @@ export function CoinConfigurator(props: Props) {
     dirClause4Title = "",
     dirClause4Text = "",
     dirModalCloseLabel = "Kapat",
-    noteLabel = "Sipariş Notu",
-    noteOptional = "",
-    notePlaceholder = "",
     step4Title = "Siparişini",
     step4TitleAccent = "tamamla",
     step4Hint = "",
@@ -287,7 +284,6 @@ export function CoinConfigurator(props: Props) {
     optBackFace = OPTION_CONTRACT.backFace,
     optPlating = OPTION_CONTRACT.plating,
     optConsent = OPTION_CONTRACT.consent,
-    optNote = OPTION_CONTRACT.note,
     optGiftNote = OPTION_CONTRACT.giftNote,
     optParchment = OPTION_CONTRACT.parchment,
     showGiftNote = true,
@@ -314,7 +310,6 @@ export function CoinConfigurator(props: Props) {
   const [front, setFront] = useState<FaceState>(() => defaultFace("roma", "M"));
   const [back, setBack] = useState<FaceState>(() => defaultFace("osmanli", "F"));
   const [samePhoto, setSamePhoto] = useState(false);
-  const [note, setNote] = useState("");
   /* Hediye notu yalnız "Notu Kaydet" ile siparişe gider (referans v3). */
   const [giftNote, setGiftNote] = useState<GiftNoteValue | null>(null);
   /* Hediye notu zorunlu (kullanıcı kararı 07.10.2026): kayıtlı parşömen yoksa sepete eklenmez. */
@@ -706,7 +701,6 @@ export function CoinConfigurator(props: Props) {
        bağlı yapılınca boş kalır ve sepet özetindeki zincir parçası kendiliğinden düşer. */
     const chainOpt = findOption(options, OPTION_CONTRACT.chain);
     setChoiceByKeywords(chainOpt, chainOpt && !chainOpt.isOptional ? ["55"] : []);
-    setText(findOption(options, optNote), note);
     // Kayıtlı parşömen artık sikkede yoksa ilk izinli seriye düşer (referans orderProps).
     const gn = giftNoteVisible && giftNote ? giftNote : null;
     const gnCiv = gn ? (giftAllowed.includes(gn.civ) ? gn.civ : giftAllowed[0]) : null;
@@ -734,7 +728,7 @@ export function CoinConfigurator(props: Props) {
   };
   useEffect(() => {
     syncOptions();
-  }, [options, front, back, backEnabled, isPlated, note, platingOpt, giftNote, giftAllowedKey, giftNoteVisible, is22]);
+  }, [options, front, back, backEnabled, isPlated, platingOpt, giftNote, giftAllowedKey, giftNoteVisible, is22]);
 
   /* ------------------------------------------------------------ özet */
   const genderLabel = (f: FaceState) => (f.gender === "M" ? props.genderMale ?? "♂ Bay" : props.genderFemale ?? "♀ Bayan");
@@ -1123,15 +1117,6 @@ export function CoinConfigurator(props: Props) {
             />
             </div>
           )}
-
-          {/* Sipariş notu */}
-          <div className="cfg__note">
-            <label className="cfg__note-label" htmlFor="mon-order-note">
-              {noteLabel} {noteOptional && <span>{noteOptional}</span>}
-            </label>
-            <textarea id="mon-order-note" className="mon-field cfg__note-input" rows={3} maxLength={400} placeholder={notePlaceholder} value={note} onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)} />
-            <span className="cfg__note-count">{note.length} / 400</span>
-          </div>
 
           {/* Adım 4 — Özet */}
           <section className="cfg__step">

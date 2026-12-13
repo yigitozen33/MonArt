@@ -280,13 +280,6 @@
 }
 .cfg__divider { margin: -24px 0; }
 
-/* Sipariş notu */
-.cfg__note { display: grid; gap: 9px; }
-.cfg__note-label { font-family: var(--f-deco); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
-.cfg__note-label span { font-family: var(--f-body); font-size: 10.5px; letter-spacing: .04em; text-transform: none; color: var(--text-muted); }
-.cfg__note-input { resize: vertical; min-height: 74px; font-size: 13px; line-height: 1.6; border-radius: var(--r-input); }
-.cfg__note-count { justify-self: end; font-family: var(--f-body); font-size: 10.5px; letter-spacing: .06em; color: var(--text-muted); }
-
 /* Zincir notu (referans v4 .mat-chain-note): materyal kartlarının altında, .field-sub görünümü */
 .cfg__mat-note { margin: 12px 0 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
 
@@ -400,9 +393,6 @@
 .cfg:not(.mon-night) .fd__consent-text strong { color: var(--cfg-day-label); }
 .cfg:not(.mon-night) .fd__glyph-notice p { color: color-mix(in srgb, var(--cfg-day-faint) 82%, transparent); }
 .cfg:not(.mon-night) .cfg__back-desc { color: var(--gold-light); }
-.cfg:not(.mon-night) .cfg__note-label { color: var(--cfg-day-label); }
-.cfg:not(.mon-night) .cfg__note-label span { color: color-mix(in srgb, var(--cfg-day-faint) 60%, transparent); }
-.cfg:not(.mon-night) .cfg__note-count { color: color-mix(in srgb, var(--cfg-day-faint) 55%, transparent); }
 
 /* Gece: alt metinler italik 400 (referansın gece hali) */
 .cfg.mon-night .cfg__desc,
