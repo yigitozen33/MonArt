@@ -5,6 +5,7 @@ import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, withQuery } from "../../utils/links";
 import { FlipIcon } from "../../sub-components/Icons";
 import { drawRomaMA, tryLoad } from "../../utils/coin-relief";
+import { ROMA_MA_MASK } from "../../utils/roma-ma-mask";
 
 const AUTO_FLIP_MS = 4000;
 
@@ -71,7 +72,8 @@ export function SeriesCard(props: Props) {
   const theme = useSectionTheme();
   const [flipped, setFlipped] = useState(false);
   const canFlip = !!backImage;
-  const maskSrc = stampMask ? getDefaultSrc(stampMask) : null;
+  // Roma kartı editörde maske seçilmese de konfigüratördeki gibi mühürlü görünür; seçilen görsel önceliklidir.
+  const maskSrc = stampMask ? getDefaultSrc(stampMask) : seriesKey === "roma" ? ROMA_MA_MASK : null;
   // Referans gibi sikke 4 sn'de bir kendiliğinden döner; elle çevirince sayaç sıfırlanır.
   const [flipTick, setFlipTick] = useState(0);
   useEffect(() => {
