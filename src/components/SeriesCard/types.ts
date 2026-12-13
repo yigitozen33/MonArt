@@ -16,6 +16,6 @@ export interface Props {
   /** Doluysa karta tıklayınca linke ?seri=<seri> eklenir */
   seriesKey?: Seri;
   flipAriaLabel?: string;
-  /** Doluysa iki yüze de konfigüratördeki kabartma MA mührü basılır (yalnız Roma kartında doldurun). Konfigüratörün 'Roma · MA Darphane Mührü' görseliyle aynı dosya. */
+  /** Roma kartında boş bırakılırsa koddaki MA mührü kullanılır; buraya görsel seçilirse o basılır. Osmanlı/Mısır kartında doldurmayın. Konfigüratörün 'Roma · MA Darphane Mührü' görseliyle aynı dosya. */
   stampMask?: IkasImage | null;
 }

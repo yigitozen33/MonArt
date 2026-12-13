@@ -988,7 +988,7 @@
           "displayName": "MA Darphane Mührü (maske)",
           "type": "IMAGE",
           "required": false,
-          "description": "Doluysa iki yüze de konfigüratördeki kabartma MA mührü basılır (yalnız Roma kartında doldurun). Konfigüratörün 'Roma · MA Darphane Mührü' görseliyle aynı dosya.",
+          "description": "Roma kartında boş bırakılırsa koddaki MA mührü kullanılır; buraya görsel seçilirse o basılır. Osmanlı/Mısır kartında doldurmayın. Konfigüratörün 'Roma · MA Darphane Mührü' görseliyle aynı dosya.",
           "groupId": "images"
         }
       ],
