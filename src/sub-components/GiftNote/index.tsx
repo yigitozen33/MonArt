@@ -59,7 +59,8 @@ interface Props {
 }
 
 const ORDER: Series[] = ["roma", "osmanli", "misir"];
-const MAX_LEN = 240;
+/** Parşömen notunun en çok karakter sayısı (marka kararı 10.12.2026: 40). */
+const MAX_LEN = 40;
 /** Bu sayıdan kısa Mısır notları ikişerli satırlar halinde yukarıdan aşağı dizilir. */
 const STACK_MAX = 13;
 
@@ -265,7 +266,8 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
   const rule = [doubleFace ? texts.facesDouble : texts.facesSingle, fill(allowed.length > 1 ? texts.ruleTwo : texts.ruleOne, names)].filter(Boolean).join(" · ");
   const paper = papers[active];
   const [t, r, b, l] = PAPER[active].safe;
-  const suggestions = texts.suggestions[active].filter((x) => x.t);
+  // Sınırı aşan öneri gösterilmez; tıklanınca alana sınırdan uzun metin yazılırdı (maxLength yalnız klavyeyi keser).
+  const suggestions = texts.suggestions[active].filter((x) => x.t && x.t.length <= MAX_LEN);
 
   return (
     <div className="gn">

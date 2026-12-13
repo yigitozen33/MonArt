@@ -118,8 +118,6 @@
 .cfg__clear:hover { background: var(--gold-grad); color: var(--on-gold); letter-spacing: 0.34em; }
 .cfg__price-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(201,168,76,0.22); text-align: center; }
 .cfg__price-label { margin-bottom: 8px; font-family: var(--f-ui); font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dim); }
-/* Sertifika ile teslim alınan tasarım (referans v4 body.redeemed) */
-.cfg__price-label.is-redeemed { color: var(--gold); }
 .cfg__price-sub { margin-top: 6px; font-family: var(--f-body); font-weight: 300; letter-spacing: 0.012em; font-size: 12.5px; color: var(--gold-dim); }
 
 /* ---- Sağ: adımlar ---- */
@@ -142,7 +140,6 @@
 
 /* Boyut seçimi (referans v4 .size-*): gündüz tabanı, gece kuralı aşağıda */
 .cfg__size { margin: 6px 0 26px; }
-.cfg__size--gift { margin: 0 0 20px; }
 .cfg__size-label { margin-bottom: 12px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
 .cfg__size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cfg__size-card {
@@ -195,7 +192,6 @@
 .cfg__swatch--silver { background: var(--swatch-silver); }
 .cfg__swatch--14k { background: var(--swatch-14k); }
 .cfg__swatch--22k { background: var(--swatch-22k); }
-.cfg__swatch--sm { width: 34px; height: 34px; margin-bottom: 7px; }
 /* Ad iki satır yüksekliği alır; tek satırlık adlar ortalanır, fiyatlar hizalı kalır (referans v4 .mat-name). */
 .cfg__mat-name { display: flex; align-items: center; justify-content: center; min-height: 2lh; margin-bottom: 4px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
 .cfg__mat-price { display: block; min-height: 1.2em; font-family: var(--f-deco); font-weight: 700; font-size: 16px; color: var(--gold-light); }
@@ -390,8 +386,7 @@
 .cfg:not(.mon-night) .fd__sub,
 .cfg:not(.mon-night) .fd__sugg-desc,
 .cfg:not(.mon-night) .fd__upload-text span { color: var(--cfg-day-text-2); }
-.cfg:not(.mon-night) .fd__gender-btn,
-.cfg:not(.mon-night) .cfg__gift-self.is-active { color: var(--text); }
+.cfg:not(.mon-night) .fd__gender-btn { color: var(--text); }
 .cfg:not(.mon-night) .fd__opt-name,
 .cfg:not(.mon-night) .cfg__plate-name { color: var(--ink); }
 .cfg:not(.mon-night) .fd__opt-desc,
@@ -423,54 +418,6 @@
 .cfg.mon-night .cfg__style-opt { border-color: rgba(255,255,255,0.55); }
 .cfg.mon-night .cfg__style-opt:hover { border-color: rgba(201,168,76,0.7); }
 .cfg.mon-night .cfg__style-opt.is-active { border-color: var(--gold); }
-
-/* Hediye modu */
-.cfg__gift { margin-top: 22px; }
-.cfg__gift-self, .cfg__gift-tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  width: 100%;
-  padding: 13px 14px;
-  background: transparent;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  font-family: var(--f-ui);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  transition: border-color var(--dur), color var(--dur), background var(--dur);
-}
-.cfg__gift-self { border-radius: var(--r-btn); padding: 14px 18px; font-size: 11px; }
-.cfg__gift-self span, .cfg__gift-tab span { color: var(--gold); opacity: .7; }
-.cfg__gift-self:hover, .cfg__gift-tab:hover { border-color: rgba(201,168,76,0.42); }
-.cfg__gift-self.is-active, .cfg__gift-tab.is-active { border-color: var(--gold); background: rgba(201,168,76,0.07); color: var(--gold-light); box-shadow: inset 0 0 22px rgba(201,168,76,0.08); }
-.cfg__gift-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
-.cfg__gift-tabs .cfg__gift-tab:first-child { border-radius: var(--r-btn) 0 0 var(--r-btn); border-right-width: 0; }
-.cfg__gift-tabs .cfg__gift-tab:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
-.cfg__redeem { margin-top: 14px; padding: 18px; border: 1px solid rgba(201,168,76,0.24); border-radius: var(--r-card); background: rgba(201,168,76,0.04); }
-.cfg__redeem-intro { margin: 0 0 12px; font-family: var(--f-body); font-size: 13px; line-height: 1.6; color: var(--text-dim); }
-.cfg__redeem-row { display: flex; gap: 10px; }
-.cfg__redeem-input { flex: 1; font-size: 14px; letter-spacing: 0.04em; text-transform: none; }
-.cfg__redeem-msg { margin: 12px 0 0; font-family: var(--f-body); font-size: 13px; line-height: 1.5; }
-.cfg__redeem-msg.is-ok { color: var(--gold-light); }
-.cfg__redeem-input:disabled, .cfg__redeem-row .mon-btn:disabled { opacity: .5; cursor: not-allowed; }
-.cfg__redeem-msg.is-err { color: var(--error-soft); }
-.cfg__gift-panel { margin-top: 16px; padding: 20px 20px 22px; border: 1px solid rgba(201,168,76,0.28); border-radius: var(--r-card); background: rgba(201,168,76,0.035); }
-.cfg__gift-intro { margin: 0 0 18px; font-family: var(--f-body); font-size: 14px; line-height: 1.85; color: var(--text); text-wrap: pretty; }
-.cfg__gift-label { display: block; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.24em; }
-/* Hediye panelinde 2. yüz anahtarı (referans v4: margin 0 0 16px; açıklama 0 0 20px) */
-.cfg__back-toggle--gift { margin-top: 0; }
-.cfg__gift-panel .cfg__plate { margin-top: 16px; }
-.cfg__gift-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.cfg__gift-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 8px 14px; background: transparent; cursor: pointer; color: inherit; font: inherit; }
-.cfg__gift-name { font-family: var(--f-ui); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; line-height: 1.3; color: var(--text); }
-.cfg__gift-price { font-family: var(--f-deco); font-weight: 700; font-size: 14px; color: var(--gold-light); }
-/* hediye modunda yüz adımları sönük */
-.cfg.is-gift .cfg__step:nth-of-type(2), .cfg.is-gift .cfg__step:nth-of-type(3), .cfg.is-gift .cfg__divider, .cfg.is-gift .cfg__note, .cfg.is-gift .gn { opacity: .3; filter: grayscale(.55); pointer-events: none; user-select: none; }
 
 /* Sepete ekle + güven */
 .cfg__add { margin-top: 24px; }
@@ -541,7 +488,7 @@
     backdrop-filter: none;
   }
   .cfg:not(.mon-night) .cfg__price { color: var(--cfg-day-text); }
-  .cfg:not(.mon-night) .cfg__price-label:not(.is-redeemed) { color: var(--gold-light); }
+  .cfg:not(.mon-night) .cfg__price-label { color: var(--gold-light); }
   /* gece: opak zemin + alt çizgi (referans v2) */
   .cfg.mon-night .cfg__preview {
     background: var(--dark);
@@ -577,7 +524,6 @@
   .cfg__price { font-size: 17px; }
   .cfg__plate { grid-template-columns: 20px 1fr; row-gap: 8px; padding: 14px 15px; }
   .cfg__plate-price { grid-column: 2; justify-self: start; }
-  .cfg__redeem-row { flex-direction: column; }
   .cfg__summary { padding: 18px 16px; }
   .cfg__row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cfg__v { text-align: left; }
