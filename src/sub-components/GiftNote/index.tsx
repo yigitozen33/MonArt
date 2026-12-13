@@ -286,7 +286,7 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
           <>
             {texts.cardText && <p className="gn__card-text">{texts.cardText}</p>}
             <div className="gn__card-actions">
-              <button type="button" className="mon-btn mon-btn--outline gn__card-btn" onClick={openModal}>{texts.openText}</button>
+              <button type="button" className="mon-btn mon-btn--brushed gn__card-btn" onClick={openModal}>{texts.openText}</button>
             </div>
           </>
         )}
