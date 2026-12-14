@@ -13,6 +13,15 @@ const AUTO_FLIP_MS = 4000;
 const STAMP_CANVAS = 480;
 
 /**
+ * Roma kartının arka yüzü boşsa konfigüratörün varsayılan Bayan yüzü (romaFGoldNobust; `defaultFace` büstsüz).
+ * Aynı tema görseli dev ve müşteri mağazasında aynı id ile durur, editörde elle adım gerekmez.
+ */
+const ROMA_WOMAN_FACE: IkasImage = {
+  id: "theme-images/5f71ee8d-310f-4de6-bdcd-11269276cf14",
+  isVideo: false,
+};
+
+/**
  * Görselin üstüne, konfigüratör önizlemesindeki kabartma MA mührünü basar (aynı `drawRomaMA`).
  * Sikke canvas'a görselle birebir aynı yere çizilir; çizilene kadar şeffaftır, alttaki <img> görünür kalır.
  */
@@ -71,7 +80,8 @@ export function SeriesCard(props: Props) {
   // Child bileşenin wrapper'ı token'ları gündüz değerine sıfırlar; gece paletini kökte yeniden bağla.
   const theme = useSectionTheme();
   const [flipped, setFlipped] = useState(false);
-  const canFlip = !!backImage;
+  const back = backImage?.id ? backImage : seriesKey === "roma" ? ROMA_WOMAN_FACE : null;
+  const canFlip = !!back;
   // Roma kartı editörde maske seçilmese de konfigüratördeki gibi mühürlü görünür; seçilen görsel önceliklidir.
   const maskSrc = stampMask ? getDefaultSrc(stampMask) : seriesKey === "roma" ? ROMA_MA_MASK : null;
   // Referans gibi sikke 4 sn'de bir kendiliğinden döner; elle çevirince sayaç sıfırlanır.
@@ -92,7 +102,7 @@ export function SeriesCard(props: Props) {
       <div className="series-card__coin mon-anim-float">
         <div className="series-card__coin3d">
           <CoinFace image={frontImage} alt={frontAlt || name} side="front" maskSrc={maskSrc} />
-          <CoinFace image={backImage ?? frontImage} alt={backAlt || name} side="back" maskSrc={maskSrc} />
+          <CoinFace image={back ?? frontImage} alt={backAlt || name} side="back" maskSrc={maskSrc} />
         </div>
       </div>
 
