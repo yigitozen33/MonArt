@@ -680,7 +680,8 @@
           "type": "TEXT",
           "required": false,
           "defaultValue": "",
-          "groupId": "contact"
+          "groupId": "contact",
+          "description": "Kullanılmıyor: satıcının adresi yalnız Satıcı Bilgileri penceresinde görünür."
         },
         {
           "name": "contactHours",
@@ -834,7 +835,7 @@
           "type": "RICH_TEXT",
           "required": false,
           "description": "Boş bırakılırsa link görünmez.",
-          "defaultValue": "<p><strong>Ad soyad:</strong> Dursun Ali Polat</p><p><strong>Marka:</strong> MonetArts</p><p><strong>Adres:</strong> Alavardı Mah. Doyran Sk. Hasan Almaz Hasan Almaz No: 12 İç Kapı No: 6, Meram / Konya</p><p><strong>Vergi dairesi / VKN:</strong> Mevlana Vergi Dairesi / 7310145851</p><p><strong>Telefon:</strong> 0554 204 42 25</p><p><strong>E-posta:</strong> hello@monetarts.com</p><p><strong>KEP:</strong> dursunali.polat@hs01.kep.tr</p>",
+          "defaultValue": "<p><strong>Ad soyad:</strong> Dursun Ali Polat</p><p><strong>Adres:</strong> Alavardı Mah. Doyran Sk. Hasan Almaz Hasan Almaz No: 12 İç Kapı No: 6, Meram / Konya</p><p><strong>Vergi dairesi / VKN:</strong> Mevlana Vergi Dairesi / 7310145851</p><p><strong>Telefon:</strong> 0554 204 42 25</p><p><strong>E-posta:</strong> hello@monetarts.com</p><p><strong>KEP:</strong> dursunali.polat@hs01.kep.tr</p>",
           "groupId": "seller"
         },
         {
@@ -5243,7 +5244,7 @@
           "displayName": "Adres",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Meram / Konya",
+          "defaultValue": "",
           "groupId": "info"
         },
         {

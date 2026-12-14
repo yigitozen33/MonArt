@@ -9,6 +9,7 @@ export interface Props {
   columns?: IkasNavigationLinkList;
   contactTitle?: string;
   contactEmail?: string;
+  /** Kullanılmıyor: satıcının adresi yalnız Satıcı Bilgileri penceresinde görünür. */
   contactAddress?: string;
   contactHours?: string;
   contactButtonText?: string;

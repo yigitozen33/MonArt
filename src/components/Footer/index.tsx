@@ -15,7 +15,6 @@ export function Footer(props: Props) {
     columns,
     contactTitle = "İletişim",
     contactEmail,
-    contactAddress,
     contactHours,
     contactButtonText = "Bize Ulaşın",
     contactButtonLink,
@@ -46,7 +45,9 @@ export function Footer(props: Props) {
   // Satıcının açık adresi ve iletişim bilgileri yalnız bu pencerede görünür (yasal metin paketi, Aralık 2026).
   const hasSeller = !!(sellerLinkText && sellerInfo);
   const [sellerOpen, setSellerOpen] = useState(false);
-  const hasContact = !!(contactEmail || contactAddress || contactHours || contactButtonLink?.href);
+  // İletişim sütunu yalnız e-posta, çalışma saatleri ve "Bize Ulaşın" taşır; satıcının adresi/telefonu/KEP'i
+  // yalnız "Satıcı Bilgileri" penceresinde görünür (Alp, madde 169). contactAddress prop'u artık çizilmiyor.
+  const hasContact = !!(contactEmail || contactHours || contactButtonLink?.href);
 
   return (
     <footer
@@ -93,7 +94,6 @@ export function Footer(props: Props) {
                   {contactEmail && (
                     <li><a className="mon-footer__link" href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
                   )}
-                  {contactAddress && <li><span className="mon-footer__text">{contactAddress}</span></li>}
                   {contactHours && <li><span className="mon-footer__text">{contactHours}</span></li>}
                 </ul>
                 {contactButtonLink?.href && (
