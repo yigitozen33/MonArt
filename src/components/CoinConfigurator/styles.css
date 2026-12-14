@@ -487,8 +487,8 @@
   .cfg__face-label { display: none; }
   /* Sikke orta sütundan geniş; negatif yatay margin taşmayı iki yana eşit dağıtır (justify-self tek başına başa hizalıyor). */
   .cfg__stage { grid-column: 2; grid-row: 1; width: 240px; height: 240px; max-width: none; margin: 0 calc((100% - 240px) / 2); justify-self: center; align-self: start; position: relative; z-index: 2; }
-  /* "Önizleme" etiketi mobilde sahnenin içinde, alttan 6px (referans v4) */
-  .cfg__preview-note { bottom: 6px; font-size: 8.5px; letter-spacing: 0.26em; }
+  /* "Önizleme" etiketi mobilde sikkenin üstünde: sahnenin içinde, üstten 6px (Alp, 14.12.2026; önceden alttan 6px, referans v4). Masaüstü değişmedi. */
+  .cfg__preview-note { top: 6px; bottom: auto; font-size: 8.5px; letter-spacing: 0.26em; }
   .cfg__preview-actions { grid-column: 1; grid-row: 1; align-items: stretch; gap: 8px; }
   .cfg__flip, .cfg__clear { padding: 8px 12px; font-size: 8.5px; letter-spacing: 0.14em; justify-content: center; }
   /* Temizle üstte, Yüzü Çevir altta (referans v4). ≤480px ikon düzeni (kullanıcı kararı) aynı sırayla kalır. */
