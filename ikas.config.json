@@ -3582,7 +3582,7 @@
         },
         {
           "name": "previewNote",
-          "displayName": "Önizleme Etiketi (sikkenin altında)",
+          "displayName": "Önizleme Etiketi (sikkenin üstünde)",
           "type": "TEXT",
           "required": false,
           "defaultValue": "Önizleme",
