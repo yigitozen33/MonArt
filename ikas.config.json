@@ -3667,6 +3667,33 @@
           "required": false,
           "defaultValue": "Siparişe devam etmek için bir testi seçin.",
           "groupId": "styleTest"
+        },
+        {
+          "name": "defineTitle",
+          "displayName": "Define Deneyimi · Başlık",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüşte 2+ adet testi seçimi ve bilgi satırının adı",
+          "defaultValue": "Define Deneyimi",
+          "groupId": "styleTest"
+        },
+        {
+          "name": "defineInfoText",
+          "displayName": "Define Deneyimi · Bilgi Satırı",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür",
+          "defaultValue": "2 ve üzeri gümüş sikke siparişinizde testi seçimi sizi bekliyor.",
+          "groupId": "styleTest"
+        },
+        {
+          "name": "defineSelectText",
+          "displayName": "Define Deneyimi · Seçim Açıklaması",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüşte testi seçimi açılınca başlığın altında görünür",
+          "defaultValue": "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
+          "groupId": "styleTest"
         }
       ],
       "propGroups": [

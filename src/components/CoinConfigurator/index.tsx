@@ -247,6 +247,9 @@ export function CoinConfigurator(props: Props) {
     styleTestAlt2 = "Seçenek 2",
     styleTestAlt3 = "Seçenek 3",
     styleTestMissingToast = "Siparişe devam etmek için bir testi seçin.",
+    defineTitle = "Define Deneyimi",
+    defineInfoText = "2 ve üzeri gümüş sikke siparişinizde testi seçimi sizi bekliyor.",
+    defineSelectText = "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
     sumMaterial = "Materyal",
     sumFront = "1. Yüz",
     sumBack = "2. Yüz",
@@ -691,6 +694,8 @@ export function CoinConfigurator(props: Props) {
   const silverInCart = product ? cartMaterialCount(cartStore.cart?.orderLineItems, product.id, "silver") : 0;
   const styleTestRequired = material === "silver" && silverInCart + 1 >= 2;
   const styleTestVisible = material === "14k" || material === "22k" || styleTestRequired;
+  /* Define Deneyimi (Alp, 15.12.2026): gümüşte testi henüz açılmamışken aynı yerde, teşvik olarak bilgi satırı. */
+  const defineInfoVisible = material === "silver" && !styleTestRequired;
 
   /* Hediye notu: yalnız sikkedeki serilerin parşömeni seçilebilir (tek yüz 1, çift yüz en çok 2). */
   const giftAllowed: Series[] = backEnabled && back.series !== front.series ? [front.series, back.series] : [front.series];
@@ -1144,7 +1149,14 @@ export function CoinConfigurator(props: Props) {
 
             {styleTestVisible && styleTest.length > 0 && (
               <div ref={styleTestRef} className={cx("cfg__style-test", styleTestRequired && styleMissing && activeStyle == null && "is-missing")}>
-                {styleTestLabel && <p className="cfg__style-label">{styleTestLabel}</p>}
+                {styleTestRequired && defineTitle ? (
+                  <div className="cfg__define-head">
+                    <p className="cfg__define-title">{defineTitle}</p>
+                    {defineSelectText && <p className="cfg__define-text">{defineSelectText}</p>}
+                  </div>
+                ) : (
+                  styleTestLabel && <p className="cfg__style-label">{styleTestLabel}</p>
+                )}
                 <div className="cfg__style-grid">
                   {styleTest.map((s) => (
                     <button key={s.i} type="button" className={cx("cfg__style-opt", activeStyle === s.i && "is-active")} aria-pressed={activeStyle === s.i} onClick={() => {
@@ -1157,6 +1169,13 @@ export function CoinConfigurator(props: Props) {
                   ))}
                 </div>
               </div>
+            )}
+
+            {defineInfoVisible && styleTest.length > 0 && (defineTitle || defineInfoText) && (
+              <p className="cfg__define-note">
+                {defineTitle && <span className="cfg__define-title">{defineTitle}</span>}
+                {defineInfoText && <span className="cfg__define-text">{defineInfoText}</span>}
+              </p>
             )}
 
             <div className="cfg__summary">
