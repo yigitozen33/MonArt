@@ -304,4 +304,5 @@ export interface Props {
   photoSubBack?: string;
   glyphGuideAlt?: string;
   pgImageAlt?: string;
+  styleTestMissingToast?: string;
 }

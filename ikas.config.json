@@ -3659,6 +3659,14 @@
           "required": false,
           "defaultValue": "Portre çekim açıları — 45°, 60°, 90°",
           "groupId": "guide"
+        },
+        {
+          "name": "styleTestMissingToast",
+          "displayName": "Eksik Testi Uyarısı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Siparişe devam etmek için bir testi seçin.",
+          "groupId": "styleTest"
         }
       ],
       "propGroups": [

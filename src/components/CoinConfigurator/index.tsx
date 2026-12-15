@@ -15,6 +15,7 @@ import {
   hasValidProductOptionSetValues,
   initProductOptionSetValues,
   addItemToCart,
+  cartStore,
   formatCurrency,
   Router,
 } from "@ikas/bp-storefront";
@@ -45,6 +46,7 @@ import {
   parseDesignQuery,
   DESIGN_PARAM_KEYS,
 } from "../../utils/coin";
+import { cartMaterialCount } from "../../utils/cart-summary";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
 import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
@@ -244,6 +246,7 @@ export function CoinConfigurator(props: Props) {
     styleTestAlt1 = "Seçenek 1",
     styleTestAlt2 = "Seçenek 2",
     styleTestAlt3 = "Seçenek 3",
+    styleTestMissingToast = "Siparişe devam etmek için bir testi seçin.",
     sumMaterial = "Materyal",
     sumFront = "1. Yüz",
     sumBack = "2. Yüz",
@@ -334,8 +337,11 @@ export function CoinConfigurator(props: Props) {
   }, []);
   const closeDirInfo = useCallback(() => setDirInfoOpen(false), []);
   const [consentMissing, setConsentMissing] = useState<Record<FaceKey, boolean>>({ front: false, back: false });
-  /* Stil testi yalnız görsel: seçim siparişe yazılmaz (referanstaki gibi). */
-  const [styleOpt, setStyleOpt] = useState(0);
+  /* Testi seçimi yalnız görsel: seçim siparişe yazılmaz (referanstaki gibi). null = henüz seçilmedi. */
+  const [styleOpt, setStyleOpt] = useState<number | null>(null);
+  /* Gümüşte testi zorunluyken seçilmeden sepete basılınca işaretlenir. */
+  const [styleMissing, setStyleMissing] = useState(false);
+  const styleTestRef = useRef<HTMLDivElement>(null);
   const [sealOpen, setSealOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideResolver = useRef<((ok: boolean) => void) | null>(null);
@@ -679,9 +685,12 @@ export function CoinConfigurator(props: Props) {
   }, []);
 
   /* Materyal kapıları (referans v4 applyMaterialGates): hediye notu yalnız 14 ve 22 ayarda (gümüşte gizli,
-     zorunluluk da kalkar), stil testi yalnız 14 ayarda. */
+     zorunluluk da kalkar). Testi seçimi (Alp, 15.12.2026): 14 ve 22 ayarda her zaman, gümüşte yalnız bu ekleme
+     sepetteki gümüş sikkeleri 2 ve üstüne çıkaracaksa (sepette en az 1 gümüş varken) görünür ve zorunludur. */
   const giftNoteVisible = showGiftNote && material !== "silver";
-  const styleTestVisible = material === "14k";
+  const silverInCart = product ? cartMaterialCount(cartStore.cart?.orderLineItems, product.id, "silver") : 0;
+  const styleTestRequired = material === "silver" && silverInCart + 1 >= 2;
+  const styleTestVisible = material === "14k" || material === "22k" || styleTestRequired;
 
   /* Hediye notu: yalnız sikkedeki serilerin parşömeni seçilebilir (tek yüz 1, çift yüz en çok 2). */
   const giftAllowed: Series[] = backEnabled && back.series !== front.series ? [front.series, back.series] : [front.series];
@@ -761,10 +770,19 @@ export function CoinConfigurator(props: Props) {
     return false;
   };
 
+  const styleTestOk = (): boolean => {
+    if (!styleTestRequired || !styleTest.length || activeStyle != null) return true;
+    setStyleMissing(true);
+    showToast(styleTestMissingToast);
+    styleTestRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    return false;
+  };
+
   const addToCart = () => {
     if (!product || adding) return;
     if (!consentOk()) return;
     if (!giftNoteOk()) return;
+    if (!styleTestOk()) return;
     if (sealText) setSealOpen(true);
     else void addToCartConfirmed();
   };
@@ -918,7 +936,8 @@ export function CoinConfigurator(props: Props) {
   ]
     .map((s, i) => ({ ...s, i }))
     .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
-  const activeStyle = styleTest.some((s) => s.i === styleOpt) ? styleOpt : styleTest[0]?.i;
+  /* 14/22 ayarda ilk testi hazır seçili gelir; gümüşte zorunluyken müşteri kendisi seçer. */
+  const activeStyle: number | undefined = styleTest.some((s) => s.i === styleOpt) ? styleOpt! : styleTestRequired ? undefined : styleTest[0]?.i;
 
   /* Boyut seçimi (referans v4): 1. adımdaki kartlar. */
   const sizePicker =
@@ -1124,11 +1143,14 @@ export function CoinConfigurator(props: Props) {
             {step4Hint && <p className="cfg__hint">{step4Hint}</p>}
 
             {styleTestVisible && styleTest.length > 0 && (
-              <div className="cfg__style-test">
+              <div ref={styleTestRef} className={cx("cfg__style-test", styleTestRequired && styleMissing && activeStyle == null && "is-missing")}>
                 {styleTestLabel && <p className="cfg__style-label">{styleTestLabel}</p>}
                 <div className="cfg__style-grid">
                   {styleTest.map((s) => (
-                    <button key={s.i} type="button" className={cx("cfg__style-opt", activeStyle === s.i && "is-active")} aria-pressed={activeStyle === s.i} onClick={() => setStyleOpt(s.i)}>
+                    <button key={s.i} type="button" className={cx("cfg__style-opt", activeStyle === s.i && "is-active")} aria-pressed={activeStyle === s.i} onClick={() => {
+                        setStyleOpt(s.i);
+                        setStyleMissing(false);
+                      }}>
                       <img src={s.src} alt={s.alt} loading="lazy" />
                       <span className="cfg__style-check" aria-hidden="true">✓</span>
                     </button>
