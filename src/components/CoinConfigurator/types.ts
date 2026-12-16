@@ -304,4 +304,11 @@ export interface Props {
   photoSubBack?: string;
   glyphGuideAlt?: string;
   pgImageAlt?: string;
+  styleTestMissingToast?: string;
+  /** Gümüşte 2+ adet testi seçimi ve bilgi satırının adı */
+  defineTitle?: string;
+  /** Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür */
+  defineInfoText?: string;
+  /** Gümüşte testi seçimi açılınca başlığın altında görünür */
+  defineSelectText?: string;
 }
