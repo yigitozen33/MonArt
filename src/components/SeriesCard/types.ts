@@ -9,6 +9,7 @@ export interface Props {
   description?: string;
   frontImage?: IkasImage | null;
   frontAlt?: string;
+  /** Roma kartında boş bırakılırsa konfigüratörün varsayılan Bayan yüzü (Roma · Bayan · Altın · Büstsüz) mühürlü basılır; buraya görsel seçilirse o kullanılır. Osmanlı/Mısır kartında boşsa kart dönmez. */
   backImage?: IkasImage | null;
   backAlt?: string;
   link?: IkasNavigationLink | null;

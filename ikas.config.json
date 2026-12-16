@@ -937,7 +937,8 @@
           "displayName": "Arka Yüz Görseli",
           "type": "IMAGE",
           "required": false,
-          "groupId": "images"
+          "groupId": "images",
+          "description": "Roma kartında boş bırakılırsa konfigüratörün varsayılan Bayan yüzü (Roma · Bayan · Altın · Büstsüz) mühürlü basılır; buraya görsel seçilirse o kullanılır. Osmanlı/Mısır kartında boşsa kart dönmez."
         },
         {
           "name": "backAlt",

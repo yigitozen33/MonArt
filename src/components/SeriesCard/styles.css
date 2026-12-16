@@ -61,7 +61,15 @@
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
+/* Safari/iOS backface-visibility'yi canvas gibi ayrı katmanlı çocuklara geçirmez: arkadaki yüzün mühür canvas'ı
+   aynalanmış olarak öne sızar. Ön yüze kendi 3D dönüşümü, img ve canvas'a da gizleme verilir. */
+.series-card__face--front { transform: rotateY(0deg); }
 .series-card__face--back { transform: rotateY(180deg); }
+.series-card__face img,
+.series-card__stamp {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .series-card__face img {
   width: 100%;
   height: 100%;
