@@ -289,7 +289,7 @@
           "type": "TEXT",
           "required": false,
           "description": "Kaplama opsiyonu işaretliyse satır başlığına eklenir",
-          "defaultValue": "24 Ayar Altın Kaplama",
+          "defaultValue": "22 Ayar Altın Kaplama",
           "groupId": "cartTexts"
         },
         {
@@ -679,8 +679,9 @@
           "displayName": "Adres",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Meram / Konya",
-          "groupId": "contact"
+          "defaultValue": "",
+          "groupId": "contact",
+          "description": "Kullanılmıyor: satıcının adresi yalnız Satıcı Bilgileri penceresinde görünür."
         },
         {
           "name": "contactHours",
@@ -811,6 +812,39 @@
           "required": false,
           "defaultValue": "iletisim",
           "groupId": "appearance"
+        },
+        {
+          "name": "sellerLinkText",
+          "displayName": "Link metni",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Satıcı Bilgileri",
+          "groupId": "seller"
+        },
+        {
+          "name": "sellerDialogTitle",
+          "displayName": "Pencere başlığı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Satıcı Bilgileri",
+          "groupId": "seller"
+        },
+        {
+          "name": "sellerInfo",
+          "displayName": "Satıcı bilgileri",
+          "type": "RICH_TEXT",
+          "required": false,
+          "description": "Boş bırakılırsa link görünmez.",
+          "defaultValue": "<p><strong>Ad soyad:</strong> Dursun Ali Polat</p><p><strong>Adres:</strong> Alavardı Mah. Doyran Sk. Hasan Almaz Hasan Almaz No: 12 İç Kapı No: 6, Meram / Konya</p><p><strong>Vergi dairesi / VKN:</strong> Mevlana Vergi Dairesi / 7310145851</p><p><strong>Telefon:</strong> 0554 204 42 25</p><p><strong>E-posta:</strong> hello@monetarts.com</p><p><strong>KEP:</strong> dursunali.polat@hs01.kep.tr</p>",
+          "groupId": "seller"
+        },
+        {
+          "name": "sellerCloseLabel",
+          "displayName": "Kapat düğmesi (erişilebilir ad)",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kapat",
+          "groupId": "seller"
         }
       ],
       "propGroups": [
@@ -837,6 +871,11 @@
         {
           "id": "appearance",
           "name": "Görünüm"
+        },
+        {
+          "id": "seller",
+          "name": "Satıcı Bilgileri",
+          "description": "Footer'ın en altındaki yasal satırın sonundaki link ve açtığı pencere"
         }
       ]
     },
@@ -1683,7 +1722,7 @@
           "displayName": "Kaplama Başlığı",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "24 Ayar Altın Kaplama",
+          "defaultValue": "22 Ayar Altın Kaplama",
           "groupId": "step1"
         },
         {
@@ -1691,7 +1730,7 @@
           "displayName": "Kaplama Açıklaması (Gümüş)",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "925 gümüş gövde üzerine 24 ayar altın kaplama.",
+          "defaultValue": "925 gümüş gövde üzerine 22 ayar altın kaplama.",
           "groupId": "step1"
         },
         {
@@ -1699,7 +1738,7 @@
           "displayName": "Kaplama Açıklaması (14K)",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "14 ayar altın gövde üzerine 24 ayar altın kaplama.",
+          "defaultValue": "14 ayar altın gövde üzerine 22 ayar altın kaplama.",
           "groupId": "step1"
         },
         {
@@ -2035,7 +2074,7 @@
           "displayName": "Onay Bilgi Metni",
           "type": "RICH_TEXT",
           "required": false,
-          "defaultValue": "<p><strong>Telif ve mülkiyet.</strong> Yüklediğiniz fotoğrafın size ait olduğunu veya kullanım izniniz bulunduğunu beyan etmiş olursunuz. Üçüncü kişilere ait fotoğraflar, marka logoları veya telifli görseller için doğacak sorumluluk yükleyene aittir.</p><p><strong>Çözünürlük ve baskı kalitesi.</strong> Portrenin netliği, yüklediğiniz fotoğrafın kalitesine bağlıdır. Fotoğraflarınız üretim öncesinde ekibimizce incelenir; uygun değilse sizinle iletişime geçilir ve yeni fotoğraf istenir.</p><p><strong>Görselinizin akıbeti.</strong> Fotoğraflar yalnızca üretim, kalite kontrolü ve teslimat amacıyla işlenir; üçüncü şahıslarla paylaşılmaz, tanıtım materyali olarak kullanılmaz ve teslimattan en geç 14 gün sonra sistemlerimizden kalıcı olarak silinir. Ayrıntılar için <a href=\"/pages/kvkk\">KVKK &amp; Görsel Gizliliği Politikası</a>.</p>",
+          "defaultValue": "<p><strong>Telif ve mülkiyet.</strong> Yüklediğiniz fotoğrafın size ait olduğunu veya kullanım izniniz bulunduğunu beyan etmiş olursunuz. Üçüncü kişilere ait fotoğraflar, marka logoları veya telifli görseller için doğacak sorumluluk yükleyene aittir.</p><p><strong>Çözünürlük ve baskı kalitesi.</strong> Portrenin netliği, yüklediğiniz fotoğrafın kalitesine bağlıdır. Fotoğraflarınız üretim öncesinde ekibimizce incelenir; uygun değilse sizinle iletişime geçilir ve yeni fotoğraf istenir.</p><p><strong>Görselinizin akıbeti.</strong> Fotoğraflar yalnızca üretim, kalite kontrolü ve teslimat amacıyla işlenir; reklam veya tanıtım amacıyla kullanılmaz, satılmaz; yalnızca bu amaçla zorunlu hizmet sağlayıcılarla (ör. tasarım yazılımı, barındırma) sınırlı olarak paylaşılır. Ayrıntılar için <a href=\"/pages/kvkk\">KVKK &amp; Görsel Gizliliği Politikası</a>.</p>",
           "groupId": "photos"
         },
         {
@@ -3316,7 +3355,7 @@
           "displayName": "Zincir Notu",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "925 Ayar Gümüş kolyelerde gümüş zincir, 14 Ayar ve 22 Ayar Altın kolyelerde altın kaplama pirinç zincir fiyata dâhildir.",
+          "defaultValue": "925 Ayar Gümüş kolyelerde gümüş zincir, 14 Ayar ve 22 Ayar Altın kolyelerde 22 ayar altın kaplama pirinç zincir fiyata dâhildir.",
           "groupId": "step1"
         },
         {
@@ -4590,7 +4629,7 @@
           "type": "TEXT",
           "required": false,
           "description": "Kaplama opsiyonu işaretliyse satır başlığına eklenir",
-          "defaultValue": "24 Ayar Altın Kaplama",
+          "defaultValue": "22 Ayar Altın Kaplama",
           "groupId": "line"
         },
         {
@@ -5205,7 +5244,7 @@
           "displayName": "Adres",
           "type": "TEXT",
           "required": false,
-          "defaultValue": "Meram / Konya",
+          "defaultValue": "",
           "groupId": "info"
         },
         {
@@ -7951,7 +7990,7 @@
           "type": "TEXT",
           "required": false,
           "description": "Kaplama opsiyonu işaretliyse satır başlığına eklenir",
-          "defaultValue": "24 Ayar Altın Kaplama",
+          "defaultValue": "22 Ayar Altın Kaplama",
           "groupId": "orderDetail"
         },
         {

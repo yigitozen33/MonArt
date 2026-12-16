@@ -13,7 +13,7 @@ export interface CartSummaryTexts {
   frontLabel: string;
   /** "Arka" */
   backLabel: string;
-  /** Kaplama işaretliyse başlığa eklenir: "24 Ayar Altın Kaplama" */
+  /** Kaplama işaretliyse başlığa eklenir: "22 Ayar Altın Kaplama" */
   platingLabel: string;
   /** Detay listesinde işaretli CHECKBOX değeri: "Evet" */
   yesText?: string;
@@ -30,7 +30,7 @@ export interface CartLineSummary {
   isCustom: boolean;
   /** Ürün adı (satır üstünde küçük etiket) */
   productName: string;
-  /** "Roma · Bay · 14 Ayar Altın · 24 Ayar Altın Kaplama" ya da opsiyonsuz satırda ürün adı */
+  /** "Roma · Bay · 14 Ayar Altın · 22 Ayar Altın Kaplama" ya da opsiyonsuz satırda ürün adı */
   title: string;
   /** Meta parçaları: ["Ön: IMPERATOR · XIX·VIII·XCVII", "Arka: Osmanlı · AYŞE · Sola Bakan Profil"]; 22 mm'de ["Ø 22 mm · Tek yüz"].
       Eski (v2/v3) siparişlerde zincir opsiyonu doluysa "Zincir Uzunluğu: 55 cm" de eklenir. */
