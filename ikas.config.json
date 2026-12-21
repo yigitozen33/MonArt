@@ -4853,6 +4853,15 @@
           "description": "22 mm satırının meta metni: Ø 22 mm · Çift yüz",
           "defaultValue": "Ø 22 mm · Çift yüz",
           "groupId": "line"
+        },
+        {
+          "name": "couponLabelNoCertificate",
+          "displayName": "Kupon Etiketi (Sertifika Satışı Kapalı)",
+          "type": "TEXT",
+          "required": false,
+          "description": "Hediye sertifikası satışı kapalıyken Kupon Etiketi yerine görünür",
+          "defaultValue": "Kupon Kodu",
+          "groupId": "coupon"
         }
       ],
       "propGroups": [

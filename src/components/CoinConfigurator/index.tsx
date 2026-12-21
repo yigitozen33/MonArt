@@ -58,6 +58,7 @@ import PhotoGuideModal from "../../sub-components/PhotoGuideModal";
 import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/GiftNote";
 import InfoCallout from "../../sub-components/InfoCallout";
 import { FlipIcon, TrashIcon } from "../../sub-components/Icons";
+import { isBlockedGiftCertificate } from "../../utils/gift-certificate";
 
 const FLIP_MS = 280;
 /** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
@@ -158,6 +159,7 @@ function cardPrice(product: IkasProduct | null | undefined, key: MaterialKey, si
 export function CoinConfigurator(props: Props) {
   const {
     product,
+    giftProduct,
     photoGuideImage,
     glyphGuideImage,
     eyebrow = "✦ Atölye ✦",
@@ -783,8 +785,12 @@ export function CoinConfigurator(props: Props) {
     return false;
   };
 
+  /* Hediye sertifikası satışı kapalıyken sertifika ürününün sayfasında konfigüratör çizilmez ve sepete
+     eklenmez (utils/gift-certificate). */
+  const certificateBlocked = isBlockedGiftCertificate(product, giftProduct);
+
   const addToCart = () => {
-    if (!product || adding) return;
+    if (!product || adding || certificateBlocked) return;
     if (!consentOk()) return;
     if (!giftNoteOk()) return;
     if (!styleTestOk()) return;
@@ -960,6 +966,8 @@ export function CoinConfigurator(props: Props) {
         </div>
       </div>
     );
+
+  if (certificateBlocked) return null;
 
   return (
     <section
