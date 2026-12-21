@@ -5,7 +5,8 @@ import type { IkasNavigationLink, IkasProduct } from "@ikas/bp-storefront";
  *
  * false: sertifika sitede görünmez ve sepete eklenemez. Footer ve LegalPage menüsündeki
  * "Hediye Sertifikası" linkleri gizlenir, sertifika ürününün sayfasında konfigüratör çizilmez ve
- * sepete ekleme reddedilir, sepetteki kupon etiketi "sertifika" demez.
+ * sepete ekleme reddedilir, sepetteki kupon etiketi "sertifika" demez, konfigüratörün güven satırındaki
+ * 3. rozet ("✦ Sertifika", `trust3`) gizlenir.
  * true: hepsi eskisi gibi döner. Kod, editör prop'ları ve değerleri silinmedi.
  *
  * Tek anahtar: aynı ayar Footer, LegalPage, CartPage ve CoinConfigurator'da (birden çok sayfada)

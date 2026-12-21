@@ -58,7 +58,7 @@ import PhotoGuideModal from "../../sub-components/PhotoGuideModal";
 import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/GiftNote";
 import InfoCallout from "../../sub-components/InfoCallout";
 import { FlipIcon, TrashIcon } from "../../sub-components/Icons";
-import { isBlockedGiftCertificate } from "../../utils/gift-certificate";
+import { GIFT_CERTIFICATE_ON_SALE, isBlockedGiftCertificate } from "../../utils/gift-certificate";
 
 const FLIP_MS = 280;
 /** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
@@ -1221,9 +1221,11 @@ export function CoinConfigurator(props: Props) {
             </button>
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}
 
-            {/* Baştaki simge altın (referans v4 .trust b); iade satırı tam genişlikte, ortalı, iki satır. */}
+            {/* Baştaki simge altın (referans v4 .trust b); iade satırı tam genişlikte, ortalı, iki satır.
+                3. rozet ("✦ Sertifika") hediye sertifikası satışı kapalıyken çizilmez (utils/gift-certificate);
+                boş öğe filtrelendiği için flex satırında boşluk ya da ayraç kalmaz. */}
             <div className="cfg__trust">
-              {[trust1, trust2, trust3].filter(Boolean).map((t, i) => (
+              {[trust1, trust2, GIFT_CERTIFICATE_ON_SALE ? trust3 : ""].filter(Boolean).map((t, i) => (
                 <span key={i}>{trustParts(t)}</span>
               ))}
               {(trust4 || trust4Line2) && (
