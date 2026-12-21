@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { getDefaultSrc } from "@ikas/bp-storefront";
 import { Props } from "./types";
 import { linkAttrs } from "../../utils/links";
+import { withoutGiftCertificateLinks } from "../../utils/gift-certificate";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 import NewsletterForm from "../../sub-components/NewsletterForm";
 import Dialog from "../../sub-components/Dialog";
@@ -41,7 +42,8 @@ export function Footer(props: Props) {
   const isNight = theme.isNight;
   const cols = columns?.links ?? [];
   const socials = socialLinks?.links ?? [];
-  const legal = legalLinks?.links ?? [];
+  // Hediye sertifikası satışı kapalıyken "Hediye Sertifikası" linki gizlenir (utils/gift-certificate).
+  const legal = withoutGiftCertificateLinks(legalLinks?.links ?? []);
   // Satıcının açık adresi ve iletişim bilgileri yalnız bu pencerede görünür (yasal metin paketi, Aralık 2026).
   const hasSeller = !!(sellerLinkText && sellerInfo);
   const [sellerOpen, setSellerOpen] = useState(false);
