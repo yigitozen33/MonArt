@@ -251,6 +251,8 @@
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
+  text-align: start;
+  text-transform: none;
   color: var(--gold);
   cursor: pointer;
   transition: background .2s, border-color .2s;
@@ -441,11 +443,51 @@
 /* Sepete ekle + güven */
 .cfg__add { margin-top: 24px; }
 .cfg__add:disabled { opacity: .45; cursor: not-allowed; animation: none; }
-.cfg__trust { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 24px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); text-align: start; }
-/* Baştaki simge altın (referans v4 .trust span b) */
-.cfg__trust-icon { margin-right: 6px; font-weight: 600; color: var(--gold); }
-/* İade satırı: diğerlerinin altında tam genişlik, ortalı, iki satır (referans v4 trust_return) */
-.cfg__trust-return { flex: 0 0 100%; margin: 6px auto 0; text-align: center; line-height: 2; letter-spacing: 0.22em; }
+/* Güven listesi: sepet düğmesinin altında tek, sakin yüzey. Yükseklik değil gruplama işi gördüğü için
+   gölge yok; kenar düz border yerine yarı saydam halka (gündüz kremde de gecede de aynı token çalışır).
+   Satırlar retina'da 0.5px ince ayraçla ayrılır. Metin cümle düzeninde, harf aralıksız (uzun cümlede
+   büyük harf + geniş aralık okunmuyordu). */
+.cfg__trust {
+  --cfg-trust-hairline: 1px;
+  margin: 22px 0 0;
+  padding: 0 16px;
+  list-style: none;
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
+  border-radius: var(--r-card);
+  box-shadow: 0 0 0 1px rgba(120, 90, 20, 0.14);
+}
+@media (min-resolution: 2dppx) {
+  .cfg__trust { --cfg-trust-hairline: 0.5px; }
+}
+.cfg.mon-night .cfg__trust {
+  background: rgba(201, 168, 76, 0.04);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.cfg__trust-row {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 12px;
+  align-items: start;
+  padding: 13px 0;
+}
+.cfg__trust-row + .cfg__trust-row { border-top: var(--cfg-trust-hairline) solid var(--line); }
+/* İkon ilk satırın x-yüksekliğine oturur (13px × 1.55 satır ≈ 20px; 16px ikon → 2px aşağı). */
+.cfg__trust-icon { display: block; width: 16px; height: 16px; margin-top: 2px; color: var(--gold-dim); }
+.cfg__trust-text {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: start;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.cfg__trust-lead, .cfg__trust-sub { display: block; }
+.cfg__trust-sub { margin-top: 2px; font-size: 12px; }
+.cfg:not(.mon-night) .cfg__trust-text { color: var(--cfg-day-soft); }
+.cfg.mon-night .cfg__trust-icon { color: var(--gold); }
 
 /* Toast */
 /* Konum, süre (2400 ms, index.tsx) ve çıkış hareketi referans v4 .toast; köşesiz. Renkler token'da. */

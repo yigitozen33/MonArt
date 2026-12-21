@@ -57,7 +57,7 @@ import DirectionInfoModal from "../../sub-components/DirectionInfoModal";
 import PhotoGuideModal from "../../sub-components/PhotoGuideModal";
 import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/GiftNote";
 import InfoCallout from "../../sub-components/InfoCallout";
-import { FlipIcon, TrashIcon } from "../../sub-components/Icons";
+import { ClockIcon, FlipIcon, LockIcon, ReturnIcon, SealIcon, TrashIcon } from "../../sub-components/Icons";
 
 const FLIP_MS = 280;
 /** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
@@ -78,15 +78,11 @@ function dayTextVars(): Record<string, string> {
   return out;
 }
 
-/** Güven satırı: baştaki simge (harf/rakam içermeyen ilk parça) altın <b> olur (referans v4). */
-function trustParts(text: string) {
+/** Güven satırı metni: baştaki simge (harf/rakam içermeyen ilk parça, ör. "⚡") atılır;
+    yerine satırın sabit çizgi ikonu çizilir. Simgesiz metin olduğu gibi kalır. */
+function trustText(text: string) {
   const m = /^(\S+)\s+([\s\S]*)$/.exec(text);
-  if (!m || /[\p{L}\p{N}]/u.test(m[1])) return text;
-  return (
-    <>
-      <b className="cfg__trust-icon">{m[1]}</b> {m[2]}
-    </>
-  );
+  return m && !/[\p{L}\p{N}]/u.test(m[1]) ? m[2] : text;
 }
 
 interface MaterialCard {
@@ -1213,19 +1209,39 @@ export function CoinConfigurator(props: Props) {
             </button>
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}
 
-            {/* Baştaki simge altın (referans v4 .trust b); iade satırı tam genişlikte, ortalı, iki satır. */}
-            <div className="cfg__trust">
-              {[trust1, trust2, trust3].filter(Boolean).map((t, i) => (
-                <span key={i}>{trustParts(t)}</span>
-              ))}
-              {(trust4 || trust4Line2) && (
-                <span className="cfg__trust-return">
-                  {trustParts(trust4)}
-                  {trust4 && trust4Line2 && <br />}
-                  {trust4Line2}
-                </span>
-              )}
-            </div>
+            {/* Güven listesi: tek yumuşak yüzey, satırlar ince ayraçla ayrılır; her satırda sabit çizgi
+                ikonu + metin, hepsi sola hizalı. Boş prop'un satırı çizilmez. */}
+            {(trust1 || trust2 || trust3 || trust4 || trust4Line2) && (
+              <ul className="cfg__trust" role="list">
+                {trust1 && (
+                  <li className="cfg__trust-row">
+                    <ClockIcon className="cfg__trust-icon" />
+                    <span className="cfg__trust-text">{trustText(trust1)}</span>
+                  </li>
+                )}
+                {trust2 && (
+                  <li className="cfg__trust-row">
+                    <LockIcon className="cfg__trust-icon" />
+                    <span className="cfg__trust-text">{trustText(trust2)}</span>
+                  </li>
+                )}
+                {trust3 && (
+                  <li className="cfg__trust-row">
+                    <SealIcon className="cfg__trust-icon" />
+                    <span className="cfg__trust-text">{trustText(trust3)}</span>
+                  </li>
+                )}
+                {(trust4 || trust4Line2) && (
+                  <li className="cfg__trust-row">
+                    <ReturnIcon className="cfg__trust-icon" />
+                    <span className="cfg__trust-text">
+                      {trust4 && <span className="cfg__trust-lead">{trustText(trust4)}</span>}
+                      {trust4Line2 && <span className="cfg__trust-sub">{trust4Line2}</span>}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
           </section>
         </div>
       </div>

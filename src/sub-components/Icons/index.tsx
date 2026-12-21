@@ -188,3 +188,45 @@ export function HeartIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Saat — teslim süresi (güven satırı). */
+export function ClockIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  );
+}
+
+/** Kilit — güvenli ödeme (güven satırı). */
+export function LockIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+      <path d="M12 14.5v2" />
+    </svg>
+  );
+}
+
+/** Mühür — sertifika (güven satırı). */
+export function SealIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="9.5" r="5.5" />
+      <path d="M9.5 9.5l1.7 1.7 3.3-3.4" />
+      <path d="M9 14.2 7.5 20.5l4.5-2.2 4.5 2.2-1.5-6.3" />
+    </svg>
+  );
+}
+
+/** Dönüş oku — cayma / iade bilgisi (güven satırı). */
+export function ReturnIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M9 14 4.5 9.5 9 5" />
+      <path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" />
+    </svg>
+  );
+}
