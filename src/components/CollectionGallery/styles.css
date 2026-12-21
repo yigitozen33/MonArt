@@ -298,6 +298,27 @@
 }
 .cg-item:hover .cg-item__img { transform: scale(1.03); }
 .cg-item.is-22k .cg-item__img { filter: saturate(1.3) brightness(0.94); }
+/* Altın satışı kapalı (Header › Satış): görsel soluk, sol üstte "Yakında" etiketi */
+.cg-item.is-soon .cg-item__img { opacity: .6; filter: saturate(.7); }
+.cg-item.is-soon:hover .cg-item__img { transform: none; }
+.cg-item--empty.is-soon .cg-item__ast,
+.cg-item--empty.is-soon .cg-item__tag { opacity: .55; }
+.cg-item__soon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in oklch, var(--gold) 50%, transparent);
+  background: var(--cg-tag-bg);
+  font-family: var(--f-ui);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
 .cg-item__overlay {
   position: absolute;
   inset: 0;

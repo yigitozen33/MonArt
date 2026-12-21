@@ -197,6 +197,27 @@
 .cfg__mat-name { display: flex; align-items: center; justify-content: center; min-height: 2lh; margin-bottom: 4px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
 .cfg__mat-price { display: block; min-height: 1.2em; font-family: var(--f-deco); font-weight: 700; font-size: 16px; color: var(--gold-light); }
 .cfg__mat-spec { display: block; margin-top: 6px; font-family: var(--f-body); font-size: 11px; letter-spacing: 0.06em; color: var(--gold-dim); }
+/* Altın satışı kapalı (Header › Satış): kart görünür ama soluk, seçilemez; fiyat yerine "Yakında" etiketi */
+.cfg__mat.is-soon { cursor: not-allowed; }
+.cfg__mat.is-soon:hover { border-color: var(--line); }
+.cfg__mat.is-soon .cfg__swatch { opacity: .45; filter: saturate(.7); }
+.cfg__mat.is-soon .cfg__mat-name,
+.cfg__mat.is-soon .cfg__mat-spec { opacity: .5; }
+.cfg__mat-price--soon { display: flex; align-items: center; justify-content: center; }
+.cfg__soon {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in oklch, var(--gold) 50%, transparent);
+  background: color-mix(in oklch, var(--gold) 10%, transparent);
+  font-family: var(--f-ui);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
 
 /* Kaplama / 2. yüz kartları */
 .cfg__plate, .cfg__back-toggle {

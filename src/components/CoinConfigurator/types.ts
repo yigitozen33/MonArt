@@ -311,4 +311,6 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
+  /** Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar kartlarında görünen etiket */
+  goldSoonLabel?: string;
 }

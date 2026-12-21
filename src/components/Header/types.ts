@@ -78,4 +78,6 @@ export interface Props {
   cookieLink?: IkasNavigationLink | null;
   cookieAcceptText?: string;
   cookieDeclineText?: string;
+  /** Kapalıyken 14 ve 22 ayar altın seçenekleri sitede 'Yakında' görünür, seçilemez ve sepete eklenemez; yalnız 925 gümüş satılır. Açınca altın satışı geri gelir. */
+  goldOnSale?: boolean;
 }

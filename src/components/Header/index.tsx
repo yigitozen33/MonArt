@@ -15,6 +15,7 @@ import CartDrawer from "../../sub-components/CartDrawer";
 import LanguageSwitcher from "../../sub-components/LanguageSwitcher";
 import ComingSoonGate from "../../sub-components/ComingSoonGate";
 import CookieBar from "../../sub-components/CookieBar";
+import { publishGoldOnSale } from "../../utils/gold-sale";
 import { PouchIcon, SunIcon, MoonIcon, MenuIcon, CloseIcon, UserIcon, ChevronIcon } from "../../sub-components/Icons";
 
 const FLIP_MS = 600;
@@ -84,6 +85,7 @@ export function Header(props: Props) {
     cookieLink,
     cookieAcceptText = "Kabul Et",
     cookieDeclineText = "Reddet",
+    goldOnSale = false,
   } = props;
 
   const theme = useSectionTheme();
@@ -91,6 +93,11 @@ export function Header(props: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   useScrollLock(menuOpen);
+
+  // Altın satışı anahtarı (Satış grubu): Header her sayfada, değeri konfigüratör ve galeriye duyurur.
+  useEffect(() => {
+    publishGoldOnSale(goldOnSale === true);
+  }, [goldOnSale]);
 
   // Modallarda olduğu gibi Esc mobil menüyü kapatır.
   useEffect(() => {

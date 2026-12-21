@@ -561,6 +561,15 @@
           "required": false,
           "defaultValue": "Reddet",
           "groupId": "cookie"
+        },
+        {
+          "name": "goldOnSale",
+          "displayName": "Altın Satışta (14 / 22 Ayar)",
+          "type": "BOOLEAN",
+          "required": false,
+          "groupId": "sales",
+          "description": "Kapalıyken 14 ve 22 ayar altın seçenekleri sitede 'Yakında' görünür, seçilemez ve sepete eklenemez; yalnız 925 gümüş satılır. Açınca altın satışı geri gelir.",
+          "defaultValue": false
         }
       ],
       "propGroups": [
@@ -599,6 +608,11 @@
           "id": "cookie",
           "name": "Çerez Bildirimi",
           "description": "Sol altta açılan çerez onayı kartı"
+        },
+        {
+          "id": "sales",
+          "name": "Satış",
+          "description": "Site genelinde satış ayarları"
         }
       ]
     },
@@ -3734,6 +3748,15 @@
           "description": "Gümüşte testi seçimi açılınca başlığın altında görünür",
           "defaultValue": "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
           "groupId": "styleTest"
+        },
+        {
+          "name": "goldSoonLabel",
+          "displayName": "Altın · Yakında Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "groupId": "step1",
+          "description": "Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar kartlarında görünen etiket",
+          "defaultValue": "Yakında"
         }
       ],
       "propGroups": [
@@ -4518,6 +4541,15 @@
           "required": false,
           "defaultValue": "#FBFAF7",
           "groupId": "appearance"
+        },
+        {
+          "name": "goldSoonLabel",
+          "displayName": "Altın · Yakında Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "groupId": "grid",
+          "description": "Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar görsellerinde görünen etiket",
+          "defaultValue": "Yakında"
         }
       ],
       "propGroups": [

@@ -96,4 +96,6 @@ export interface Props {
   misirGold22Packaging?: IkasImage | null;
   anchorId?: string;
   backgroundColor?: string;
+  /** Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar görsellerinde görünen etiket */
+  goldSoonLabel?: string;
 }
