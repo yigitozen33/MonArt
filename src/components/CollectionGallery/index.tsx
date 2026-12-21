@@ -5,7 +5,6 @@ import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, linkHref, withQuery } from "../../utils/links";
 import { SERIES, Series, Gender, MaterialKey, designQuery, parseSeries } from "../../utils/coin";
 import Lightbox, { LightboxItem } from "../../sub-components/Lightbox";
-import { useGoldOnSale, materialOnSale } from "../../utils/gold-sale";
 
 type RowKey = "Silver" | "Gold14" | "Gold22";
 type ColKey = "Male" | "Female" | "Model" | "Packaging";
@@ -30,8 +29,6 @@ interface Cell {
   colText: string;
   rowText: string;
   is22k: boolean;
-  /** Altın satışı kapalıyken 14 / 22 ayar: soluk, "Yakında" etiketli, lightbox'ta tasarla linki yok */
-  soon: boolean;
   lbIndex: number;
 }
 
@@ -59,7 +56,6 @@ export function CollectionGallery(props: Props) {
     rowSilver = "925 Gümüş",
     row14k = "14 Ayar",
     row22k = "22 Ayar",
-    goldSoonLabel = "Yakında",
     genderMale = "Erkek",
     genderFemale = "Kadın",
     showEmptyCells = true,
@@ -77,7 +73,6 @@ export function CollectionGallery(props: Props) {
   const text = (key: string) => (typeof p[key] === "string" ? (p[key] as string) : "");
 
   const theme = useSectionTheme();
-  const goldOnSale = useGoldOnSale();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   /* Sekme adı boş bırakılan seri gizlenir. */
@@ -136,7 +131,6 @@ export function CollectionGallery(props: Props) {
   const lbItems: LightboxItem[] = [];
   if (active) {
     for (const row of ROWS) {
-      const soon = !materialOnSale(row.material, goldOnSale);
       for (const col of COLS) {
         const image = (p[`${active.key}${row.key}${col.key}`] as IkasImage | null | undefined) ?? null;
         const gender = col.gender ? (col.gender === "M" ? genderMale : genderFemale) : "";
@@ -150,7 +144,6 @@ export function CollectionGallery(props: Props) {
           colText: colLabel[col.key],
           rowText: rowLabel[row.key],
           is22k: row.key === "Gold22",
-          soon,
           lbIndex: -1,
         };
         if (image) {
@@ -159,8 +152,8 @@ export function CollectionGallery(props: Props) {
             image,
             alt: `${active.tab} · ${colLabel[col.key]} · ${rowLabel[row.key]}`,
             title: name,
-            subtitle: soon ? [sub, goldSoonLabel].filter(Boolean).join(" · ") : sub,
-            ctaHref: designHref && !soon ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
+            subtitle: sub,
+            ctaHref: designHref ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
           });
         }
         if (image || showEmptyCells) cells.push(cell);
@@ -263,8 +256,8 @@ export function CollectionGallery(props: Props) {
                   <button
                     key={c.id}
                     type="button"
-                    className={cx("cg-item", c.is22k && "is-22k", c.soon && "is-soon")}
-                    aria-label={`${lbOpen}: ${c.name} · ${c.sub}${c.soon && goldSoonLabel ? ` · ${goldSoonLabel}` : ""}`}
+                    className={cx("cg-item", c.is22k && "is-22k")}
+                    aria-label={`${lbOpen}: ${c.name} · ${c.sub}`}
                     onClick={() => setLbIndex(c.lbIndex)}
                   >
                     <img
@@ -277,19 +270,13 @@ export function CollectionGallery(props: Props) {
                       decoding="async"
                       draggable={false}
                     />
-                    {c.soon && goldSoonLabel && (
-                      <span className="cg-item__soon" aria-hidden="true">
-                        {goldSoonLabel}
-                      </span>
-                    )}
                     <span className="cg-item__overlay" aria-hidden="true">
                       <span className="cg-item__name">{c.colText}</span>
                       <span className="cg-item__sub">{c.rowText}</span>
                     </span>
                   </button>
                 ) : (
-                  <div key={c.id} className={cx("cg-item cg-item--empty", c.soon && "is-soon")} aria-hidden="true">
-                    {c.soon && goldSoonLabel && <span className="cg-item__soon">{goldSoonLabel}</span>}
+                  <div key={c.id} className="cg-item cg-item--empty" aria-hidden="true">
                     <span className="cg-item__ast">✦</span>
                     <span className="cg-item__tag">
                       {c.colText} · {c.rowText}

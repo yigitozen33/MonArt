@@ -74,6 +74,12 @@ export function is22kLook(m: MaterialKey, plated: boolean): boolean {
   return m === "22k" || (platingAllowed(m) && plated);
 }
 
+/** Materyal şu an satılabilir mi (Yiğit, 21.12.2026: altın "Yakında"): gümüş her zaman, 14 / 22 ayar yalnız
+    konfigüratördeki "Altın Satışta" ayarı açıkken. */
+export function materialOnSale(m: MaterialKey, goldOnSale: boolean): boolean {
+  return m === "silver" || goldOnSale;
+}
+
 /** Varyant değeri / seçenek etiketi → materyal anahtarı. */
 export function materialFromLabel(label: string | null | undefined): MaterialKey | null {
   // Boyut değerleri ("22 mm") materyal sanılmasın: "mm" ile biten sayılar atılır.

@@ -311,6 +311,8 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
-  /** Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar kartlarında görünen etiket */
+  /** Kapalıyken 14 ve 22 ayar kartları soluk görünür, fiyat yerine 'Yakında' yazar, seçilemez ve sepete eklenemez; yalnız 925 gümüş satılır. Açınca altın satışı geri gelir. */
+  goldOnSale?: boolean;
+  /** Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket */
   goldSoonLabel?: string;
 }

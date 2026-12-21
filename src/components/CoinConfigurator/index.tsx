@@ -43,11 +43,11 @@ import {
   sizeFromLabel,
   normalizeKey,
   dateToRoman,
+  materialOnSale,
   parseDesignQuery,
   DESIGN_PARAM_KEYS,
 } from "../../utils/coin";
 import { cartMaterialCount } from "../../utils/cart-summary";
-import { useGoldOnSale, materialOnSale } from "../../utils/gold-sale";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
 import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
@@ -181,6 +181,7 @@ export function CoinConfigurator(props: Props) {
     materialSilverName = "925 Ayar Gümüş",
     material14kName = "14 Ayar Altın",
     material22kName = "22 Ayar Altın",
+    goldOnSale = false,
     goldSoonLabel = "Yakında",
     specSilver = "",
     spec14k = "",
@@ -308,11 +309,7 @@ export function CoinConfigurator(props: Props) {
   const Title = titleAsH1 ? "h1" : "h2";
 
   /* ------------------------------------------------------------ state */
-  /* Altın satışı kapalıyken (Header › Satış) 14 ve 22 ayar "Yakında": görünür, seçilemez. Varsayılan gümüş. */
-  const goldOnSale = useGoldOnSale();
-  /* Anahtar okunmadan (ilk render) gelen altın isteği (URL ?materyal= ya da ürünün seçili varyantı); altın satıştaysa
-     anahtar okununca uygulanır, değilse gümüşte kalınır. */
-  const pendingGold = useRef<MaterialKey | null>(null);
+  /* "Altın Satışta" kapalıyken (varsayılan) 14 ve 22 ayar "Yakında": görünür, seçilemez. Varsayılan gümüş. */
   const [material, setMaterialState] = useState<MaterialKey>("silver");
   /* Boyut (referans v4): varsayılan 32 mm. Ürün "Boyut" varyantı taşımıyorsa yalnız 32 mm (seçim gizli). */
   const [sizeState, setSizeState] = useState<CoinSize>("32");
@@ -392,10 +389,9 @@ export function CoinConfigurator(props: Props) {
     // Ürünün seçili varyantından başlangıç materyalini al
     const sel = getSelectedProductVariant(product);
     const key = sel?.variantValues?.map((vv) => materialFromLabel(vv.name)).find((k): k is MaterialKey => !!k);
-    /* Seçili varyant altınsa (ikas varsayılanı ya da doğrudan ürün linki) gümüşe düşülür; sepete giden varyant
-       her zaman arayüzdeki materyaldir. Anahtar burada henüz okunmadı, altın açıksa pendingGold ile geri gelir. */
+    /* Seçili varyant satışta değilse (altın kapalıyken ikas varsayılanı ya da doğrudan ürün linki) gümüşe düşülür;
+       sepete giden varyant her zaman arayüzdeki materyaldir. */
     const start: MaterialKey = key && materialOnSale(key, goldOnSale) ? key : "silver";
-    pendingGold.current = key && key !== start ? key : null;
     setMaterialState(start);
     /* Boyut her zaman 32 mm ile başlar (referans v4 APP.size '32'); ikas'ın varsayılan seçili varyantı
        (genelde ilk varyant, ör. 22 mm) arayüzle çelişmesin diye varyant 32 mm'ye çekilir. */
@@ -525,16 +521,9 @@ export function CoinConfigurator(props: Props) {
     }
   };
 
-  /* Anahtar okununca: altın satıştaysa bekleyen altın isteği uygulanır; kapalıysa (ör. editörde kapatıldı)
-     seçili altın gümüşe döner. */
+  /* Editörde "Altın Satışta" kapatılınca seçili altın gümüşe döner. */
   useEffect(() => {
-    if (goldOnSale) {
-      const wanted = pendingGold.current;
-      pendingGold.current = null;
-      if (wanted) setMaterial(wanted);
-    } else if (!materialOnSale(material, false)) {
-      setMaterial("silver");
-    }
+    if (!materialOnSale(material, goldOnSale)) setMaterial("silver");
   }, [goldOnSale, material]);
 
   /* Boyut (referans v4 setSize): 22 mm'de iki yüzde sarık ve büst kapanır. */
@@ -629,10 +618,7 @@ export function CoinConfigurator(props: Props) {
       return { ...f, series, gender: d.gender ?? f.gender, text: f.text.slice(0, SERIES_RULES[series].limit) };
     });
     setCurrentFace("front");
-    if (d.material) {
-      pendingGold.current = materialOnSale(d.material, goldOnSale) ? null : d.material;
-      setMaterial(d.material);
-    }
+    if (d.material) setMaterial(d.material);
     // Parametreleri temizle: sayfa yenilenince seçim ve kaydırma tekrarlanmasın
     try {
       const url = new URL(window.location.href);
