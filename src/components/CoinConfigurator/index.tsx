@@ -50,7 +50,6 @@ import { cartMaterialCount } from "../../utils/cart-summary";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
 import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
-import { POUCH_WHITE, POUCH_BLACK, POUCH_BROWN } from "../../utils/pouch-images";
 import CoinCanvas from "../../sub-components/CoinCanvas";
 import FaceDesigner from "../../sub-components/FaceDesigner";
 import SealModal from "../../sub-components/SealModal";
@@ -953,10 +952,11 @@ export function CoinConfigurator(props: Props) {
     .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
   /* 14/22 ayarda ilk testi hazır seçili gelir; gümüşte zorunluyken müşteri kendisi seçer. */
   const activeStyle: number | undefined = styleTest.some((s) => s.i === styleOpt) ? styleOpt! : styleTestRequired ? undefined : styleTest[0]?.i;
+  /* Zorunlu seçim olduğu için görseli boş kese de listede kalır; kartında görsel yerine adı yazar. */
   const pouches = [
-    { src: imgSrc(pouchImage1) ?? POUCH_WHITE, alt: pouchAlt1, i: 0 },
-    { src: imgSrc(pouchImage2) ?? POUCH_BLACK, alt: pouchAlt2, i: 1 },
-    { src: imgSrc(pouchImage3) ?? POUCH_BROWN, alt: pouchAlt3, i: 2 },
+    { src: imgSrc(pouchImage1), alt: pouchAlt1, i: 0 },
+    { src: imgSrc(pouchImage2), alt: pouchAlt2, i: 1 },
+    { src: imgSrc(pouchImage3), alt: pouchAlt3, i: 2 },
   ];
   /* Özetin üstündeki tek seçim alanı: gümüşte kese, 14/22 ayarda ve 2+ gümüşte testi. */
   const choice = pouchVisible
@@ -1179,11 +1179,11 @@ export function CoinConfigurator(props: Props) {
                 )}
                 <div className="cfg__style-grid">
                   {choice.items.map((s) => (
-                    <button key={`${choice.kind}-${s.i}`} type="button" className={cx("cfg__style-opt", choice.active === s.i && "is-active")} aria-pressed={choice.active === s.i} onClick={() => {
+                    <button key={`${choice.kind}-${s.i}`} type="button" className={cx("cfg__style-opt", !s.src && "is-empty", choice.active === s.i && "is-active")} aria-pressed={choice.active === s.i} onClick={() => {
                         choice.select(s.i);
                         setStyleMissing(null);
                       }}>
-                      <img src={s.src} alt={s.alt} loading="lazy" />
+                      {s.src ? <img src={s.src} alt={s.alt} loading="lazy" /> : s.alt}
                       <span className="cfg__style-check" aria-hidden="true">✓</span>
                     </button>
                   ))}

@@ -312,13 +312,13 @@ export interface Props {
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
   pouchLabel?: string;
-  /** Boş bırakılırsa koddaki beyaz kese görseli kullanılır */
+  /** Beyaz kesenin fotoğrafı */
   pouchImage1?: IkasImage | null;
   pouchAlt1?: string;
-  /** Boş bırakılırsa koddaki siyah kese görseli kullanılır */
+  /** Siyah kesenin fotoğrafı */
   pouchImage2?: IkasImage | null;
   pouchAlt2?: string;
-  /** Boş bırakılırsa koddaki kahverengi kese görseli kullanılır */
+  /** Kahverengi kesenin fotoğrafı */
   pouchImage3?: IkasImage | null;
   pouchAlt3?: string;
   pouchMissingToast?: string;

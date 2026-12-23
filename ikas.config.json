@@ -3748,7 +3748,7 @@
           "displayName": "Kese Görseli 1",
           "type": "IMAGE",
           "required": false,
-          "description": "Boş bırakılırsa koddaki beyaz kese görseli kullanılır",
+          "description": "Beyaz kesenin fotoğrafı",
           "groupId": "pouch"
         },
         {
@@ -3764,7 +3764,7 @@
           "displayName": "Kese Görseli 2",
           "type": "IMAGE",
           "required": false,
-          "description": "Boş bırakılırsa koddaki siyah kese görseli kullanılır",
+          "description": "Siyah kesenin fotoğrafı",
           "groupId": "pouch"
         },
         {
@@ -3780,7 +3780,7 @@
           "displayName": "Kese Görseli 3",
           "type": "IMAGE",
           "required": false,
-          "description": "Boş bırakılırsa koddaki kahverengi kese görseli kullanılır",
+          "description": "Kahverengi kesenin fotoğrafı",
           "groupId": "pouch"
         },
         {
