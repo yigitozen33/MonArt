@@ -311,4 +311,15 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
+  pouchLabel?: string;
+  /** Boş bırakılırsa koddaki beyaz kese görseli kullanılır */
+  pouchImage1?: IkasImage | null;
+  pouchAlt1?: string;
+  /** Boş bırakılırsa koddaki siyah kese görseli kullanılır */
+  pouchImage2?: IkasImage | null;
+  pouchAlt2?: string;
+  /** Boş bırakılırsa koddaki kahverengi kese görseli kullanılır */
+  pouchImage3?: IkasImage | null;
+  pouchAlt3?: string;
+  pouchMissingToast?: string;
 }
