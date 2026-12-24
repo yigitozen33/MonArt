@@ -75,7 +75,7 @@ export function is22kLook(m: MaterialKey, plated: boolean): boolean {
 }
 
 /** Materyal şu an satılabilir mi (Yiğit, 21.12.2026: altın "Yakında"): gümüş her zaman, 14 / 22 ayar yalnız
-    konfigüratördeki "Altın Satışta" ayarı açıkken. */
+    Tema Ayarları › "Altın Satışta (14 / 22 Ayar)" açıkken (bkz. utils/gold-sale.ts). */
 export function materialOnSale(m: MaterialKey, goldOnSale: boolean): boolean {
   return m === "silver" || goldOnSale;
 }

@@ -10,8 +10,6 @@ export interface LightboxItem {
   subtitle: string;
   /** Öğeye özel CTA linki ("Bu Modeli Tasarla"); boşsa CTA gizlenir. */
   ctaHref?: string;
-  /** Doluysa CTA yerine bu etiket gösterilir (ör. altın satışı kapalıyken "Çok Yakında"). */
-  soonLabel?: string;
 }
 
 interface Props {
@@ -203,9 +201,7 @@ const Lightbox = observer(function Lightbox(props: Props) {
               {current + 1} / {count}
             </div>
           )}
-          {item?.soonLabel ? (
-            <span className="lb__soon">{item.soonLabel}</span>
-          ) : ctaLabel && item?.ctaHref && (
+          {ctaLabel && item?.ctaHref && (
             <a className="lb__cta" href={item.ctaHref}>
               <span className="lb__cta-ast" aria-hidden="true">✦</span> {ctaLabel}
             </a>

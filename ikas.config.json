@@ -3736,22 +3736,40 @@
           "groupId": "styleTest"
         },
         {
-          "name": "goldOnSale",
-          "displayName": "Altın Satışta (14 / 22 Ayar)",
-          "type": "BOOLEAN",
-          "required": false,
-          "groupId": "step1",
-          "description": "Kapalıyken 14 ve 22 ayar kartları soluk görünür, fiyat yerine 'Yakında' yazar, seçilemez ve sepete eklenemez; yalnız 925 gümüş satılır. Açınca altın satışı geri gelir.",
-          "defaultValue": false
-        },
-        {
           "name": "goldSoonLabel",
           "displayName": "Altın · Yakında Etiketi",
           "type": "TEXT",
           "required": false,
           "groupId": "step1",
-          "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket",
+          "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket. Altını satışa açmak için: editör › Tema Ayarları › Altın Satışta (14 / 22 Ayar) anahtarını açın; ana sayfa ve koleksiyon sayfası birlikte açılır. ikas admin'de 14 / 22 ayar varyantları da aktif ve stokta olmalı (değilse kartta Tükendi yazar).",
           "defaultValue": "Yakında"
+        },
+        {
+          "name": "goldSoonToast",
+          "displayName": "Altın · Yakında Bildirimi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Altın satışı kapalıyken altın içeren bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) gelen müşteriye ve sepete eklemede gösterilen bildirim.",
+          "defaultValue": "14 ve 22 ayar altın yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
+          "groupId": "step1"
+        },
+        {
+          "name": "soldOutLabel",
+          "displayName": "Materyal · Tükendi Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Altın satışı açıkken, seçili boyutta pasif ya da stoksuz olan materyal kartında fiyat yerine görünür.",
+          "defaultValue": "Tükendi",
+          "groupId": "step1"
+        },
+        {
+          "name": "soldOutToast",
+          "displayName": "Materyal · Stokta Yok Bildirimi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; yanlış ürün eklenmez.",
+          "defaultValue": "Bu materyal bu boyutta şu an stokta yok; lütfen başka bir materyal ya da boyut seçin.",
+          "groupId": "step1"
         }
       ],
       "propGroups": [
@@ -4536,24 +4554,6 @@
           "required": false,
           "defaultValue": "#FBFAF7",
           "groupId": "appearance"
-        },
-        {
-          "name": "goldOnSale",
-          "displayName": "Altın Satışta (14 / 22 Ayar)",
-          "type": "BOOLEAN",
-          "required": false,
-          "groupId": "grid",
-          "description": "Kapalıyken 14 ve 22 ayar kartlarında 'Çok Yakında' etiketi görünür; büyütme penceresinde 'Bu Modeli Tasarla' yerine aynı etiket çıkar. Açınca altın kartlar eskisi gibi tasarıma yönlendirir.",
-          "defaultValue": false
-        },
-        {
-          "name": "goldSoonLabel",
-          "displayName": "Altın · Yakında Etiketi",
-          "type": "TEXT",
-          "required": false,
-          "groupId": "grid",
-          "description": "Altın satışı kapalıyken 14 ve 22 ayar görselli kartlarda rozet ve büyütme penceresinde etiket. Boş bırakılırsa ikisi de gösterilmez.",
-          "defaultValue": "Çok Yakında"
         },
         {
           "name": "overlayStrength",
