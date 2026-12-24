@@ -183,18 +183,3 @@ export function summarizeLine(item: IkasOrderLineItem, texts: CartSummaryTexts):
 
   return { isCustom, productName, title, faces, variantText, details, design };
 }
-
-/** Sepette verilen ürünün, verilen materyaldeki (ör. gümüş) sikke adedi; silinmiş satırlar sayılmaz. */
-export function cartMaterialCount(
-  lines: IkasOrderLineItem[] | null | undefined,
-  productId: string,
-  material: ReturnType<typeof materialFromLabel>,
-): number {
-  let n = 0;
-  for (const item of lines ?? []) {
-    if (item.deleted || item.variant?.productId !== productId) continue;
-    const values = item.variant?.variantValues ?? [];
-    if (values.some((v) => materialFromLabel(v.variantValueName) === material)) n += item.quantity;
-  }
-  return n;
-}

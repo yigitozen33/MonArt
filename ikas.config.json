@@ -3900,7 +3900,7 @@
         {
           "id": "pouch",
           "name": "Adım 4 · Kese Seçimi",
-          "description": "Gümüşte görünür ve zorunludur; sepette gümüş sikke varken yerini testi seçimine bırakır"
+          "description": "Gümüşte her zaman görünür ve zorunludur"
         }
       ]
     },
