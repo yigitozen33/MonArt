@@ -3742,7 +3742,7 @@
           "required": false,
           "groupId": "step1",
           "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket. Altını satışa açmak için: editör › Tema Ayarları › Altın Satışta (14 / 22 Ayar) anahtarını açın; ana sayfa ve koleksiyon sayfası birlikte açılır. ikas admin'de 14 / 22 ayar varyantları da aktif ve stokta olmalı (değilse kartta Tükendi yazar).",
-          "defaultValue": "Yakında"
+          "defaultValue": "Çok Yakında"
         },
         {
           "name": "goldSoonToast",

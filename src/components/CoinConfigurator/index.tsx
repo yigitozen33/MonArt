@@ -193,7 +193,7 @@ export function CoinConfigurator(props: Props) {
     materialSilverName = "925 Ayar Gümüş",
     material14kName = "14 Ayar Altın",
     material22kName = "22 Ayar Altın",
-    goldSoonLabel = "Yakında",
+    goldSoonLabel = "Çok Yakında",
     goldSoonToast = "14 ve 22 ayar altın yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
     soldOutLabel = "Tükendi",
     soldOutToast = "Bu materyal bu boyutta şu an stokta yok; lütfen başka bir materyal ya da boyut seçin.",
