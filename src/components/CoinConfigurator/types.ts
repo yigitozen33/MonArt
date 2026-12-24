@@ -311,4 +311,12 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
+  /** Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket. Altını satışa açmak için: editör › Tema Ayarları › Altın Satışta (14 / 22 Ayar) anahtarını açın; ana sayfa ve koleksiyon sayfası birlikte açılır. ikas admin'de 14 / 22 ayar varyantları da aktif ve stokta olmalı (değilse kartta Tükendi yazar). */
+  goldSoonLabel?: string;
+  /** Altın satışı kapalıyken altın içeren bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) gelen müşteriye ve sepete eklemede gösterilen bildirim. */
+  goldSoonToast?: string;
+  /** Altın satışı açıkken, seçili boyutta pasif ya da stoksuz olan materyal kartında fiyat yerine görünür. */
+  soldOutLabel?: string;
+  /** Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; yanlış ürün eklenmez. */
+  soldOutToast?: string;
 }
