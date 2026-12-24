@@ -124,7 +124,7 @@ export const InfoCallout = observer(function InfoCallout({ title, text, closeLab
         {moreLabel && onMore && (
           <button
             type="button"
-            className="icall__more"
+            className="mon-btn mon-btn--quiet icall__more"
             onClick={() => {
               dismiss();
               onMore();

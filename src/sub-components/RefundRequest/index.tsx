@@ -14,6 +14,7 @@ import { MIRROR_STYLE } from "../../utils/coin-thumbs";
 import { linkAttrs } from "../../utils/links";
 import Dialog from "../Dialog";
 import { PlusIcon, MinusIcon } from "../Icons";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   order: IkasOrder;
@@ -90,8 +91,8 @@ const RefundRequest = observer(function RefundRequest({ order, t, policyLink, co
           <button type="button" className="mon-btn mon-btn--outline" onClick={onClose} disabled={sending}>
             {t.cancelText}
           </button>
-          <button type="button" className="mon-btn mon-btn--gold" onClick={submit} disabled={sending || total === 0}>
-            {sending ? t.refundSubmittingText : t.refundSubmitText}
+          <button type="button" className="mon-btn mon-btn--gold" onClick={submit} disabled={sending || total === 0} aria-busy={sending}>
+            <ButtonLabel text={sending ? t.refundSubmittingText : t.refundSubmitText} states={[t.refundSubmitText, t.refundSubmittingText]} />
           </button>
         </>
       }

@@ -79,7 +79,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
-.prof__privacy { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.prof__privacy { display: flex; flex-wrap: wrap; gap: 26px 24px; }
 
 @media (max-width: bp(5Xmvk6D0gV)) {
   .prof__hello { grid-template-columns: minmax(0, 1fr); }

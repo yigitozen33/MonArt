@@ -172,7 +172,7 @@ export function CollectionGallery(props: Props) {
     >
       <header className="cg__head">
         {backLink?.href ? (
-          <a className="cg__back" {...linkAttrs(backLink)}>
+          <a className="mon-btn mon-btn--quiet cg__back" {...linkAttrs(backLink)}>
             <span aria-hidden="true">←</span> <span>{backLink.label}</span>
           </a>
         ) : (
@@ -244,7 +244,7 @@ export function CollectionGallery(props: Props) {
                 </ul>
               )}
               {discoverText && discoverHref && (
-                <a className="cg-story__cta" href={discoverHref}>
+                <a className="mon-btn mon-btn--gold mon-btn--lg cg-story__cta" href={discoverHref}>
                   {discoverText} <span aria-hidden="true">→</span>
                 </a>
               )}

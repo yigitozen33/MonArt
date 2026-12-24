@@ -91,32 +91,9 @@
 .cfg__stage.is-22 .cfg__stage-coin { transform: scale(.6875); }
 .cfg__stage.is-26 .cfg__stage-coin { transform: scale(.8125); }
 .cfg__preview-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.cfg__flip, .cfg__clear {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 22px;
-  border: 1px solid var(--gold);
-  border-radius: var(--r-btn);
-  background: rgba(201,168,76,.10);
-  box-shadow: 0 0 14px rgba(201,168,76,.18) inset;
-  color: var(--gold-light);
-  font-family: var(--f-ui);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  /* Gövdenin 1.55'i iki satıra kırılan etikette düğmeyi gereksiz uzatıyordu (referans: normal). */
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background var(--dur), color var(--dur), letter-spacing var(--dur);
-}
-.cfg__flip:hover { background: rgba(201,168,76,0.18); }
 .cfg__flip-icon { width: 13px; height: 13px; }
 /* "Temizle" ikonu yalnız dar ekrandaki ikon düğmesinde görünür (referansta da ikonu yok). */
 .cfg__clear-icon { display: none; width: 13px; height: 13px; }
-.cfg__clear { padding: 8px 18px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.3em; }
-.cfg__clear:hover { background: var(--gold-grad); color: var(--on-gold); letter-spacing: 0.34em; }
 .cfg__price-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(201,168,76,0.22); text-align: center; }
 .cfg__price-label { margin-bottom: 8px; font-family: var(--f-ui); font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dim); }
 .cfg__price-sub { margin-top: 6px; font-family: var(--f-body); font-weight: 300; letter-spacing: 0.012em; font-size: 12.5px; color: var(--gold-dim); }
@@ -492,7 +469,7 @@
     border-radius: 0;
     overflow: visible;
     display: grid;
-    grid-template-columns: 96px 1fr 96px;
+    grid-template-columns: 1fr 240px 1fr;
     grid-template-rows: 120px;
     column-gap: 10px;
     align-items: start;
@@ -518,9 +495,8 @@
   .cfg__stage { grid-column: 2; grid-row: 1; width: 240px; height: 240px; max-width: none; margin: 0 calc((100% - 240px) / 2); justify-self: center; align-self: start; position: relative; z-index: 2; }
   /* "Önizleme" etiketi mobilde de sikkenin üstünde: sahnenin içinde, üstten 6px (önceden alttan 6px, referans v4). */
   .cfg__preview-note { top: 6px; font-size: 8.5px; letter-spacing: 0.26em; }
-  .cfg__preview-actions { grid-column: 1; grid-row: 1; align-items: stretch; gap: 8px; }
-  .cfg__flip, .cfg__clear { padding: 8px 12px; font-size: 8.5px; letter-spacing: 0.14em; justify-content: center; }
-  /* Temizle üstte, Yüzü Çevir altta (referans v4). ≤480px ikon düzeni (kullanıcı kararı) aynı sırayla kalır. */
+  .cfg__preview-actions { grid-column: 1; grid-row: 1; justify-self: start; align-items: stretch; gap: 8px; }
+  /* Temizle üstte, Yüzü Çevir altta (referans v4). ≤640px ikon düzeninde de aynı sıra. */
   .cfg__clear { order: -1; }
   /* Referans 58px; kullanıcı kararı (18.09.2026) fiyatı çubuğun sağ üstüne çekmek. 38px'te
      "TOPLAM FİYAT" çevir düğmesinin üst hizasına gelir ve ₺ sikkenin kenarından kurtulur.
@@ -554,8 +530,11 @@
    boyunda kalsın, düğmeler ikona insin. 480px literal: tema breakpoint'leri 860 ve 640. */
 @media (max-width: 480px) {
   .cfg__preview { grid-template-columns: 44px 1fr 44px; }
+}
+/* 641px altında yan sütun 11px'lik etikete dar geliyor: düğmeler 44px'lik ikon düğmesine iner. */
+@media (max-width: bp(5Xmvk6D0gV)) {
   .cfg__preview-actions { gap: 10px; }
-  .cfg__flip, .cfg__clear { padding: 0; width: 38px; height: 38px; justify-content: center; gap: 0; }
+  .cfg__flip, .cfg__clear { width: 44px; padding: 0; gap: 0; }
   .cfg__clear-icon { display: block; }
   /* Etiket görsel olarak gizlenir ama erişilebilir ad olarak kalır (aria-label tekrarına gerek yok). */
   .cfg__btn-label {
@@ -575,7 +554,7 @@
   .cfg__price { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cfg__flip, .cfg__clear, .cfg__stage-coin, .cfg__size-card, .cfg__toast { transition: none; }
+  .cfg__stage-coin, .cfg__size-card, .cfg__toast { transition: none; }
 }
 
 /* Mühür penceresi — gece (referans v4 koyu mermer + okunurluk renkleri; gündüz tabanı SealModal/styles.css) */
@@ -595,8 +574,6 @@
 .cfg.mon-night .seal__text { color: rgba(238,232,218,0.96); }
 .cfg.mon-night .seal__text em,
 .cfg.mon-night .seal__text strong { color: #F7E4A8; }
-.cfg.mon-night .seal__cancel { color: #EFE8D6; background: rgba(0,0,0,0.55); border-color: rgba(201,168,76,0.5); }
-.cfg.mon-night .seal__cancel:hover { color: #FFF3CC; border-color: rgba(201,168,76,0.85); }
 
 /* Foto rehberi — gece (gündüz tabanı PhotoGuideModal/styles.css) */
 .cfg.mon-night .pguide__panel { background: var(--dark); border-color: var(--line); box-shadow: var(--sh-modal); }
@@ -610,7 +587,6 @@
 .cfg.mon-night .gn__rule,
 .cfg.mon-night .gn__card-text { color: rgba(255,255,255,.6); }
 .cfg.mon-night .gn__label,
-.cfg.mon-night .gn__card-link,
 .cfg.mon-night .gnm__x { color: rgba(255,255,255,.7); }
 .cfg.mon-night .gn__input { background: rgba(255,255,255,.03); color: #F3E6C4; }
 .cfg.mon-night .gnm__panel { background: #0a0a0e; }

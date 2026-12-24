@@ -24,7 +24,7 @@ export function BespokeCall(props: Props) {
         {title && <h3 className="bespoke__title">{title}</h3>}
         {text && <p className="bespoke__text">{text}</p>}
         {buttonLink?.href && (
-          <a className="bespoke__btn" {...linkAttrs(buttonLink)}>
+          <a className="mon-btn mon-btn--gold mon-btn--lg" {...linkAttrs(buttonLink)}>
             {buttonLink.label}
           </a>
         )}

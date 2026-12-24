@@ -92,11 +92,3 @@ textarea.mf-control {
 @media (max-width: bp(5Xmvk6D0gV)) {
   .mf-row { grid-template-columns: minmax(0, 1fr); }
 }
-
-/* Klavye odağı: global .mon-btn'de focus-visible yok (Faz 11 QA'da genelleştirilecek). */
-.cf__submit:focus-visible,
-.bq__btn:focus-visible,
-.mf-done .mon-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}

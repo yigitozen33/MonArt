@@ -47,7 +47,7 @@ function FileValue({ value, t }: { value: IkasOrderLineItemOptionValue; t: Accou
   return (
     <span className="oline__file">
       {name && <span className="oline__file-name">{name}</span>}
-      <button type="button" className="oline__file-btn" onClick={open} disabled={state === "busy"} aria-busy={state === "busy"}>
+      <button type="button" className="mon-btn mon-btn--quiet" onClick={open} disabled={state === "busy"} aria-busy={state === "busy"}>
         {t.photoOpenText}
       </button>
       {state === "failed" && t.photoErrorText && (

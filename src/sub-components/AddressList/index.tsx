@@ -63,12 +63,12 @@ const AddressList = observer(function AddressList({ t }: Props) {
                     {a.phone && <span>{a.phone}</span>}
                   </address>
                   <div className="addr__actions">
-                    <button type="button" className="acc-link" onClick={() => setEditing(a)}>
+                    <button type="button" className="mon-btn mon-btn--quiet" onClick={() => setEditing(a)}>
                       {t.editText}
                     </button>
                     <button
                       type="button"
-                      className="acc-link acc-link--danger"
+                      className="mon-btn mon-btn--quiet mon-btn--danger"
                       onClick={() => {
                         setRemoveFailed(false);
                         setRemoving(a);
@@ -100,7 +100,7 @@ const AddressList = observer(function AddressList({ t }: Props) {
             <button type="button" className="mon-btn mon-btn--outline" onClick={() => setRemoving(null)} disabled={busy}>
               {t.cancelText}
             </button>
-            <button type="button" className="mon-btn mon-btn--outline acc-btn-danger" onClick={confirmRemove} disabled={busy}>
+            <button type="button" className="mon-btn mon-btn--outline mon-btn--danger" onClick={confirmRemove} disabled={busy} aria-busy={busy}>
               {t.deleteAddressConfirm}
             </button>
           </>

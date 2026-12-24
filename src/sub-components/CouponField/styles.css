@@ -16,19 +16,9 @@
   text-transform: uppercase;
 }
 .coupon__input::placeholder { text-transform: none; }
-.coupon__btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.coupon__btn.is-busy { cursor: progress; }
+.coupon__btn, .coupon__remove { flex-shrink: 0; }
 .coupon__msg { margin: 8px 0 0; }
 .coupon__code { overflow-wrap: anywhere; }
-.coupon__remove {
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-transform: uppercase;
-  transition: color var(--dur, .25s);
-}
-.coupon__remove:disabled { opacity: 0.5; cursor: progress; }
 
 /* ----- Sepet sayfası (özet kutusu) ----- */
 .coupon--page .coupon__input {
@@ -38,7 +28,6 @@
 }
 .coupon--page .coupon__input::placeholder { letter-spacing: 0; }
 .coupon--page .coupon__input.is-invalid { border-color: var(--error); }
-.coupon--page .coupon__btn { flex-shrink: 0; padding-inline: 16px; }
 .coupon--page .coupon__msg { font-size: 12.5px; color: var(--error); }
 .coupon--page .coupon__applied {
   display: flex;
@@ -59,15 +48,6 @@
   letter-spacing: 0.12em;
   color: var(--gold-light);
 }
-.coupon--page .coupon__remove {
-  font-family: var(--f-ui);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: var(--text-dim);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.coupon--page .coupon__remove:hover:not(:disabled) { color: var(--error); }
 
 /* ----- Kese altbilgisi (referans v2 .promo) — gündüz tabanı; gece Header CSS'inde ----- */
 .coupon--drawer {
@@ -95,24 +75,6 @@
 .coupon--drawer .coupon__input::placeholder { color: #7A6A42; letter-spacing: 0.04em; }
 .coupon--drawer .coupon__input:focus { border-color: var(--gold); background: rgba(201, 168, 76, 0.05); }
 .coupon--drawer .coupon__input.is-invalid { border-color: #9E3B3B; }
-.coupon--drawer .coupon__btn {
-  appearance: none;
-  padding: 13px 22px;
-  border: 1px solid rgba(138, 106, 24, 0.45);
-  border-radius: var(--r-btn, 6px);
-  background: transparent;
-  color: #7A5C12;
-  font-family: var(--f-cinz);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
-}
-.coupon--drawer .coupon__btn:hover:not(:disabled) { background: rgba(201, 168, 76, 0.14); border-color: var(--gold); }
-.coupon--drawer .coupon__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .coupon--drawer .coupon__msg {
   margin-top: 9px;
   font-family: var(--f-body);
@@ -140,16 +102,7 @@
   color: #7A5C12;
 }
 .coupon--drawer .coupon__code { font-weight: 600; letter-spacing: 0.12em; }
-.coupon--drawer .coupon__remove {
-  flex-shrink: 0;
-  font-family: var(--f-cinz);
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: #5A4A22;
-}
-.coupon--drawer .coupon__remove:hover:not(:disabled) { color: var(--gold); }
 
 @media (max-width: 420px) {
   .coupon--drawer .coupon__row { grid-template-columns: minmax(0, 1fr); }
-  .coupon--drawer .coupon__btn { padding: 12px 18px; }
 }
