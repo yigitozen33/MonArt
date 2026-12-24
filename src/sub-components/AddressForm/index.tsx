@@ -30,6 +30,7 @@ import { fieldError, focusFirstInvalid } from "../../utils/auth";
 import { cx } from "../../utils/theme-mode";
 import Dialog from "../Dialog";
 import FormField, { fieldAria } from "../FormField";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   /** Düzenlenen adres; yoksa yeni adres. */
@@ -215,8 +216,8 @@ const AddressForm = observer(function AddressForm({ address, t, onClose }: Props
           <button type="button" className="mon-btn mon-btn--outline" onClick={close} disabled={sending}>
             {t.cancelText}
           </button>
-          <button type="submit" form="acc-address-form" className="mon-btn mon-btn--gold" disabled={!ready || sending}>
-            {sending ? t.addressSavingText : t.addressSaveText}
+          <button type="submit" form="acc-address-form" className="mon-btn mon-btn--gold" disabled={!ready || sending} aria-busy={sending}>
+            <ButtonLabel text={sending ? t.addressSavingText : t.addressSaveText} states={[t.addressSaveText, t.addressSavingText]} />
           </button>
         </>
       }

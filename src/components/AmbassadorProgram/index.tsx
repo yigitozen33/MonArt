@@ -5,6 +5,7 @@ import { buildMessage, isValidEmail, isValidPhone, plainLabel, sendContactMessag
 import FormField, { fieldAria } from "../../sub-components/FormField";
 import ConsentCheck from "../../sub-components/ConsentCheck";
 import FormSuccess from "../../sub-components/FormSuccess";
+import ButtonLabel from "../../sub-components/ButtonLabel";
 
 type Field = "firstName" | "lastName" | "email" | "phone" | "social" | "location" | "vision";
 type Values = Record<Field, string>;
@@ -290,7 +291,7 @@ export function AmbassadorProgram(props: Props) {
                 disabled={sending}
                 aria-busy={sending}
               >
-                {sending ? submittingText : submitText}
+                <ButtonLabel text={sending ? submittingText : submitText} states={[submitText, submittingText]} />
               </button>
             </div>
           </form>

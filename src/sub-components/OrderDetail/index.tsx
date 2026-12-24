@@ -122,7 +122,7 @@ const OrderDetail = observer(function OrderDetail({ t, refundPolicyLink, refundC
   }, []);
 
   const back = (
-    <a className="acc-back" {...pageLink("ORDERS")}>
+    <a className="mon-btn mon-btn--quiet acc-back" {...pageLink("ORDERS")}>
       <span aria-hidden="true">← </span>
       {t.backToOrdersText}
     </a>

@@ -4,6 +4,7 @@ import { customerStore, deactivateCustomer, logout, Router } from "@ikas/bp-stor
 import type { AccountTexts } from "../../utils/account-texts";
 import Dialog from "../Dialog";
 import PasswordField from "../PasswordField";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   open: boolean;
@@ -74,8 +75,8 @@ const AccountDeleteDialog = observer(function AccountDeleteDialog({ open, onClos
           <button type="button" className="mon-btn mon-btn--outline" onClick={onClose} disabled={sending}>
             {t.cancelText}
           </button>
-          <button type="submit" form="acc-delete-form" className="mon-btn mon-btn--outline acc-btn-danger" disabled={sending}>
-            {sending ? t.deletingText : t.deleteConfirmText}
+          <button type="submit" form="acc-delete-form" className="mon-btn mon-btn--outline mon-btn--danger" disabled={sending} aria-busy={sending}>
+            <ButtonLabel text={sending ? t.deletingText : t.deleteConfirmText} states={[t.deleteConfirmText, t.deletingText]} />
           </button>
         </>
       }

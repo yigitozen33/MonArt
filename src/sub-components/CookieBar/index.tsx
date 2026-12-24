@@ -90,9 +90,9 @@ const CookieBar = observer(function CookieBar({
       </div>
       {text && <p className="ckb__text">{text}</p>}
       {hasLink && (
-        <a className="ckb__link" {...linkAttrs(link)}>
+        <a className="mon-btn mon-btn--quiet ckb__link" {...linkAttrs(link)}>
           {link!.label}
-          <span className="ckb__link-arrow" aria-hidden="true">›</span>
+          <span aria-hidden="true">›</span>
         </a>
       )}
       <div className="ckb__actions">

@@ -279,14 +279,14 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
             <p className="gn__card-quote">“{excerpt}”</p>
             <div className="gn__card-actions">
               <button type="button" className="mon-btn mon-btn--outline gn__card-btn" onClick={openModal}>{texts.editText}</button>
-              <button type="button" className="gn__card-link" onClick={() => onSave(null)}>{texts.removeText}</button>
+              <button type="button" className="mon-btn mon-btn--quiet" onClick={() => onSave(null)}>{texts.removeText}</button>
             </div>
           </>
         ) : (
           <>
             {texts.cardText && <p className="gn__card-text">{texts.cardText}</p>}
             <div className="gn__card-actions">
-              <button type="button" className="mon-btn mon-btn--brushed gn__card-btn" onClick={openModal}>{texts.openText}</button>
+              <button type="button" className="mon-btn mon-btn--outline gn__card-btn" onClick={openModal}>{texts.openText}</button>
             </div>
           </>
         )}
@@ -358,7 +358,7 @@ export const GiftNote = observer(function GiftNote({ allowed, doubleFace, papers
                 ))}
               </div>
             )}
-            <button type="button" className="mon-btn mon-btn--gold gn__save" disabled={!trimmed} onClick={save}>{texts.saveText}</button>
+            <button type="button" className="mon-btn mon-btn--gold mon-btn--block" disabled={!trimmed} onClick={save}>{texts.saveText}</button>
           </div>
         </div>
       </div>

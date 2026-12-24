@@ -52,7 +52,6 @@
 }
 .addr__add { justify-self: start; }
 .addr__add .mon-icon { width: 14px; height: 14px; }
-.addr__add:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .acc-empty .addr__add { justify-self: center; }
 
 @media (max-width: bp(5Xmvk6D0gV)) {

@@ -97,7 +97,7 @@ export function Footer(props: Props) {
                   {contactHours && <li><span className="mon-footer__text">{contactHours}</span></li>}
                 </ul>
                 {contactButtonLink?.href && (
-                  <a className="mon-btn mon-btn--gold mon-footer__contact-btn" {...linkAttrs(contactButtonLink)}>
+                  <a className="mon-btn mon-btn--outline mon-footer__contact-btn" {...linkAttrs(contactButtonLink)}>
                     {contactButtonText}
                   </a>
                 )}

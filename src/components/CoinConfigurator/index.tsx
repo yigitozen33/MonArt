@@ -1012,13 +1012,13 @@ export function CoinConfigurator(props: Props) {
             {previewNote && <span className="cfg__preview-note">{previewNote}</span>}
           </div>
           <div className="cfg__preview-actions">
-            {/* ≤480px: sikke (240px) yan sütunlara yer bırakmıyor. Etiketler görsel olarak
+            {/* ≤640px: sikke (240px) yan sütunlara yer bırakmıyor. Etiketler görsel olarak
                 gizlenir (erişilebilir ad olarak kalır), düğmeler ikona iner. */}
-            <button type="button" className="cfg__flip" onClick={flipCoin}>
+            <button type="button" className="mon-btn mon-btn--outline cfg__flip" onClick={flipCoin}>
               <FlipIcon className="cfg__flip-icon" />
               <span className="cfg__btn-label">{flipLabel}</span>
             </button>
-            <button type="button" className="cfg__clear" onClick={clearDesign}>
+            <button type="button" className="mon-btn mon-btn--outline cfg__clear" onClick={clearDesign}>
               <TrashIcon className="cfg__clear-icon" />
               <span className="cfg__btn-label">{clearLabel}</span>
             </button>
@@ -1208,7 +1208,7 @@ export function CoinConfigurator(props: Props) {
               </div>
             </div>
 
-            <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!product || adding} onClick={addToCart}>
+            <button ref={addBtnRef} type="button" className="mon-btn mon-btn--gold mon-btn--lg mon-btn--block cfg__add" disabled={!product || adding} aria-busy={adding} onClick={addToCart}>
               {adding ? addingText : addToCartText}
             </button>
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}

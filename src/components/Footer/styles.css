@@ -87,8 +87,6 @@
   width: 100%;
   max-width: 220px;
   margin-top: 8px;
-  padding: 13px 18px;
-  font-size: 11px;
 }
 
 /* Bülten + sosyal */
@@ -189,7 +187,7 @@
   padding: 0;
   cursor: pointer;
 }
-.mon-footer__legal-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.mon-footer__legal-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .mon-footer__seller {
   font-family: var(--f-ui);
   font-size: 14px;
