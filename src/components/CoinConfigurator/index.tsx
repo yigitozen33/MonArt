@@ -423,7 +423,11 @@ export function CoinConfigurator(props: Props) {
   const isPlated = platingAllowed(material) && plated[material];
   const finish = effectiveFinish(material, isPlated);
   const look22k = is22kLook(material, isPlated);
-  const variant = product ? getSelectedProductVariant(product) : undefined;
+  /* Altın kapalıyken fiyat, ilk çizimde (SSR dahil) arayüzdeki materyal + boyutun varyantından gelir; ikas'ın
+     varsayılan seçili varyantı (22 ayar 32 mm) ancak effect'te gümüşe çekildiği için Toplam önce yanlış görünürdü.
+     Altın satıştayken eski davranış: ikas'ın seçili varyantı. */
+  const shownVariant = (p: IkasProduct) => (goldOnSale ? getSelectedProductVariant(p) : variantFor(p, material, variantSize));
+  const variant = product ? shownVariant(product) : undefined;
   const currencyCode = variant?.prices?.[0]?.currency ?? "TRY";
   const currencySymbol = variant?.prices?.[0]?.currencySymbol ?? "₺";
 
@@ -833,7 +837,12 @@ export function CoinConfigurator(props: Props) {
         showToast(optionErrorText);
         return;
       }
-      const v = getSelectedProductVariant(product);
+      // Sepete giden varyant, fiyatı gösterilen varyantla aynıdır.
+      const v = shownVariant(product);
+      if (!v) {
+        showToast(cartErrorText);
+        return;
+      }
       /* Son güvence: satışta olmayan (altın) varyant sepete gitmez; gümüşe çekilir, müşteri yeniden basar. */
       const vMaterial = v?.variantValues?.map((vv) => materialFromLabel(vv.name)).find((k): k is MaterialKey => !!k);
       if (vMaterial && !materialOnSale(vMaterial, goldOnSale)) {
