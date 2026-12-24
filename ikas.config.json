@@ -3798,6 +3798,24 @@
           "required": false,
           "defaultValue": "Siparişe devam etmek için bir kese seçin.",
           "groupId": "pouch"
+        },
+        {
+          "name": "optPouch",
+          "displayName": "Kese Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüşte seçilen kesenin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Kese",
+          "groupId": "options"
+        },
+        {
+          "name": "optTesti",
+          "displayName": "Testi Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Seçilen testinin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Testi",
+          "groupId": "options"
         }
       ],
       "propGroups": [
@@ -3900,7 +3918,7 @@
         {
           "id": "pouch",
           "name": "Adım 4 · Kese Seçimi",
-          "description": "Gümüşte her zaman görünür ve zorunludur"
+          "description": "Gümüşte, sepette bu üründen gümüş sikke yokken görünür ve zorunludur"
         }
       ]
     },

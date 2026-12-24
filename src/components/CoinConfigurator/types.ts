@@ -322,4 +322,8 @@ export interface Props {
   pouchImage3?: IkasImage | null;
   pouchAlt3?: string;
   pouchMissingToast?: string;
+  /** Gümüşte seçilen kesenin alt metni siparişte bu opsiyona yazılır */
+  optPouch?: string;
+  /** Seçilen testinin alt metni siparişte bu opsiyona yazılır */
+  optTesti?: string;
 }

@@ -15,6 +15,7 @@ import {
   hasValidProductOptionSetValues,
   initProductOptionSetValues,
   addItemToCart,
+  cartStore,
   formatCurrency,
   Router,
 } from "@ikas/bp-storefront";
@@ -45,6 +46,7 @@ import {
   parseDesignQuery,
   DESIGN_PARAM_KEYS,
 } from "../../utils/coin";
+import { cartMaterialCount } from "../../utils/cart-summary";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
 import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
@@ -153,6 +155,20 @@ function cardPrice(product: IkasProduct | null | undefined, key: MaterialKey, si
   return formatCurrency(base + optionExtraPrice(backOpt, code, base), code, sym);
 }
 
+/** Özetin üstündeki seçim: gümüşte kese, 14/22 ayarda ve 2+ gümüşte testi. */
+type ChoiceKind = "testi" | "pouch";
+interface Choice {
+  kind: ChoiceKind;
+  label: string;
+  items: { src: string | null; alt: string; i: number }[];
+  active: number | null;
+  select: (i: number) => void;
+  required: boolean;
+  missingToast: string;
+}
+/** Sepet isteği hiç sonuçlanmazsa gümüşte seçim en çok bu kadar gizli kalır. */
+const CART_WAIT_MS = 8000;
+
 export function CoinConfigurator(props: Props) {
   const {
     product,
@@ -244,6 +260,7 @@ export function CoinConfigurator(props: Props) {
     styleTestAlt1 = "Seçenek 1",
     styleTestAlt2 = "Seçenek 2",
     styleTestAlt3 = "Seçenek 3",
+    styleTestMissingToast = "Siparişe devam etmek için bir testi seçin.",
     pouchLabel = "Bir kese beğenin",
     pouchImage1,
     pouchImage2,
@@ -294,6 +311,8 @@ export function CoinConfigurator(props: Props) {
     optConsent = OPTION_CONTRACT.consent,
     optGiftNote = OPTION_CONTRACT.giftNote,
     optParchment = OPTION_CONTRACT.parchment,
+    optPouch = OPTION_CONTRACT.pouch,
+    optTesti = OPTION_CONTRACT.testi,
     showGiftNote = true,
     gnPaperRoma,
     gnPaperOsmanli,
@@ -342,16 +361,21 @@ export function CoinConfigurator(props: Props) {
   }, []);
   const closeDirInfo = useCallback(() => setDirInfoOpen(false), []);
   const [consentMissing, setConsentMissing] = useState<Record<FaceKey, boolean>>({ front: false, back: false });
-  /* Testi ve kese seçimi yalnız görsel: seçim siparişe yazılmaz (referanstaki gibi). null = henüz seçilmedi. */
+  /* Testi ve kese seçimi; adı siparişe yazılır (syncOptions). null = henüz seçilmedi. Gümüşün testisi ayrı tutulur ki
+     altındaki seçim gümüşe hazır seçili gelmesin. */
   const [styleOpt, setStyleOpt] = useState<number | null>(null);
+  const [silverStyleOpt, setSilverStyleOpt] = useState<number | null>(null);
   const [pouchOpt, setPouchOpt] = useState<number | null>(null);
-  /* Gümüşte kese seçilmeden sepete basılınca seçim işaretlenir. */
-  const [pouchMissing, setPouchMissing] = useState(false);
-  const choiceRef = useRef<HTMLDivElement>(null);
+  /* Gümüşte zorunlu kese ya da testi seçilmeden sepete basılınca o seçim işaretlenir. */
+  const [styleMissing, setStyleMissing] = useState<ChoiceKind | null>(null);
+  const styleTestRef = useRef<HTMLDivElement>(null);
   const [sealOpen, setSealOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideResolver = useRef<((ok: boolean) => void) | null>(null);
   const [adding, setAdding] = useState(false);
+  /* Sepet yüklenirken "Keseye At"a basıldı: sepet gelince zorunlu seçim uyarısı gösterilir. */
+  const [addQueued, setAddQueued] = useState(false);
+  const [cartWaitOver, setCartWaitOver] = useState(false);
   const [optionsLoaded, setOptionsLoaded] = useState(false);
   /* Toast metni kapanış geçişi boyunca kalır; görünürlük ayrı (referans v4: opaklık + kayma .3s, 2400 ms). */
   const [toast, setToast] = useState<string | null>(null);
@@ -691,10 +715,46 @@ export function CoinConfigurator(props: Props) {
   }, []);
 
   /* Materyal kapıları (referans v4 applyMaterialGates): hediye notu yalnız 14 ve 22 ayarda (gümüşte gizli,
-     zorunluluk da kalkar). Özetin üstünde gümüşte her zaman ve zorunlu kese seçimi, 14 ve 22 ayarda testi seçimi
-     görünür (Yiğit, 24.12.2026). */
-  const giftNoteVisible = showGiftNote && material !== "silver";
-  const pouchVisible = material === "silver";
+     zorunluluk da kalkar). Testi seçimi (Alp, 15.12.2026): 14 ve 22 ayarda her zaman, gümüşte yalnız bu ekleme
+     sepetteki gümüş sikkeleri 2 ve üstüne çıkaracaksa (sepette en az 1 gümüş varken) görünür ve zorunludur.
+     Kese seçimi (23.12.2026): gümüşte testi açılmamışken aynı yerde, zorunlu. */
+  const isSilver = material === "silver";
+  const giftNoteVisible = showGiftNote && !isSilver;
+  /* Kese mi testi mi, sepet gelmeden bilinemez. isCartInitialLoadFinished sunucuda ve ilk istemci çiziminde false'tur;
+     sepet yoksa ya da istek hata verirse de true olur. İstek hiç sonuçlanmazsa CART_WAIT_MS sonra kese gösterilir. */
+  useEffect(() => {
+    const t = window.setTimeout(() => setCartWaitOver(true), CART_WAIT_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+  const cartKnown = cartStore.isCartInitialLoadFinished || cartWaitOver;
+  /* addItemToCart, sepet kimliği tarayıcıdan silinmişse cartStore.cart'ı istek bitene kadar null yapar; ekleme sürerken
+     son adet korunur ki kese ile testi arasında gidip gelmesin. */
+  const silverInCart = useRef(0);
+  if (!adding) silverInCart.current = product ? cartMaterialCount(cartStore.cart?.orderLineItems, product.id, "silver") : 0;
+  /* Özetin üstünde görünen seçim; null = gümüşte sepet bekleniyor. */
+  const choiceKind: ChoiceKind | null = !isSilver ? "testi" : !cartKnown ? null : silverInCart.current + 1 >= 2 ? "testi" : "pouch";
+
+  const styleTest = [
+    { src: imgSrc(styleTestImage1), alt: styleTestAlt1 },
+    { src: imgSrc(styleTestImage2), alt: styleTestAlt2 },
+    { src: imgSrc(styleTestImage3), alt: styleTestAlt3 },
+  ]
+    .map((s, i) => ({ ...s, i }))
+    .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
+  /* 14/22 ayarda ilk testi hazır seçili gelir; gümüşte müşteri kendisi seçer. */
+  const activeStyle = isSilver ? silverStyleOpt : styleTest.some((s) => s.i === styleOpt) ? styleOpt : styleTest[0]?.i ?? null;
+  /* Zorunlu seçim olduğu için görseli boş kese de listede kalır; kartında görsel yerine adı yazar. */
+  const pouches = [
+    { src: imgSrc(pouchImage1), alt: pouchAlt1, i: 0 },
+    { src: imgSrc(pouchImage2), alt: pouchAlt2, i: 1 },
+    { src: imgSrc(pouchImage3), alt: pouchAlt3, i: 2 },
+  ];
+  const choices: Record<ChoiceKind, Choice> = {
+    pouch: { kind: "pouch", label: pouchLabel, items: pouches, active: pouchOpt, select: setPouchOpt, required: true, missingToast: pouchMissingToast },
+    testi: { kind: "testi", label: styleTestLabel, items: styleTest, active: activeStyle, select: isSilver ? setSilverStyleOpt : setStyleOpt, required: isSilver, missingToast: styleTestMissingToast },
+  };
+  const choice = choiceKind && choices[choiceKind];
+  const choiceName = choice?.items.find((s) => s.i === choice.active)?.alt ?? "";
 
   /* Hediye notu: yalnız sikkedeki serilerin parşömeni seçilebilir (tek yüz 1, çift yüz en çok 2). */
   const giftAllowed: Series[] = backEnabled && back.series !== front.series ? [front.series, back.series] : [front.series];
@@ -724,6 +784,9 @@ export function CoinConfigurator(props: Props) {
       // UV fosfor seçeneği referans v4'te kaldırıldı; admin'de "Mısır (UV Fosfor)" değeri kalsa da seçilmez.
       gnCiv === "misir" ? ["uv"] : [],
     );
+    // Yalnız geçerli seçimin adı yazılır, diğeri boş kalır; opsiyon sette yoksa setText bir şey yapmaz.
+    setText(findOption(options, optPouch), choiceKind === "pouch" ? choiceName : "");
+    setText(findOption(options, optTesti), choiceKind === "testi" ? choiceName : "");
     for (const [prefix, f, active] of faces) {
       const rule = SERIES_RULES[f.series];
       setChoiceByKeywords(findOption(options, prefix, optSeries), active ? [f.series === "roma" ? "roma" : f.series === "osmanli" ? "osman" : "misir"] : []);
@@ -741,7 +804,7 @@ export function CoinConfigurator(props: Props) {
   };
   useEffect(() => {
     syncOptions();
-  }, [options, front, back, backEnabled, isPlated, platingOpt, giftNote, giftAllowedKey, giftNoteVisible, is22]);
+  }, [options, front, back, backEnabled, isPlated, platingOpt, giftNote, giftAllowedKey, giftNoteVisible, is22, choiceKind, choiceName]);
 
   /* ------------------------------------------------------------ özet */
   const genderLabel = (f: FaceState) => (f.gender === "M" ? props.genderMale ?? "♂ Bay" : props.genderFemale ?? "♀ Bayan");
@@ -774,11 +837,15 @@ export function CoinConfigurator(props: Props) {
     return false;
   };
 
-  const pouchOk = (): boolean => {
-    if (!pouchVisible || pouchOpt != null) return true;
-    setPouchMissing(true);
-    showToast(pouchMissingToast);
-    choiceRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  const styleTestOk = (): boolean => {
+    if (!choice) {
+      setAddQueued(true);
+      return false;
+    }
+    if (!choice.required || !choice.items.length || choice.active != null) return true;
+    setStyleMissing(choice.kind);
+    showToast(choice.missingToast);
+    styleTestRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     return false;
   };
 
@@ -786,14 +853,22 @@ export function CoinConfigurator(props: Props) {
     if (!product || adding) return;
     if (!consentOk()) return;
     if (!giftNoteOk()) return;
-    if (!pouchOk()) return;
+    if (!styleTestOk()) return;
     if (sealText) setSealOpen(true);
     else void addToCartConfirmed();
   };
 
+  useEffect(() => {
+    if (!addQueued || !choiceKind) return;
+    setAddQueued(false);
+    styleTestOk();
+  }, [addQueued, choiceKind]);
+
   const addToCartConfirmed = async () => {
     if (!product) return;
     setSealOpen(false);
+    // Onay penceresi açıkken geç gelen sepet keseyi testiye çevirmiş olabilir.
+    if (!styleTestOk()) return;
     setAdding(true);
     try {
       syncOptions();
@@ -826,6 +901,9 @@ export function CoinConfigurator(props: Props) {
         return;
       }
       if (optionSet) initProductOptionSetValues(optionSet);
+      // Gümüşte her sikkenin kesesi ya da testisi ayrı seçilir; önceki seçim sonraki sikkeye hazır seçili geçmesin.
+      setPouchOpt(null);
+      setSilverStyleOpt(null);
       showToast(addedToast);
       window.dispatchEvent(new CustomEvent("ikas:open-cart-sidebar"));
     } catch (err) {
@@ -933,24 +1011,22 @@ export function CoinConfigurator(props: Props) {
     lastShownTotal.current = shownTotal;
     if (prev != null && shownTotal != null && prev !== shownTotal) setPricePop((n) => n + 1);
   }, [shownTotal]);
-  const styleTest = [
-    { src: imgSrc(styleTestImage1), alt: styleTestAlt1 },
-    { src: imgSrc(styleTestImage2), alt: styleTestAlt2 },
-    { src: imgSrc(styleTestImage3), alt: styleTestAlt3 },
-  ]
-    .map((s, i) => ({ ...s, i }))
-    .filter((s): s is { src: string; alt: string; i: number } => !!s.src);
-  /* İlk testi hazır seçili gelir; keseyi müşteri kendisi seçer. */
-  const activeStyle = styleTest.some((s) => s.i === styleOpt) ? styleOpt : styleTest[0]?.i ?? null;
-  /* Zorunlu seçim olduğu için görseli boş kese de listede kalır; kartında görsel yerine adı yazar. */
-  const pouches = [
-    { src: imgSrc(pouchImage1), alt: pouchAlt1, i: 0 },
-    { src: imgSrc(pouchImage2), alt: pouchAlt2, i: 1 },
-    { src: imgSrc(pouchImage3), alt: pouchAlt3, i: 2 },
-  ];
-  const choice = pouchVisible
-    ? { label: pouchLabel, items: pouches, active: pouchOpt, select: setPouchOpt }
-    : { label: styleTestLabel, items: styleTest, active: activeStyle, select: setStyleOpt };
+  const choicePicker = (c: Choice) => (
+    <div key={c.kind} className={cx("cfg__style-test", c.kind !== choiceKind && "is-off", c.required && styleMissing === c.kind && c.active == null && "is-missing")}>
+      {c.label && <p className="cfg__style-label">{c.label}</p>}
+      <div className="cfg__style-grid">
+        {c.items.map((s) => (
+          <button key={s.i} type="button" className={cx("cfg__style-opt", !s.src && "is-empty", c.active === s.i && "is-active")} aria-pressed={c.active === s.i} onClick={() => {
+              c.select(s.i);
+              setStyleMissing(null);
+            }}>
+            {s.src ? <img src={s.src} alt={s.alt} loading="lazy" /> : s.alt}
+            <span className="cfg__style-check" aria-hidden="true">✓</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   /* Boyut seçimi (referans v4): 1. adımdaki kartlar. */
   const sizePicker =
@@ -1155,17 +1231,12 @@ export function CoinConfigurator(props: Props) {
             <h3 className="cfg__step-title">{step4Title} <em>{step4TitleAccent}</em></h3>
             {step4Hint && <p className="cfg__hint">{step4Hint}</p>}
 
-            {choice.items.length > 0 && (
-              <div key={pouchVisible ? "pouch" : "testi"} ref={choiceRef} className={cx("cfg__style-test", pouchVisible && pouchMissing && pouchOpt == null && "is-missing")}>
-                {choice.label && <p className="cfg__style-label">{choice.label}</p>}
-                <div className="cfg__style-grid">
-                  {choice.items.map((s) => (
-                    <button key={s.i} type="button" className={cx("cfg__style-opt", !s.src && "is-empty", choice.active === s.i && "is-active")} aria-pressed={choice.active === s.i} onClick={() => choice.select(s.i)}>
-                      {s.src ? <img src={s.src} alt={s.alt} loading="lazy" /> : s.alt}
-                      <span className="cfg__style-check" aria-hidden="true">✓</span>
-                    </button>
-                  ))}
-                </div>
+            {/* Gümüşte kese ve testi aynı hücrededir; görünmeyen, yüksekliğini korur. Böylece sepet gelince de adet
+                değişince de alttaki özet ve buton yerinden oynamaz. */}
+            {(styleTest.length > 0 || choiceKind !== "testi") && (
+              <div ref={styleTestRef} className="cfg__choice">
+                {isSilver && choicePicker(choices.pouch)}
+                {styleTest.length > 0 && choicePicker(choices.testi)}
               </div>
             )}
 
@@ -1199,7 +1270,7 @@ export function CoinConfigurator(props: Props) {
               </div>
             </div>
 
-            <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!product || adding} onClick={addToCart}>
+            <button ref={addBtnRef} type="button" className="mon-btn mon-btn--brushed cfg__add" disabled={!product || adding || addQueued} onClick={addToCart}>
               {adding ? addingText : addToCartText}
             </button>
             {!product && productMissingText && <p className="cfg__notice cfg__notice--center">{productMissingText}</p>}
