@@ -44,6 +44,8 @@ export const OPTION_CONTRACT = {
   note: "Sipariş Notu",
   giftNote: "Hediye Notu",
   parchment: "Parşömen",
+  pouch: "Kese",
+  testi: "Testi",
 } as const;
 
 /** Opsiyon setindeki tüm opsiyonlar (çocuklar dahil, düzleştirilmiş). */

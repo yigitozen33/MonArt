@@ -296,7 +296,11 @@
 .cfg__v-note { font-style: italic; color: var(--text-dim); }
 .cfg__total { font-family: var(--f-deco); font-weight: 700; font-size: 22px; font-style: normal; }
 
-/* Testi seçimi (yalnız görsel; gümüşte 2+ adette zorunlu) */
+/* Testi ve kese seçimi (gümüşte kese, 2+ adette testi zorunlu) */
+/* Gümüşte kese ve testi üst üste durur, yalnız biri görünür; alan ikisinin yükseğinde sabit kalır. */
+.cfg__choice { display: grid; grid-template-columns: minmax(0, 1fr); }
+.cfg__choice > * { grid-area: 1 / 1; align-self: center; }
+.cfg__choice > .is-off { visibility: hidden; }
 .cfg__style-test { margin: 0 0 22px; }
 .cfg__style-label {
   margin: 0 0 12px;
@@ -313,15 +317,18 @@
   position: relative;
   aspect-ratio: 1 / 1;
   padding: 0;
-  overflow: hidden;
   border: 2px solid rgba(122,90,16,0.4);
   border-radius: var(--r-card);
   background: #000;
   cursor: pointer;
   transition: border-color .25s, transform .25s, box-shadow .25s;
 }
-.cfg__style-opt img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+.cfg__style-opt img { display: block; width: 100%; height: 100%; border-radius: calc(var(--r-card) - 2px); object-fit: cover; object-position: center 42%; }
+/* Görseli seçilmemiş kese: kart zemininde adı yazar. */
+.cfg__style-opt.is-empty { padding: 0 6px; background: var(--dark); font-family: var(--f-body); font-size: 11px; font-weight: 500; line-height: 1.35; color: var(--text); }
 .cfg__style-opt:hover { border-color: rgba(201,168,76,0.7); transform: translateY(-2px); }
+/* Kart yükselince alttan boşalan 2 px de karta ait kalır; yoksa imleç alt kenardayken kart inip kalkar. */
+.cfg__style-opt:hover::after { content: ""; position: absolute; inset: 0 -2px -4px; }
 .cfg__style-opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cfg__style-opt.is-active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.35), 0 6px 16px -4px rgba(0,0,0,0.5); }
 .cfg__style-check {
@@ -343,34 +350,9 @@
   transition: opacity .2s, transform .2s;
 }
 .cfg__style-opt.is-active .cfg__style-check { opacity: 1; transform: scale(1); }
-/* Gümüşte zorunlu testi seçilmeden sepete basıldı (hediye notu eksik uyarısıyla aynı dil). */
+/* Gümüşte zorunlu kese ya da testi seçilmeden sepete basıldı (hediye notu eksik uyarısıyla aynı dil). */
 .cfg__style-test.is-missing .cfg__style-label { color: var(--error); }
 .cfg__style-test.is-missing .cfg__style-opt { border-color: var(--error); box-shadow: 0 0 0 3px rgba(176,52,52,.16); }
-
-/* Define Deneyimi (gümüşte 2+ adet testi): Keseye At'ın üstünde bilgi satırı, testi açılınca aynı adla başlık.
-   Başlık adım başlığının italik vurgusuyla aynı dil; büyük harf yok (Türkçe i). */
-.cfg__define-note {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 22px;
-  padding: 14px 12px;
-  border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  text-align: center;
-}
-.cfg__define-head { margin: 0 0 14px; text-align: center; }
-.cfg__define-title { display: block; margin: 0; font-family: var(--f-deco); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--gold); }
-.cfg__define-title::before,
-.cfg__define-title::after { content: "✦"; margin: 0 10px; font-size: 9px; font-style: normal; vertical-align: 0.3em; opacity: .8; }
-.cfg__define-text { display: block; margin: 4px 0 0; font-family: var(--f-body); font-weight: 300; font-size: 13px; line-height: 1.55; color: var(--ink-soft); text-wrap: balance; }
-.cfg__define-note .cfg__define-text { margin: 0; }
-.cfg__style-test.is-missing .cfg__define-title { color: var(--error); }
-.cfg:not(.mon-night) .cfg__define-title { color: var(--cfg-day-em); }
-.cfg:not(.mon-night) .cfg__define-text { color: var(--cfg-day-soft); }
-.cfg:not(.mon-night) .cfg__style-test.is-missing .cfg__define-title { color: var(--error); }
-.cfg.mon-night .cfg__define-text { font-style: italic; font-weight: 400; color: rgba(255,255,255,.6); }
 
 /* Gündüz: özet paneli çerçevesiz (referans "KUTUSUZ"). Önizleme iki temada da çerçevesiz; mobil çubuk aşağıda zeminli. */
 .cfg:not(.mon-night) .cfg__summary {

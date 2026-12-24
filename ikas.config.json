@@ -3734,6 +3734,88 @@
           "description": "Gümüşte testi seçimi açılınca başlığın altında görünür",
           "defaultValue": "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
           "groupId": "styleTest"
+        },
+        {
+          "name": "pouchLabel",
+          "displayName": "Kese Seçimi Başlığı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Bir kese beğenin",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage1",
+          "displayName": "Kese Görseli 1",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Beyaz kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt1",
+          "displayName": "Kese Görseli 1 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Beyaz kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage2",
+          "displayName": "Kese Görseli 2",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Siyah kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt2",
+          "displayName": "Kese Görseli 2 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Siyah kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage3",
+          "displayName": "Kese Görseli 3",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Kahverengi kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt3",
+          "displayName": "Kese Görseli 3 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kahverengi kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchMissingToast",
+          "displayName": "Eksik Kese Uyarısı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Siparişe devam etmek için bir kese seçin.",
+          "groupId": "pouch"
+        },
+        {
+          "name": "optPouch",
+          "displayName": "Kese Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüşte seçilen kesenin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Kese",
+          "groupId": "options"
+        },
+        {
+          "name": "optTesti",
+          "displayName": "Testi Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Seçilen testinin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Testi",
+          "groupId": "options"
         }
       ],
       "propGroups": [
@@ -3832,6 +3914,11 @@
           "id": "artReverse",
           "name": "Arka Yüz Görselleri",
           "description": "2. yüz tasarlanmazsa arka yüzde serinin klasik arka yüzü (1. yüzün serisine göre)"
+        },
+        {
+          "id": "pouch",
+          "name": "Adım 4 · Kese Seçimi",
+          "description": "Gümüşte, sepette bu üründen gümüş sikke yokken görünür ve zorunludur"
         }
       ]
     },
