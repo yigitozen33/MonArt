@@ -4536,6 +4536,24 @@
           "required": false,
           "defaultValue": "#FBFAF7",
           "groupId": "appearance"
+        },
+        {
+          "name": "goldOnSale",
+          "displayName": "Altın Satışta (14 / 22 Ayar)",
+          "type": "BOOLEAN",
+          "required": false,
+          "groupId": "grid",
+          "description": "Kapalıyken 14 ve 22 ayar kartlarında 'Çok Yakında' etiketi görünür; büyütme penceresinde 'Bu Modeli Tasarla' yerine aynı etiket çıkar. Açınca altın kartlar eskisi gibi tasarıma yönlendirir.",
+          "defaultValue": false
+        },
+        {
+          "name": "goldSoonLabel",
+          "displayName": "Altın · Yakında Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "groupId": "grid",
+          "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında ve büyütme penceresinde görünen etiket",
+          "defaultValue": "Çok Yakında"
         }
       ],
       "propGroups": [

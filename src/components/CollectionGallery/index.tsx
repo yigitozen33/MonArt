@@ -3,7 +3,7 @@ import { Router, getDefaultSrc, createMediaSrcset, IkasImage } from "@ikas/bp-st
 import { Props } from "./types";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, linkHref, withQuery } from "../../utils/links";
-import { SERIES, Series, Gender, MaterialKey, designQuery, parseSeries } from "../../utils/coin";
+import { SERIES, Series, Gender, MaterialKey, designQuery, materialOnSale, parseSeries } from "../../utils/coin";
 import Lightbox, { LightboxItem } from "../../sub-components/Lightbox";
 
 type RowKey = "Silver" | "Gold14" | "Gold22";
@@ -29,6 +29,8 @@ interface Cell {
   colText: string;
   rowText: string;
   is22k: boolean;
+  /** Altın satışı kapalıyken 14 / 22 ayar: "Çok Yakında" etiketi, lightbox'ta tasarla linki yerine aynı etiket */
+  soon: boolean;
   lbIndex: number;
 }
 
@@ -56,6 +58,8 @@ export function CollectionGallery(props: Props) {
     rowSilver = "925 Gümüş",
     row14k = "14 Ayar",
     row22k = "22 Ayar",
+    goldOnSale = false,
+    goldSoonLabel = "Çok Yakında",
     genderMale = "Erkek",
     genderFemale = "Kadın",
     showEmptyCells = true,
@@ -131,6 +135,7 @@ export function CollectionGallery(props: Props) {
   const lbItems: LightboxItem[] = [];
   if (active) {
     for (const row of ROWS) {
+      const soon = !materialOnSale(row.material, goldOnSale) && !!goldSoonLabel;
       for (const col of COLS) {
         const image = (p[`${active.key}${row.key}${col.key}`] as IkasImage | null | undefined) ?? null;
         const gender = col.gender ? (col.gender === "M" ? genderMale : genderFemale) : "";
@@ -144,6 +149,7 @@ export function CollectionGallery(props: Props) {
           colText: colLabel[col.key],
           rowText: rowLabel[row.key],
           is22k: row.key === "Gold22",
+          soon,
           lbIndex: -1,
         };
         if (image) {
@@ -153,7 +159,8 @@ export function CollectionGallery(props: Props) {
             alt: `${active.tab} · ${colLabel[col.key]} · ${rowLabel[row.key]}`,
             title: name,
             subtitle: sub,
-            ctaHref: designHref ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
+            ctaHref: designHref && !soon ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
+            soonLabel: soon ? goldSoonLabel : undefined,
           });
         }
         if (image || showEmptyCells) cells.push(cell);
@@ -257,7 +264,7 @@ export function CollectionGallery(props: Props) {
                     key={c.id}
                     type="button"
                     className={cx("cg-item", c.is22k && "is-22k")}
-                    aria-label={`${lbOpen}: ${c.name} · ${c.sub}`}
+                    aria-label={`${lbOpen}: ${c.name} · ${c.sub}${c.soon ? ` · ${goldSoonLabel}` : ""}`}
                     onClick={() => setLbIndex(c.lbIndex)}
                   >
                     <img
@@ -270,16 +277,26 @@ export function CollectionGallery(props: Props) {
                       decoding="async"
                       draggable={false}
                     />
+                    {c.soon && (
+                      <span className="cg-item__soon" aria-hidden="true">
+                        {goldSoonLabel}
+                      </span>
+                    )}
                     <span className="cg-item__overlay" aria-hidden="true">
                       <span className="cg-item__name">{c.colText}</span>
                       <span className="cg-item__sub">{c.rowText}</span>
                     </span>
                   </button>
                 ) : (
-                  <div key={c.id} className="cg-item cg-item--empty" aria-hidden="true">
-                    <span className="cg-item__ast">✦</span>
-                    <span className="cg-item__tag">
-                      {c.colText} · {c.rowText}
+                  /* Görselsiz yuva: boş kutu değil, kolon ve materyal adı okunan sade bir kart.
+                     Altın satışı kapalıyken üstte "Çok Yakında" başlığı da yer alır; gümüşte yalnız adlar. */
+                  <div key={c.id} className={cx("cg-item cg-item--empty", c.soon && "is-soon")}>
+                    <span className="cg-item__ph">
+                      <span className="cg-item__ast" aria-hidden="true">✦</span>
+                      {c.soon && <span className="cg-item__soon-title">{goldSoonLabel}</span>}
+                      <span className="cg-item__tag">
+                        {c.colText} · {c.rowText}
+                      </span>
                     </span>
                   </div>
                 ),

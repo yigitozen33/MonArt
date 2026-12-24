@@ -173,6 +173,20 @@
 }
 .lb__cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(240,208,96,0.42); }
 .lb__cta-ast { color: #5A4310; }
+/* Altın satışı kapalıyken CTA yerine: tıklanmaz etiket, CTA ile aynı yerde */
+.lb__soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 22px;
+  border: 1px solid color-mix(in oklch, var(--lb-gold) 60%, transparent);
+  border-radius: var(--r-btn);
+  font-family: var(--f-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lb-gold-light);
+}
 .lb__hint {
   display: none;
   margin-top: 10px;

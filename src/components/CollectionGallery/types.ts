@@ -96,4 +96,8 @@ export interface Props {
   misirGold22Packaging?: IkasImage | null;
   anchorId?: string;
   backgroundColor?: string;
+  /** Kapalıyken 14 ve 22 ayar kartlarında 'Çok Yakında' etiketi görünür; büyütme penceresinde 'Bu Modeli Tasarla' yerine aynı etiket çıkar. Açınca altın kartlar eskisi gibi tasarıma yönlendirir. */
+  goldOnSale?: boolean;
+  /** Altın satışı kapalıyken 14 ve 22 ayar kartlarında ve büyütme penceresinde görünen etiket */
+  goldSoonLabel?: string;
 }
