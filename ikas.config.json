@@ -4552,8 +4552,26 @@
           "type": "TEXT",
           "required": false,
           "groupId": "grid",
-          "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında ve büyütme penceresinde görünen etiket",
+          "description": "Altın satışı kapalıyken 14 ve 22 ayar görselli kartlarda rozet ve büyütme penceresinde etiket. Boş bırakılırsa ikisi de gösterilmez.",
           "defaultValue": "Çok Yakında"
+        },
+        {
+          "name": "overlayStrength",
+          "displayName": "Hover Katmanı Yoğunluğu",
+          "type": "NUMBER_RANGE",
+          "required": false,
+          "defaultValue": {
+            "value": 70,
+            "unit": "%"
+          },
+          "groupId": "appearance",
+          "numberRangeData": {
+            "min": 0,
+            "max": 100,
+            "interval": 5,
+            "unit": "%"
+          },
+          "description": "Görselli kartın üstüne gelince alt kısımda ad ve materyalin arkasındaki katman. 0: katman ve yazı gösterilmez."
         }
       ],
       "propGroups": [
