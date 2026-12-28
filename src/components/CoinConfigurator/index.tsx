@@ -165,6 +165,8 @@ interface Choice {
   select: (i: number) => void;
   required: boolean;
   missingToast: string;
+  /** Başlığın üstündeki Define Deneyimi notunun metni; boşsa not yok. */
+  note: string;
 }
 /** Sepet isteği hiç sonuçlanmazsa gümüşte seçim en çok bu kadar gizli kalır. */
 const CART_WAIT_MS = 8000;
@@ -261,6 +263,10 @@ export function CoinConfigurator(props: Props) {
     styleTestAlt2 = "Seçenek 2",
     styleTestAlt3 = "Seçenek 3",
     styleTestMissingToast = "Siparişe devam etmek için bir testi seçin.",
+    defineTitle = "Define Deneyimi",
+    defineInfoText = "2 gümüş sikkede keseniz testiye dönüşür.",
+    defineGoldInfoText = "2 gümüş ya da 1 altın sikkede keseniz testiye dönüşür.",
+    defineSelectText = "2. gümüş sikkenizle testi sizin, birini seçin.",
     pouchLabel = "Bir kese beğenin",
     pouchImage1,
     pouchImage2,
@@ -749,9 +755,12 @@ export function CoinConfigurator(props: Props) {
     { src: imgSrc(pouchImage2), alt: pouchAlt2, i: 1 },
     { src: imgSrc(pouchImage3), alt: pouchAlt3, i: 2 },
   ];
+  /* Define Deneyimi notu yalnız gümüşte görünür (Yiğit, 28.12.2026). Altını yalnız üründe aktif altın varyantı varken anar;
+     "Çok Yakında" ayarına bakmaz. #11 birleşince: materialOnSale(product, "14k") || materialOnSale(product, "22k"). */
+  const goldOnSale = !!product?.variants?.some((v) => v.isActive !== false && v.variantValues?.some((vv) => ["14k", "22k"].includes(materialFromLabel(vv.name) ?? "")));
   const choices: Record<ChoiceKind, Choice> = {
-    pouch: { kind: "pouch", label: pouchLabel, items: pouches, active: pouchOpt, select: setPouchOpt, required: true, missingToast: pouchMissingToast },
-    testi: { kind: "testi", label: styleTestLabel, items: styleTest, active: activeStyle, select: isSilver ? setSilverStyleOpt : setStyleOpt, required: isSilver, missingToast: styleTestMissingToast },
+    pouch: { kind: "pouch", label: pouchLabel, items: pouches, active: pouchOpt, select: setPouchOpt, required: true, missingToast: pouchMissingToast, note: goldOnSale ? defineGoldInfoText : defineInfoText },
+    testi: { kind: "testi", label: styleTestLabel, items: styleTest, active: activeStyle, select: isSilver ? setSilverStyleOpt : setStyleOpt, required: isSilver, missingToast: styleTestMissingToast, note: isSilver ? defineSelectText : "" },
   };
   const choice = choiceKind && choices[choiceKind];
   const choiceName = choice?.items.find((s) => s.i === choice.active)?.alt ?? "";
@@ -1011,8 +1020,18 @@ export function CoinConfigurator(props: Props) {
     lastShownTotal.current = shownTotal;
     if (prev != null && shownTotal != null && prev !== shownTotal) setPricePop((n) => n + 1);
   }, [shownTotal]);
+  const defineThumb = imgSrc(styleTestImage1);
   const choicePicker = (c: Choice) => (
     <div key={c.kind} className={cx("cfg__style-test", c.kind !== choiceKind && "is-off", c.required && styleMissing === c.kind && c.active == null && "is-missing")}>
+      {c.note && (
+        <div className="cfg__define">
+          {defineThumb && <img src={defineThumb} alt="" loading="lazy" />}
+          <div>
+            {defineTitle && <p className="cfg__define-title">{defineTitle}</p>}
+            <p className="cfg__define-text">{c.note}</p>
+          </div>
+        </div>
+      )}
       {c.label && <p className="cfg__style-label">{c.label}</p>}
       <div className="cfg__style-grid">
         {c.items.map((s) => (

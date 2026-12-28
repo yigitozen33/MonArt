@@ -3713,7 +3713,7 @@
           "displayName": "Define Deneyimi · Başlık",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüşte 2+ adet testi seçimi ve bilgi satırının adı",
+          "description": "Gümüş seçiliyken kese ya da testi seçiminin üstündeki notun başlığı",
           "defaultValue": "Define Deneyimi",
           "groupId": "styleTest"
         },
@@ -3722,8 +3722,8 @@
           "displayName": "Define Deneyimi · Bilgi Satırı",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür",
-          "defaultValue": "2 ve üzeri gümüş sikke siparişinizde testi seçimi sizi bekliyor.",
+          "description": "Gümüş seçiliyken, sepette henüz gümüş yokken kese seçiminin üstünde görünür",
+          "defaultValue": "2 gümüş sikkede keseniz testiye dönüşür.",
           "groupId": "styleTest"
         },
         {
@@ -3731,8 +3731,8 @@
           "displayName": "Define Deneyimi · Seçim Açıklaması",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüşte testi seçimi açılınca başlığın altında görünür",
-          "defaultValue": "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
+          "description": "Gümüş seçiliyken, sepette gümüş varken testi seçiminin üstünde görünür",
+          "defaultValue": "2. gümüş sikkenizle testi sizin, birini seçin.",
           "groupId": "styleTest"
         },
         {
@@ -3816,6 +3816,15 @@
           "description": "Seçilen testinin alt metni siparişte bu opsiyona yazılır",
           "defaultValue": "Testi",
           "groupId": "options"
+        },
+        {
+          "name": "defineGoldInfoText",
+          "displayName": "Define Deneyimi · Bilgi Satırı (altın satıştayken)",
+          "type": "TEXT",
+          "required": false,
+          "description": "Üründe aktif altın varyantı varken Bilgi Satırı'nın yerine geçer",
+          "defaultValue": "2 gümüş ya da 1 altın sikkede keseniz testiye dönüşür.",
+          "groupId": "styleTest"
         }
       ],
       "propGroups": [

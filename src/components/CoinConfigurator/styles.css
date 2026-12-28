@@ -299,9 +299,15 @@
 /* Testi ve kese seçimi (gümüşte kese, 2+ adette testi zorunlu) */
 /* Gümüşte kese ve testi üst üste durur, yalnız biri görünür; alan ikisinin yükseğinde sabit kalır. */
 .cfg__choice { display: grid; grid-template-columns: minmax(0, 1fr); }
-.cfg__choice > * { grid-area: 1 / 1; align-self: center; }
+.cfg__choice > * { grid-area: 1 / 1; align-self: end; }
 .cfg__choice > .is-off { visibility: hidden; }
 .cfg__style-test { margin: 0 0 22px; }
+/* Define Deneyimi notu: kutusuz, alttaki seçimle aynı eksende ortalı; yazı dili kaplama kartınınki (.cfg__plate-name / -desc). */
+.cfg__define { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 20px; }
+.cfg__define img { flex: none; width: 40px; height: 40px; border-radius: var(--r-card); object-fit: cover; object-position: center 42%; }
+.cfg__define > div:only-child { text-align: center; }
+.cfg__define-title { margin: 0; font-family: var(--f-body); font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.cfg__define-text { margin: 2px 0 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 400; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .cfg__style-label {
   margin: 0 0 12px;
   font-family: var(--f-ui);
@@ -525,6 +531,8 @@
   .cfg__price { font-size: 17px; }
   .cfg__plate { grid-template-columns: 20px 1fr; row-gap: 8px; padding: 14px 15px; }
   .cfg__plate-price { grid-column: 2; justify-self: start; }
+  /* Metin iki satıra inince kutu tam genişliğe yayılıp sola yaslanmasın; kısa metinler bu ende tek satır kalır. */
+  .cfg__define > div { max-width: 264px; }
   .cfg__summary { padding: 18px 16px; }
   .cfg__row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cfg__v { text-align: left; }

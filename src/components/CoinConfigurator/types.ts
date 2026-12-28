@@ -305,11 +305,11 @@ export interface Props {
   glyphGuideAlt?: string;
   pgImageAlt?: string;
   styleTestMissingToast?: string;
-  /** Gümüşte 2+ adet testi seçimi ve bilgi satırının adı */
+  /** Gümüş seçiliyken kese ya da testi seçiminin üstündeki notun başlığı */
   defineTitle?: string;
-  /** Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür */
+  /** Gümüş seçiliyken, sepette henüz gümüş yokken kese seçiminin üstünde görünür */
   defineInfoText?: string;
-  /** Gümüşte testi seçimi açılınca başlığın altında görünür */
+  /** Gümüş seçiliyken, sepette gümüş varken testi seçiminin üstünde görünür */
   defineSelectText?: string;
   pouchLabel?: string;
   /** Beyaz kesenin fotoğrafı */
@@ -326,4 +326,6 @@ export interface Props {
   optPouch?: string;
   /** Seçilen testinin alt metni siparişte bu opsiyona yazılır */
   optTesti?: string;
+  /** Üründe aktif altın varyantı varken Bilgi Satırı'nın yerine geçer */
+  defineGoldInfoText?: string;
 }
