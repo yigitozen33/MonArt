@@ -311,12 +311,12 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
-  /** Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket. Altını satışa açmak için: editör › Tema Ayarları › Altın Satışta (14 / 22 Ayar) anahtarını açın; ana sayfa ve koleksiyon sayfası birlikte açılır. ikas admin'de 14 / 22 ayar varyantları da aktif ve stokta olmalı (değilse kartta Tükendi yazar). */
+  /** Üründe aktif varyantı olmayan 14 / 22 ayar kartında fiyat yerine görünen etiket. Bu kart yalnız editör › Tema Ayarları'ndaki altın Çok Yakında anahtarı açıkken çizilir; kapalıyken aktif varyantı olmayan altın kartı hiç görünmez. Altını satışa açmak için ikas admin'de 14 / 22 ayar varyantlarını aktif yapın: kart anahtardan bağımsız fiyatla ve seçilebilir olarak gelir. */
   goldSoonLabel?: string;
-  /** Altın satışı kapalıyken altın içeren bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) gelen müşteriye ve sepete eklemede gösterilen bildirim. */
+  /** Aktif varyantı olmayan altın, bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) ya da sepete eklemede istenince, Çok Yakında anahtarı açıkken gösterilen bildirim. Anahtar kapalıyken bunun yerine Stokta Yok bildirimi çıkar. */
   goldSoonToast?: string;
-  /** Altın satışı açıkken, seçili boyutta pasif ya da stoksuz olan materyal kartında fiyat yerine görünür. */
+  /** Satıştaki (aktif varyantı olan) materyalin seçili boyuttaki varyantı pasif, stoksuz ya da yoksa kartta fiyat yerine görünür. */
   soldOutLabel?: string;
-  /** Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; yanlış ürün eklenmez. */
+  /** Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; Çok Yakında anahtarı kapalıyken aktif varyantı olmayan altın istenince de bu çıkar. Yanlış ürün eklenmez. */
   soldOutToast?: string;
 }

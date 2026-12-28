@@ -3,9 +3,9 @@ import { Router, getDefaultSrc, createMediaSrcset, IkasImage } from "@ikas/bp-st
 import { Props } from "./types";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, linkHref, withQuery } from "../../utils/links";
-import { SERIES, Series, Gender, MaterialKey, designQuery, materialOnSale, parseSeries } from "../../utils/coin";
+import { SERIES, Series, Gender, MaterialKey, designQuery, parseSeries } from "../../utils/coin";
 import Lightbox, { LightboxItem } from "../../sub-components/Lightbox";
-import { isGoldOnSale } from "../../utils/gold-sale";
+import { showGoldSoon } from "../../utils/gold-sale";
 
 type RowKey = "Silver" | "Gold14" | "Gold22";
 type ColKey = "Male" | "Female" | "Model" | "Packaging";
@@ -30,7 +30,7 @@ interface Cell {
   colText: string;
   rowText: string;
   is22k: boolean;
-  /** Altın satışı kapalıyken 14 / 22 ayar: lightbox'ta tasarla linki yok (yerine metin de yok) */
+  /** Altın "Çok Yakında" anahtarı açıkken 14 / 22 ayar: lightbox'ta tasarla linki yok (yerine metin de yok) */
   goldOff: boolean;
   lbIndex: number;
 }
@@ -80,8 +80,9 @@ export function CollectionGallery(props: Props) {
   const text = (key: string) => (typeof p[key] === "string" ? (p[key] as string) : "");
 
   const theme = useSectionTheme();
-  /* Altın satışı: Tema Ayarları › "Altın Satışta (14 / 22 Ayar)"; kapalıyken altın büyütmede tasarla linki yok. */
-  const goldOnSale = isGoldOnSale();
+  /* Galeri ürün verisi görmez: Tema Ayarları'ndaki altın "Çok Yakında" anahtarı açıkken altın büyütmede tasarla linki
+     yok; kapalıyken var (bkz. utils/gold-sale.ts). */
+  const goldSoon = showGoldSoon();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   /* Sekme adı boş bırakılan seri gizlenir. */
@@ -140,7 +141,7 @@ export function CollectionGallery(props: Props) {
   const lbItems: LightboxItem[] = [];
   if (active) {
     for (const row of ROWS) {
-      const goldOff = !materialOnSale(row.material, goldOnSale);
+      const goldOff = row.material !== "silver" && goldSoon;
       for (const col of COLS) {
         const image = (p[`${active.key}${row.key}${col.key}`] as IkasImage | null | undefined) ?? null;
         const gender = col.gender ? (col.gender === "M" ? genderMale : genderFemale) : "";

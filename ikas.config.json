@@ -3741,7 +3741,7 @@
           "type": "TEXT",
           "required": false,
           "groupId": "step1",
-          "description": "Altın satışı kapalıyken 14 ve 22 ayar kartlarında fiyat yerine görünen etiket. Altını satışa açmak için: editör › Tema Ayarları › Altın Satışta (14 / 22 Ayar) anahtarını açın; ana sayfa ve koleksiyon sayfası birlikte açılır. ikas admin'de 14 / 22 ayar varyantları da aktif ve stokta olmalı (değilse kartta Tükendi yazar).",
+          "description": "Üründe aktif varyantı olmayan 14 / 22 ayar kartında fiyat yerine görünen etiket. Bu kart yalnız editör › Tema Ayarları'ndaki altın Çok Yakında anahtarı açıkken çizilir; kapalıyken aktif varyantı olmayan altın kartı hiç görünmez. Altını satışa açmak için ikas admin'de 14 / 22 ayar varyantlarını aktif yapın: kart anahtardan bağımsız fiyatla ve seçilebilir olarak gelir.",
           "defaultValue": "Çok Yakında"
         },
         {
@@ -3749,8 +3749,8 @@
           "displayName": "Altın · Yakında Bildirimi",
           "type": "TEXT",
           "required": false,
-          "description": "Altın satışı kapalıyken altın içeren bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) gelen müşteriye ve sepete eklemede gösterilen bildirim.",
-          "defaultValue": "14 ve 22 ayar altın yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
+          "description": "Aktif varyantı olmayan altın, bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) ya da sepete eklemede istenince, Çok Yakında anahtarı açıkken gösterilen bildirim. Anahtar kapalıyken bunun yerine Stokta Yok bildirimi çıkar.",
+          "defaultValue": "14 ve 22 ayar altın çok yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
           "groupId": "step1"
         },
         {
@@ -3758,7 +3758,7 @@
           "displayName": "Materyal · Tükendi Etiketi",
           "type": "TEXT",
           "required": false,
-          "description": "Altın satışı açıkken, seçili boyutta pasif ya da stoksuz olan materyal kartında fiyat yerine görünür.",
+          "description": "Satıştaki (aktif varyantı olan) materyalin seçili boyuttaki varyantı pasif, stoksuz ya da yoksa kartta fiyat yerine görünür.",
           "defaultValue": "Tükendi",
           "groupId": "step1"
         },
@@ -3767,7 +3767,7 @@
           "displayName": "Materyal · Stokta Yok Bildirimi",
           "type": "TEXT",
           "required": false,
-          "description": "Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; yanlış ürün eklenmez.",
+          "description": "Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; Çok Yakında anahtarı kapalıyken aktif varyantı olmayan altın istenince de bu çıkar. Yanlış ürün eklenmez.",
           "defaultValue": "Bu materyal bu boyutta şu an stokta yok; lütfen başka bir materyal ya da boyut seçin.",
           "groupId": "step1"
         }
