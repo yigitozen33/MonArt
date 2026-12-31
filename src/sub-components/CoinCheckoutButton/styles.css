@@ -1,60 +1,13 @@
-/* ===== "Ödemeye Geç" — referans v2 .btn-coin-checkout ===== */
-.coin-pay {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  width: 100%;
-  padding: 16px 22px 14px;
-  border-radius: var(--r-btn);
-  border: 1px solid rgba(201, 168, 76, 0.6);
-  background: linear-gradient(180deg, #1a160f 0%, #0c0a06 100%);
-  color: #f4d27a;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform var(--dur, .25s) ease, box-shadow var(--dur, .25s) ease, border-color var(--dur, .25s) ease;
-}
-.coin-pay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(244, 210, 122, 0.18) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.8s ease;
-  pointer-events: none;
-}
-.coin-pay:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: rgba(244, 210, 122, 0.95);
-  box-shadow: 0 12px 30px -10px rgba(244, 210, 122, 0.18), 0 0 0 1px rgba(244, 210, 122, 0.18);
-}
-.coin-pay:hover:not(:disabled)::before { transform: translateX(120%); }
-.coin-pay:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.coin-pay:disabled { opacity: 0.45; cursor: not-allowed; }
-.coin-pay:disabled::before { display: none; }
-.coin-pay[aria-busy="true"] { opacity: 0.7; cursor: progress; }
-
-.coin-pay__label {
-  position: relative;
-  z-index: 1;
-  font-family: var(--f-body);
-  font-weight: 600;
-  font-size: 14.5px;
-  letter-spacing: 0.15em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: #F8E3A8;
-}
-
+/* ===== "Ödemeye Geç": birincil düğme + sikke yığını =====
+   Zemin, punto ve durumlar global.css "BUTONLAR"dan gelir; burada yalnız sikke var. */
 .coin-pay__icon {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  width: 58px;
-  height: 52px;
-  margin-left: -10px;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+  width: 46px;
+  height: 40px;
+  margin-block: -8px;             /* sikke düğmeyi 52px'ten uzatmasın */
+  filter: drop-shadow(0 2px 3px rgba(40, 26, 0, 0.5));
 }
 .coin-pay__img {
   display: block;
@@ -73,19 +26,7 @@
 .coin-pay:hover:not(:disabled) .coin-pay__top { transform: translate(-1px, -0.8px) rotate(-2deg); }
 .coin-pay:hover:not(:disabled) .coin-pay__lean { transform: rotate(22deg); transform-origin: 49px 32.5px; }
 
-@media (max-width: 720px) {
-  .coin-pay { gap: 16px; }
-  .coin-pay__label { font-size: 13.5px; letter-spacing: 0.12em; }
-  .coin-pay__icon { width: 50px; height: 45px; margin-left: -6px; }
-}
-
-@media (max-width: bp(5Xmvk6D0gV)) {
-  .coin-pay { padding: 14px 16px 12px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .coin-pay,
-  .coin-pay::before,
   .coin-pay__img,
   .coin-pay__top,
   .coin-pay__lean { transition: none; }

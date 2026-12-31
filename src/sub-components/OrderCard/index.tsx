@@ -64,7 +64,7 @@ const OrderCard = observer(function OrderCard({ order, t }: Props) {
           <span className="ocard__label">{t.orderTotalLabel}</span>
           {getIkasOrderFormattedTotalFinalPrice(order)}
         </span>
-        <a className="acc-link ocard__detail" href={link.href} onClick={link.onClick}>
+        <a className="mon-btn mon-btn--quiet ocard__detail" href={link.href} onClick={link.onClick}>
           {t.orderDetailText}
           <span aria-hidden="true"> →</span>
         </a>

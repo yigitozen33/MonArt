@@ -7,6 +7,7 @@ import {
   setNewsletterSubscriptionFormEmail,
   submitNewsletterSubscriptionForm,
 } from "@ikas/bp-storefront";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   title: string;
@@ -45,8 +46,8 @@ const NewsletterForm = observer(function NewsletterForm({ title, text, placehold
             aria-invalid={form.email.hasError}
             onInput={(e: Event) => setNewsletterSubscriptionFormEmail(form, (e.target as HTMLInputElement).value)}
           />
-          <button type="submit" className="mon-btn mon-btn--gold" disabled={form.isSubmitting}>
-            {form.isSubmitting ? submittingText : buttonText}
+          <button type="submit" className="mon-btn mon-btn--gold" disabled={form.isSubmitting} aria-busy={form.isSubmitting}>
+            <ButtonLabel text={form.isSubmitting ? submittingText : buttonText} states={[buttonText, submittingText]} />
           </button>
           {form.email.hasError && form.email.message && <span className="mon-news__error">{form.email.message}</span>}
           {form.isFailure && form.responseMessage && <span className="mon-news__error">{form.responseMessage}</span>}

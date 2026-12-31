@@ -38,20 +38,7 @@
 .icall__body { min-width: 0; }
 .icall__title { display: block; margin: 2px 0 6px; font-family: var(--f-deco); font-size: 12.5px; letter-spacing: .14em; text-transform: none; color: var(--gold); }
 .icall__text { margin: 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 300; line-height: 1.65; color: #3a2e18; text-wrap: pretty; }
-.icall__more {
-  margin-top: 8px;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: var(--f-body);
-  font-size: 12px;
-  letter-spacing: .04em;
-  text-transform: none;
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
+.icall__more { margin-top: 10px; }
 .icall__x {
   width: 28px;
   height: 28px;
@@ -66,7 +53,7 @@
   cursor: pointer;
 }
 .icall__x:hover { color: var(--gold); }
-.icall__x:focus-visible, .icall__more:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.icall__x:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
 .icall__bar {
   position: absolute;
   left: 0;

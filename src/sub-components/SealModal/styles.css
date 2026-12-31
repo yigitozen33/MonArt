@@ -95,51 +95,16 @@
 .seal__text em { color: #7A5C12; font-style: italic; font-weight: 400; }
 .seal__text strong { color: #7A5C12; font-weight: 600; }
 .seal__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.seal__actions .mon-btn { min-width: 232px; padding: 17px 26px; font-size: 12.5px; letter-spacing: 0.16em; border-radius: 6px; }
-/* "Bir Daha Göz Atayım" (referans v4 .btn-ghost-marble) */
-.seal__cancel {
-  font-weight: 500;
-  color: #3A2C0A;
-  background: rgba(255,255,255,0.72);
-  border: 1px solid rgba(138,106,24,0.45);
-}
-.seal__cancel:hover { color: #7A5C12; border-color: rgba(138,106,24,0.75); transform: translateY(-1px); }
-/* "Keseye At ✦" (referans v4 .btn-brushed-glow): iki temada aynı */
-.seal__confirm {
-  color: #1a1208;
-  background: var(--pay-grad, linear-gradient(180deg, #d9b35a 0%, #b88a30 45%, #7a5512 100%));
-  border: 1px solid rgba(244,210,122,0.65);
-  box-shadow:
-    0 0 0 1px rgba(255,235,180,0.18) inset,
-    0 8px 24px -10px rgba(244,210,122,0.45),
-    0 0 22px rgba(244,210,122,0.12);
-}
-.seal__confirm::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,250,220,0.4) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform .75s ease;
-  pointer-events: none;
-}
-.seal__confirm:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 0 0 1px rgba(255,250,220,0.28) inset,
-    0 14px 30px -10px rgba(244,210,122,0.6),
-    0 0 32px rgba(244,210,122,0.22);
-}
-.seal__confirm:hover::before { transform: translateX(120%); }
+/* İki düğme yan yana ve eşit genişlikte; dar ekranda alt alta */
+.seal__actions .mon-btn { flex: 1 1 200px; padding-inline: 18px; }
 
 @media (max-width: bp(5Xmvk6D0gV)) {
   .seal__inner { padding: 28px 20px 22px; }
   .seal__title { font-size: 18px; }
   .seal__text { font-size: 15px; line-height: 1.75; }
   .seal__actions { flex-direction: column; }
-  .seal__actions .mon-btn { width: 100%; min-width: 0; padding: 16px 20px; }
+  .seal__actions .mon-btn { flex: none; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seal__backdrop, .seal__confirm::before { transition: none; }
-  .seal__cancel:hover, .seal__confirm:hover { transform: none; }
+  .seal__backdrop { transition: none; }
 }

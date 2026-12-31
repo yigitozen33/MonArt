@@ -39,7 +39,7 @@ const OrderList = observer(function OrderList({ t, emptyLink }: Props) {
       <div className="olist">
         <div className="acc-banner acc-banner--row" role="alert">
           <span>{t.ordersErrorText}</span>
-          <button type="button" className="acc-link" onClick={() => setAttempt((a) => a + 1)}>
+          <button type="button" className="mon-btn mon-btn--quiet" onClick={() => setAttempt((a) => a + 1)}>
             {t.retryText}
           </button>
         </div>

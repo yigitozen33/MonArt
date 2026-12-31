@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { observer } from "@ikas/component-utils";
 import { IkasCart, saveCouponCode, removeCouponCode } from "@ikas/bp-storefront";
 import { cx } from "../../utils/theme-mode";
+import ButtonLabel from "../ButtonLabel";
 
 export interface CouponFieldTexts {
   /** Girdinin üstündeki etiket (sayfa). Boşsa girdiye aria-label olarak placeholder verilir. */
@@ -91,7 +92,7 @@ const CouponField = observer(function CouponField({ cart, texts, variant, id }: 
             {isDrawer && <span aria-hidden="true">✦ </span>}
             <strong className="coupon__code">{cart.couponCode.toLocaleUpperCase("en-US")}</strong>
           </span>
-          <button type="button" className="coupon__remove" disabled={busy} onClick={remove}>
+          <button type="button" className="mon-btn mon-btn--quiet coupon__remove" disabled={busy} onClick={remove}>
             {texts.removeText}
           </button>
         </div>
@@ -123,10 +124,11 @@ const CouponField = observer(function CouponField({ cart, texts, variant, id }: 
             />
             <button
               type="submit"
-              className={cx(isDrawer ? "coupon__btn" : "mon-btn mon-btn--outline coupon__btn", busy && "is-busy")}
+              className="mon-btn mon-btn--outline coupon__btn"
               disabled={busy || (!checksEmpty && !code.trim())}
+              aria-busy={busy}
             >
-              {busy ? texts.applyingText : texts.applyText}
+              <ButtonLabel text={busy ? texts.applyingText : texts.applyText} states={[texts.applyText, texts.applyingText]} />
             </button>
           </div>
           {msgText && (

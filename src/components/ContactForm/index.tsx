@@ -14,6 +14,7 @@ import FormField, { fieldAria } from "../../sub-components/FormField";
 import ConsentCheck from "../../sub-components/ConsentCheck";
 import FormSuccess from "../../sub-components/FormSuccess";
 import Dialog from "../../sub-components/Dialog";
+import ButtonLabel from "../../sub-components/ButtonLabel";
 
 type Field = "firstName" | "lastName" | "email" | "phone" | "subject" | "order" | "message";
 type Values = Record<Field, string>;
@@ -300,12 +301,12 @@ export function ContactForm(props: Props) {
                   </p>
                 )}
                 {cancelLink?.href && cancelLink.label && (
-                  <a className="mon-btn mon-btn--outline mon-btn--lg cf__btn cf__cancel" {...linkAttrs(cancelLink)}>
+                  <a className="mon-btn mon-btn--outline mon-btn--lg cf__btn" {...linkAttrs(cancelLink)}>
                     {cancelLink.label}
                   </a>
                 )}
-                <button type="submit" className="mon-btn mon-btn--gold mon-btn--lg cf__btn cf__submit" disabled={sending} aria-busy={sending}>
-                  {sending ? submittingText : submitText}
+                <button type="submit" className="mon-btn mon-btn--gold mon-btn--lg cf__btn" disabled={sending} aria-busy={sending}>
+                  <ButtonLabel text={sending ? submittingText : submitText} states={[submitText, submittingText]} />
                 </button>
               </div>
             </form>

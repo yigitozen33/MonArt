@@ -97,7 +97,6 @@
 .acc-form { display: grid; gap: 20px; }
 .acc-form .mf-control[readonly] { color: var(--text-dim); background: transparent; cursor: default; }
 .acc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.acc-actions .mon-btn:disabled { cursor: progress; opacity: 0.75; }
 
 .acc-intro,
 .acc-muted {
@@ -108,12 +107,11 @@
   color: var(--text-dim);
   text-wrap: pretty;
 }
-.acc-muted + .acc-link { display: inline-block; margin-top: 10px; }
+.acc-muted + .mon-btn { margin-top: 12px; }
+.acc-back { justify-self: start; }
 
+/* Cümle içi bağlantı (iade metni); tek başına duran eylemler .mon-btn--quiet */
 .acc-link {
-  padding: 0;
-  border: 0;
-  background: none;
   font-family: var(--f-body);
   font-size: 13px;
   font-weight: 600;
@@ -121,26 +119,9 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--gold) 45%, transparent);
   text-underline-offset: 3px;
-  cursor: pointer;
   transition: color var(--dur, .25s), text-decoration-color var(--dur, .25s);
 }
 .acc-link:hover { color: var(--gold-light); text-decoration-color: currentColor; }
-.acc-link:disabled { cursor: progress; opacity: 0.6; }
-.acc-link--danger { color: var(--error); text-decoration-color: color-mix(in srgb, var(--error) 45%, transparent); }
-.acc-link--danger:hover { color: var(--error); }
-
-.acc-back {
-  justify-self: start;
-  font-family: var(--f-ui);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  text-decoration: none;
-  transition: color var(--dur, .25s);
-}
-.acc-back:hover { color: var(--gold); }
 
 /* Hata / bilgi bandı */
 .acc-banner {
@@ -212,25 +193,10 @@
 .acc-skel--field { height: 48px; }
 @keyframes acc-shimmer { to { transform: translateX(100%); } }
 
-/* Klavye odağı (global .mon-btn'de yok) */
-.acc .mon-btn:focus-visible,
-.acc-link:focus-visible,
-.acc-back:focus-visible {
+.acc-link:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
-
-/* Hesap silme / adres silme düğmesi */
-.acc-btn-danger {
-  color: var(--error);
-  border-color: color-mix(in srgb, var(--error) 55%, transparent);
-}
-.acc-btn-danger:hover:not(:disabled) {
-  color: var(--bg-page);
-  background: var(--error);
-  border-color: var(--error);
-}
-.acc-btn-danger:disabled { opacity: 0.6; cursor: progress; }
 
 /* ---------- Mobil ---------- */
 @media (max-width: bp(5pw2fQi7Yr)) {

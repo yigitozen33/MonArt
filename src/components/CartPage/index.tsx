@@ -96,7 +96,7 @@ export function CartPage(props: Props) {
   };
 
   const backLink = (
-    <a className="cart-pg__back mon-nav-link" {...back} href={backHref} onClick={onBack}>
+    <a className="mon-btn mon-btn--quiet" {...back} href={backHref} onClick={onBack}>
       <span aria-hidden="true">←</span> {continueText}
     </a>
   );
@@ -131,7 +131,7 @@ export function CartPage(props: Props) {
             <PouchLargeIcon className="cart-pg__empty-icon" />
             <p className="cart-pg__empty-text">{emptyText}</p>
             {emptyHint && <p className="cart-pg__empty-hint">{emptyHint}</p>}
-            <a className="mon-btn mon-btn--outline" {...back} href={backHref} onClick={onBack}>
+            <a className="mon-btn mon-btn--gold" {...back} href={backHref} onClick={onBack}>
               {emptyButtonText}
             </a>
           </div>

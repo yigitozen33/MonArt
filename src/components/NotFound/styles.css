@@ -81,12 +81,7 @@
   justify-content: center;
   gap: 14px;
 }
-.nf__btn {
-  min-width: 220px;
-  padding: 16px 32px;
-}
-.nf__btn.mon-btn--outline { padding: 15px 31px; }
-.nf__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.nf__btn { min-width: 220px; }
 
 @media (max-width: bp(5Xmvk6D0gV)) {
   .nf { min-height: 64vh; padding: 64px var(--gutter-m, 16px); }

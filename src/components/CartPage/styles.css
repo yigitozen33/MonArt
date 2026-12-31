@@ -41,7 +41,6 @@
   vertical-align: middle;
   color: var(--text-dim);
 }
-.cart-pg__back { display: inline-flex; align-items: center; gap: 8px; }
 
 .cart-pg__loading {
   margin: 0;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { observer } from "@ikas/component-utils";
 import type { IkasDisplayedPackage } from "@ikas/bp-storefront";
 import type { AccountTexts } from "../../utils/account-texts";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   pkg: IkasDisplayedPackage;
@@ -50,8 +51,8 @@ const CargoTracking = observer(function CargoTracking({ pkg, t }: Props) {
             <dt>{t.trackingNumberLabel}</dt>
             <dd>
               <span className="cargo__number">{number}</span>
-              <button type="button" className="cargo__copy" onClick={copy}>
-                {copied ? t.copiedText : t.copyText}
+              <button type="button" className="mon-btn mon-btn--quiet" onClick={copy}>
+                <ButtonLabel text={copied ? t.copiedText : t.copyText} states={[t.copyText, t.copiedText]} />
               </button>
               <span className="mon-sr-only" aria-live="polite">
                 {copied ? t.copiedText : ""}

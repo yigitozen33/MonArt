@@ -64,7 +64,6 @@
   --ink-soft: rgba(214, 206, 186, 0.78);
   --line: color-mix(in srgb, #D6B863 20%, transparent);
   --line-strong: color-mix(in srgb, #D6B863 26%, transparent);
-  --border-outline: color-mix(in srgb, #D6B863 30%, transparent);
   --surface-hover: color-mix(in srgb, #D6B863 8%, transparent);
   --surface-input: color-mix(in srgb, #D6B863 4%, transparent);
   --bg-page: rgba(255, 255, 255, 0.05);
@@ -108,7 +107,6 @@
   gap: 14px;
   margin-top: 4px;
 }
-.bq__btn:disabled { cursor: progress; opacity: 0.75; }
 
 /* ---------- Mobil ---------- */
 @media (max-width: bp(5pw2fQi7Yr)) {

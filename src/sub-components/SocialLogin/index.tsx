@@ -25,13 +25,13 @@ const SocialLogin = observer(function SocialLogin({ showGoogle, googleText, show
     <div className="sl">
       <div className="sl__buttons">
         {showGoogle && (
-          <button type="button" className="sl__btn" onClick={() => start("google")}>
+          <button type="button" className="mon-btn mon-btn--outline mon-btn--block" onClick={() => start("google")}>
             <GoogleIcon className="sl__icon" />
             <span>{googleText}</span>
           </button>
         )}
         {showFacebook && (
-          <button type="button" className="sl__btn" onClick={() => start("facebook")}>
+          <button type="button" className="mon-btn mon-btn--outline mon-btn--block" onClick={() => start("facebook")}>
             <FacebookIcon className="sl__icon" />
             <span>{facebookText}</span>
           </button>

@@ -1,0 +1,4 @@
+/* Durumu değişen düğme etiketi: diğer durumların metni aynı hücrede görünmeden yer tutar. */
+.mon-btn__label { display: inline-grid; justify-items: center; }
+.mon-btn__label > * { grid-area: 1 / 1; }
+.mon-btn__reserve { height: 0; overflow: hidden; visibility: hidden; }

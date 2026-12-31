@@ -99,7 +99,7 @@ const CartDrawer = observer(function CartDrawer({ open, onClose, texts, checkout
             <p className="kese__empty-hint">{texts.emptyHint}</p>
             <button
               type="button"
-              className="mon-btn mon-btn--outline kese__empty-btn"
+              className="mon-btn mon-btn--gold kese__empty-btn"
               onClick={() => {
                 onClose();
                 Router.navigateToPage("INDEX");
@@ -143,7 +143,7 @@ const CartDrawer = observer(function CartDrawer({ open, onClose, texts, checkout
           />
           {!isEmpty && (
             <a
-              className="kese__view-cart mon-nav-link"
+              className="mon-btn mon-btn--quiet kese__view-cart"
               href={withRoutePrefix("/cart")}
               onClick={(e) => {
                 e.preventDefault();

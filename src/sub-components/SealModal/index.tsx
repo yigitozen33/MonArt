@@ -41,10 +41,10 @@ export default function SealModal({ open, title, html, cancelText, confirmText, 
           <h3 id="mon-seal-title" className="seal__title mon-gold-text">{title}</h3>
           <div className="seal__text" dangerouslySetInnerHTML={{ __html: html }} />
           <div className="seal__actions">
-            <button type="button" className="mon-btn seal__cancel" onClick={onCancel}>
+            <button type="button" className="mon-btn mon-btn--outline mon-btn--lg" onClick={onCancel}>
               {cancelText}
             </button>
-            <button type="button" className="mon-btn seal__confirm" onClick={onConfirm}>
+            <button type="button" className="mon-btn mon-btn--gold mon-btn--lg" onClick={onConfirm}>
               {confirmText}
             </button>
           </div>

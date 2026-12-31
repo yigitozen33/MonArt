@@ -132,8 +132,9 @@ export function AuthVerifyEmail(props: Props) {
             </FormField>
             <button
               type="submit"
-              className="mon-btn mon-btn--gold mon-btn--lg au__submit"
+              className="mon-btn mon-btn--gold mon-btn--lg mon-btn--block au__submit"
               disabled={resend === "sending"}
+              aria-busy={resend === "sending"}
             >
               {resend === "sending" ? resendingText : resendText}
             </button>

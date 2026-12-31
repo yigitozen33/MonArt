@@ -103,7 +103,7 @@
   --header-left: max(0px, (100cqw - var(--w-header, 1480px) - 2 * var(--gutter, 28px)) / 2);
   transform: translateX(calc(var(--page-left) - var(--header-left) + var(--w-preview, 380px) / 2 - var(--logo-h, 64px) / 2));
 }
-.mon-header__logo:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; border-radius: var(--r-pill); }
+.mon-header__logo:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: var(--r-pill); }
 .mon-logo-flip {
   position: relative;
   display: block;
@@ -222,13 +222,9 @@
 .mon-header.mon-night .coupon__input::placeholder { color: rgba(255, 255, 255, 0.34); }
 .mon-header.mon-night .coupon__input:focus { border-color: var(--gold); background: rgba(201, 168, 76, 0.05); }
 .mon-header.mon-night .coupon__input.is-invalid { border-color: #E9A5A5; }
-.mon-header.mon-night .coupon__btn { color: var(--gold); border-color: rgba(201, 168, 76, 0.55); }
-.mon-header.mon-night .coupon__btn:hover:not(:disabled) { border-color: var(--gold); }
 .mon-header.mon-night .coupon__msg.is-err { color: #E9A5A5; }
 .mon-header.mon-night .coupon__applied { background: rgba(201, 168, 76, 0.07); border-color: rgba(201, 168, 76, 0.45); }
 .mon-header.mon-night .coupon__tag { color: var(--gold); }
-.mon-header.mon-night .coupon__remove { color: rgba(255, 255, 255, 0.5); }
-.mon-header.mon-night .coupon__remove:hover:not(:disabled) { color: var(--gold); }
 .mon-header.mon-night .kese__sub { color: rgba(255, 255, 255, 0.72); }
 .mon-header.mon-night .kese__total--save .kese__sub { color: #8FBF8F; }
 .mon-header .mon-header__chev { width: 12px; height: 12px; transition: transform var(--dur); }
@@ -262,27 +258,10 @@
 }
 .mon-header__sublink:hover { background: var(--surface-hover); color: var(--gold-light); }
 
-/* CTA: şeffaf, ince altın çerçeve (referans .nav__cta) */
-.mon-header__cta {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  padding: 7px 15px;
-  font-family: var(--f-ui);
-  font-size: var(--fs-nav, 10px);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-  text-decoration: none;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: var(--r-btn);
-  transition: border-color var(--dur), background var(--dur);
-}
-.mon-header__cta:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.mon-header__cta { white-space: nowrap; }
 .mon-header__link:focus-visible,
-.mon-header__cta:focus-visible,
 .mon-header__circle:focus-visible,
-.mon-header__cart:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.mon-header__cart:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ---- Kese: 42px, hafif altın zemin ---- */
 .mon-header__cart {
@@ -377,7 +356,6 @@
   text-decoration: none;
 }
 .mon-menu__foot { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.mon-menu__cta { width: 100%; }
 
 /* ---- Mobil ≤ 860px (tema breakpoint: Mobile) ---- */
 @media (max-width: bp(5pw2fQi7Yr)) {
@@ -396,7 +374,6 @@
   .mon-header .mon-header__cart .mon-icon { width: 18px; height: 18px; }
 }
 @media (max-width: bp(5Xmvk6D0gV)) {
-  .mon-header__cta { padding: 6px 12px; font-size: 11px; }
 }
 /* Referansta mobilde de 16px aralık; bizde fazladan hesap ve menü düğmesi var.
    Çok dar ekranda (<390px) küme logoya taşmasın diye aralık daralır. */

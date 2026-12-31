@@ -68,7 +68,7 @@ function FavoriteCard({ product, t, onRemove }: { product: IkasProduct; t: Accou
           </p>
         )}
         {t.designText && (
-          <a className="acc-link fav__design" href={href}>
+          <a className="mon-btn mon-btn--quiet fav__design" href={href}>
             {t.designText}
             <span aria-hidden="true"> →</span>
           </a>
@@ -107,7 +107,7 @@ const FavoriteGrid = observer(function FavoriteGrid({ t, emptyLink }: Props) {
     return (
       <div className="acc-banner acc-banner--row" role="alert">
         <span>{t.favoritesErrorText}</span>
-        <button type="button" className="acc-link" onClick={() => setAttempt((a) => a + 1)}>
+        <button type="button" className="mon-btn mon-btn--quiet" onClick={() => setAttempt((a) => a + 1)}>
           {t.retryText}
         </button>
       </div>

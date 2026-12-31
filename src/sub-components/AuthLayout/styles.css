@@ -63,11 +63,7 @@
   margin-top: -8px;
 }
 
-.au__submit {
-  width: 100%;
-  margin-top: 4px;
-}
-.au__submit:disabled { cursor: progress; opacity: 0.75; }
+.au__submit { margin-top: 4px; }
 
 /* Hata / bilgi bandı */
 .au__banner {
@@ -124,7 +120,7 @@
 .au__status--left .au__status-title,
 .au__status--left .au__status-text { max-width: none; }
 
-/* Metin linkleri */
+/* Cümle içi metin linkleri (tek başına duran eylemler .mon-btn--quiet) */
 .au__link {
   font-family: var(--f-body);
   font-size: 13px;
@@ -145,9 +141,6 @@
 }
 .au__footer .au__link { margin-left: 6px; font-size: 14px; font-weight: 600; }
 
-/* Klavye odağı (global .mon-btn'de yok) */
-.au__submit:focus-visible,
-.au__status .mon-btn:focus-visible,
 .au__link:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;

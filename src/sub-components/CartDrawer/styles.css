@@ -81,7 +81,7 @@
   transition: background 0.2s, transform 0.2s;
 }
 .kese__close:hover { background: rgba(201, 168, 76, 0.12); transform: rotate(90deg); }
-.kese__close:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.kese__close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 .kese__empty {
   flex: 1;
@@ -155,7 +155,7 @@
 .kese__total--save .kese__sub { color: #2F6B33; }
 .kese__checkout { margin-top: 4px; }
 
-.kese__view-cart { align-self: center; }
+.kese__view-cart { align-self: center; margin-top: 2px; }
 
 @media (max-width: bp(5pw2fQi7Yr)) {
   .kese__panel { border-radius: 0; }

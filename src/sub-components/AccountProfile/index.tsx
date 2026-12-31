@@ -22,6 +22,7 @@ import FormField, { fieldAria } from "../FormField";
 import ConsentCheck from "../ConsentCheck";
 import OrderCard from "../OrderCard";
 import AccountDeleteDialog from "../AccountDeleteDialog";
+import ButtonLabel from "../ButtonLabel";
 
 interface Props {
   t: AccountTexts;
@@ -124,7 +125,7 @@ const AccountProfile = observer(function AccountProfile({ t, showFavorites = tru
         <div className="acc-card__head">
           {t.lastOrderTitle && <h3 className="acc-card__title">{t.lastOrderTitle}</h3>}
           {latest && t.allOrdersText && (
-            <a className="acc-link" {...pageLink("ORDERS")}>
+            <a className="mon-btn mon-btn--quiet" {...pageLink("ORDERS")}>
               {t.allOrdersText}
             </a>
           )}
@@ -208,8 +209,8 @@ const AccountProfile = observer(function AccountProfile({ t, showFavorites = tru
           </p>
         )}
         <div className="acc-actions">
-          <button type="submit" className="mon-btn mon-btn--gold" disabled={!ready || sending}>
-            {sending ? t.savingText : t.saveText}
+          <button type="submit" className="mon-btn mon-btn--gold" disabled={!ready || sending} aria-busy={sending}>
+            <ButtonLabel text={sending ? t.savingText : t.saveText} states={[t.saveText, t.savingText]} />
           </button>
         </div>
       </form>
@@ -218,7 +219,7 @@ const AccountProfile = observer(function AccountProfile({ t, showFavorites = tru
         <section className="acc-card acc-card--quiet">
           {t.passwordTitle && <h3 className="acc-card__title">{t.passwordTitle}</h3>}
           {t.passwordText && <p className="acc-muted">{t.passwordText}</p>}
-          <a className="acc-link" {...pageLink("FORGOT_PASSWORD")}>
+          <a className="mon-btn mon-btn--quiet" {...pageLink("FORGOT_PASSWORD")}>
             {t.passwordLinkText}
           </a>
         </section>
@@ -237,12 +238,12 @@ const AccountProfile = observer(function AccountProfile({ t, showFavorites = tru
           )}
           <div className="prof__privacy">
             {t.exportText && (
-              <button type="button" className="acc-link" onClick={onExport} disabled={exportStatus === "busy"}>
-                {exportStatus === "busy" ? t.exportingText : t.exportText}
+              <button type="button" className="mon-btn mon-btn--quiet" onClick={onExport} disabled={exportStatus === "busy"} aria-busy={exportStatus === "busy"}>
+                <ButtonLabel text={exportStatus === "busy" ? t.exportingText : t.exportText} states={[t.exportText, t.exportingText]} />
               </button>
             )}
             {t.deleteLinkText && (
-              <button type="button" className="acc-link acc-link--danger" onClick={() => setDeleteOpen(true)}>
+              <button type="button" className="mon-btn mon-btn--quiet mon-btn--danger" onClick={() => setDeleteOpen(true)}>
                 {t.deleteLinkText}
               </button>
             )}

@@ -45,20 +45,6 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
-.cargo__copy {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--f-body);
-  font-size: 12px;
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.cargo__copy:hover { color: var(--gold-light); }
-.cargo__copy:focus-visible,
-.cargo__track:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .cargo__track { flex: none; }
 
 @media (max-width: bp(5Xmvk6D0gV)) {

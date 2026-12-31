@@ -21,7 +21,7 @@ export default function CoinCheckoutButton({ text, icon, disabled, busy, classNa
   return (
     <button
       type="button"
-      className={`coin-pay${className ? ` ${className}` : ""}`}
+      className={`mon-btn mon-btn--gold mon-btn--lg mon-btn--block coin-pay${className ? ` ${className}` : ""}`}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       onClick={onClick}
@@ -114,7 +114,7 @@ export default function CoinCheckoutButton({ text, icon, disabled, busy, classNa
           </svg>
         )}
       </span>
-      <span className="coin-pay__label">{text}</span>
+      <span>{text}</span>
     </button>
   );
 }

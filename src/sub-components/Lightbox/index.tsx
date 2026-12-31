@@ -202,8 +202,8 @@ const Lightbox = observer(function Lightbox(props: Props) {
             </div>
           )}
           {ctaLabel && item?.ctaHref && (
-            <a className="lb__cta" href={item.ctaHref}>
-              <span className="lb__cta-ast" aria-hidden="true">✦</span> {ctaLabel}
+            <a className="mon-btn mon-btn--gold lb__cta" href={item.ctaHref}>
+              <span aria-hidden="true">✦</span> {ctaLabel}
             </a>
           )}
           {hint && <div className="lb__hint">{hint}</div>}

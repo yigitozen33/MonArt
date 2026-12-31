@@ -101,12 +101,6 @@
   text-align: center;
 }
 .amb__submit { min-width: 280px; }
-.amb__submit:disabled { cursor: progress; opacity: 0.75; }
-/* Klavye odağı: global .mon-btn'de focus-visible yok (Faz 11 QA'da genelleştirilecek). */
-.amb__submit:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
 
 /* ---------- Mobil ---------- */
 @media (max-width: bp(5pw2fQi7Yr)) {

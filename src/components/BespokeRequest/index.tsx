@@ -19,6 +19,7 @@ import FormField, { fieldAria } from "../../sub-components/FormField";
 import ConsentCheck from "../../sub-components/ConsentCheck";
 import FormSuccess from "../../sub-components/FormSuccess";
 import ReferenceUpload from "../../sub-components/ReferenceUpload";
+import ButtonLabel from "../../sub-components/ButtonLabel";
 
 type Field = "firstName" | "lastName" | "phone" | "email" | "material" | "note";
 type Values = Record<Field, string>;
@@ -414,7 +415,7 @@ export function BespokeRequest(props: Props) {
                   </a>
                 )}
                 <button type="submit" className="mon-btn mon-btn--gold mon-btn--lg bq__btn" disabled={busy} aria-busy={busy}>
-                  {submitLabel}
+                  <ButtonLabel text={submitLabel} states={[submitText, uploadingText, submittingText]} />
                 </button>
               </div>
             </form>

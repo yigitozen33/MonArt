@@ -235,7 +235,7 @@ export function Header(props: Props) {
                 </div>
               ))}
               {showCta && ctaLink?.href && (
-                <a className="mon-header__cta" {...linkAttrs(ctaLink)}>
+                <a className="mon-btn mon-btn--outline mon-header__cta" {...linkAttrs(ctaLink)}>
                   {ctaLink.label}
                 </a>
               )}
@@ -301,7 +301,7 @@ export function Header(props: Props) {
           </nav>
           <div className="mon-menu__foot">
             {showCta && ctaLink?.href && (
-              <a className="mon-btn mon-btn--gold mon-btn--lg mon-menu__cta" {...linkAttrs(ctaLink)} onClick={() => setMenuOpen(false)}>
+              <a className="mon-btn mon-btn--gold mon-btn--lg mon-btn--block" {...linkAttrs(ctaLink)} onClick={() => setMenuOpen(false)}>
                 {ctaLink.label}
               </a>
             )}
