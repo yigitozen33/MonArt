@@ -148,13 +148,14 @@
   color: var(--lb-gold);
 }
 .lb__counter {
-  margin-bottom: 12px;
   font-family: var(--f-ui);
   font-size: 9px;
   letter-spacing: 0.4em;
   color: var(--lb-gold-dim);
 }
+/* Sayaçla arası CTA'nın üst boşluğu: CTA yokken (altın satışı kapalı) altta boş alan kalmaz */
 .lb__cta {
+  margin-top: 12px;
   display: inline-flex;
   align-items: center;
   gap: 10px;

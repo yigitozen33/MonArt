@@ -43,4 +43,6 @@ export interface Props {
   singleFaceText?: string;
   /** 22 mm satırının meta metni: Ø 22 mm · Çift yüz */
   doubleFaceText?: string;
+  /** Hediye sertifikası satışı kapalıyken Kupon Etiketi yerine görünür */
+  couponLabelNoCertificate?: string;
 }

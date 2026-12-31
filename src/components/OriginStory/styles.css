@@ -9,33 +9,34 @@
 .origin__inner { max-width: var(--w-prose, 760px); margin: 0 auto; text-align: center; }
 .origin__eyebrow { display: block; margin-bottom: 22px; font-size: 11px; letter-spacing: 0.42em; }
 .origin__title {
+  display: block;   /* ikas reset'i h1–h6'yı inline yapıyor: alt boşluk ve balance ancak block'ta çalışır */
   margin: 0 0 40px;
   font-family: var(--f-deco);
   font-size: clamp(30px, 4.6vw, 46px);
   font-weight: 500;
   line-height: 1.18;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;   /* 0.01em'de ilk satır 760px sütunu 1.5px aşıp "Doğuşu:"yu tek başına bırakıyordu */
   text-transform: uppercase;
   color: var(--heading);
   text-wrap: balance;
 }
 /* referansta vurgu başlığın ağırlığını (500) alır. Renk: gündüz #573F0C (en yakın token --gold-light #5A4310),
    gece başlık rengi (referansta .it başlıktan miras) */
-.origin__accent { font-style: italic; color: var(--gold-light); }
+.origin__accent { display: block; font-style: italic; color: var(--gold-light); }   /* block: iki satır ayrı ayrı dengelenir */
 .origin.mon-night .origin__accent { color: inherit; }
 .origin__plaque {
-  max-width: 680px;
+  max-width: var(--w-copy, 640px);   /* satırda ~70 karakter */
   margin: 0 auto;
   padding-left: 30px;
   border-left: 2px solid var(--gold);
   text-align: left;
+  text-box: trim-both cap alphabetic;   /* altın çizgi ilk satırın tepesinden son satırın tabanına; desteklenmezse iki uçta ~8px uzar */
 }
 .origin__plaque p {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-family: var(--f-body);
-  font-size: 17px;
-  line-height: 1.85;
-  letter-spacing: 0.012em;
+  font-size: var(--fs-body, 17px);
+  line-height: 1.6;
   color: var(--text);
   text-wrap: pretty;
 }
@@ -45,6 +46,7 @@
 
 @media (max-width: bp(5Xmvk6D0gV)) {
   .origin { padding: 72px 22px 28px; }
+  .origin__title { margin-bottom: 32px; font-size: clamp(27px, 8.4vw, 30px); }
   .origin__plaque { padding-left: 20px; }
-  .origin__plaque p { font-size: 15.5px; line-height: 1.78; }
+  .origin__plaque p { margin-bottom: 16px; font-size: 16px; }
 }

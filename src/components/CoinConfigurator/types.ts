@@ -311,4 +311,12 @@ export interface Props {
   defineInfoText?: string;
   /** Gümüşte testi seçimi açılınca başlığın altında görünür */
   defineSelectText?: string;
+  /** Üründe aktif varyantı olmayan 14 / 22 ayar kartında fiyat yerine görünen etiket. Bu kart yalnız editör › Tema Ayarları'ndaki altın Çok Yakında anahtarı açıkken çizilir; kapalıyken aktif varyantı olmayan altın kartı hiç görünmez. Altını satışa açmak için ikas admin'de 14 / 22 ayar varyantlarını aktif yapın: kart anahtardan bağımsız fiyatla ve seçilebilir olarak gelir. */
+  goldSoonLabel?: string;
+  /** Aktif varyantı olmayan altın, bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) ya da sepete eklemede istenince, Çok Yakında anahtarı açıkken gösterilen bildirim. Anahtar kapalıyken bunun yerine Stokta Yok bildirimi çıkar. */
+  goldSoonToast?: string;
+  /** Satıştaki (aktif varyantı olan) materyalin seçili boyuttaki varyantı pasif, stoksuz ya da yoksa kartta fiyat yerine görünür. */
+  soldOutLabel?: string;
+  /** Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; Çok Yakında anahtarı kapalıyken aktif varyantı olmayan altın istenince de bu çıkar. Yanlış ürün eklenmez. */
+  soldOutToast?: string;
 }

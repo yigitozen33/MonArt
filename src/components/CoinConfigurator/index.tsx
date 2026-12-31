@@ -50,6 +50,7 @@ import { cartMaterialCount } from "../../utils/cart-summary";
 import { OPTION_CONTRACT, allOptions, findOption, findOptions, setChoiceByKeywords, setCheckbox, setText, isFile, optionExtraPrice } from "../../utils/ikas-options";
 import type { IkasProductOption } from "@ikas/bp-storefront";
 import { saveArtworkMap } from "../../utils/coin-thumbs";
+import { materialOnSale, showGoldSoon, variantSellable } from "../../utils/gold-sale";
 import CoinCanvas from "../../sub-components/CoinCanvas";
 import FaceDesigner from "../../sub-components/FaceDesigner";
 import SealModal from "../../sub-components/SealModal";
@@ -58,6 +59,7 @@ import PhotoGuideModal from "../../sub-components/PhotoGuideModal";
 import GiftNote, { GiftNoteTexts, GiftNoteValue } from "../../sub-components/GiftNote";
 import InfoCallout from "../../sub-components/InfoCallout";
 import { ClockIcon, FlipIcon, LockIcon, ReturnIcon, SealIcon, TrashIcon } from "../../sub-components/Icons";
+import { GIFT_CERTIFICATE_ON_SALE, isBlockedGiftCertificate } from "../../utils/gift-certificate";
 
 const FLIP_MS = 280;
 /** Sikke görseli prop anahtarları: romaMGold, osmanliFSilverNosarik, misirMGoldLeft22 … */
@@ -114,7 +116,18 @@ function productSizes(product: IkasProduct | null | undefined): CoinSize[] {
 function variantFor(product: IkasProduct, key: MaterialKey, size: CoinSize | null): IkasProductVariant | undefined {
   const matches = product.variants.filter((v) => v.variantValues?.some((vv) => materialFromLabel(vv.name) === key));
   if (!size) return matches[0];
-  return matches.find((v) => v.variantValues?.some((vv) => sizeFromLabel(vv.name) === size)) ?? matches[0];
+  /* Başka çapa düşülmez: o çapta varyant yoksa (ör. pasif) sonuç yok; yanlış ürün sepete gitmesin. */
+  return matches.find((v) => v.variantValues?.some((vv) => sizeFromLabel(vv.name) === size));
+}
+
+/** İlk materyal: ikas'ın seçili varyantının materyali satışta (altında aktif varyant) ve satılabilirse o, değilse gümüş (32 mm). */
+function startMaterial(product: IkasProduct | null | undefined): MaterialKey {
+  if (!product) return "silver";
+  const sel = getSelectedProductVariant(product);
+  const key = sel?.variantValues?.map((vv) => materialFromLabel(vv.name)).find((k): k is MaterialKey => !!k);
+  if (!key || !materialOnSale(product, key)) return "silver";
+  const size: CoinSize | null = productSizes(product).includes("32") ? "32" : null;
+  return variantSellable(variantFor(product, key, size)) ? key : "silver";
 }
 
 /** Materyal + boyut varyantını seçer (her varyant tipinde ilgili değer, URL değişmeden). */
@@ -154,6 +167,7 @@ function cardPrice(product: IkasProduct | null | undefined, key: MaterialKey, si
 export function CoinConfigurator(props: Props) {
   const {
     product,
+    giftProduct,
     photoGuideImage,
     glyphGuideImage,
     eyebrow = "✦ Atölye ✦",
@@ -176,6 +190,10 @@ export function CoinConfigurator(props: Props) {
     materialSilverName = "925 Ayar Gümüş",
     material14kName = "14 Ayar Altın",
     material22kName = "22 Ayar Altın",
+    goldSoonLabel = "Çok Yakında",
+    goldSoonToast = "14 ve 22 ayar altın çok yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
+    soldOutLabel = "Tükendi",
+    soldOutToast = "Bu materyal bu boyutta şu an stokta yok; lütfen başka bir materyal ya da boyut seçin.",
     specSilver = "",
     spec14k = "",
     spec22k = "",
@@ -300,9 +318,16 @@ export function CoinConfigurator(props: Props) {
 
   const theme = useSectionTheme();
   const Title = titleAsH1 ? "h1" : "h2";
+  /* Altın: üründe aktif varyantı varsa satışta; yoksa Tema Ayarları anahtarı açıkken "Çok Yakında" kartı, kapalıyken
+     kart yok (bkz. utils/gold-sale.ts). */
+  const goldSoon = showGoldSoon();
+  /* Satılamayan altın istenince: "Çok Yakında" kartı varken yakında bildirimi, yoksa stokta yok bildirimi. */
+  const goldBlockedToast = goldSoon ? goldSoonToast : soldOutToast;
 
   /* ------------------------------------------------------------ state */
-  const [material, setMaterialState] = useState<MaterialKey>("22k");
+  /* İlk materyal ikas'ın seçili varyantının materyali (satışta ve satılabilirse), değilse gümüş; ilk çizimde (SSR dahil)
+     hesaplanır ki fiyat yüklemede değişmesin. */
+  const [material, setMaterialState] = useState<MaterialKey>(() => startMaterial(product));
   /* Boyut (referans v4): varsayılan 32 mm. Ürün "Boyut" varyantı taşımıyorsa yalnız 32 mm (seçim gizli). */
   const [sizeState, setSizeState] = useState<CoinSize>("32");
   const [plated, setPlated] = useState<Record<MaterialKey, boolean>>({ silver: false, "14k": false, "22k": false });
@@ -378,17 +403,17 @@ export function CoinConfigurator(props: Props) {
         setOptionsLoaded(true);
       })
       .catch(() => setOptionsLoaded(true));
-    // Ürünün seçili varyantından başlangıç materyalini al
+    // Ürünün seçili varyantından başlangıç materyali; satışta değilse ya da satılamıyorsa gümüş.
     const sel = getSelectedProductVariant(product);
     const key = sel?.variantValues?.map((vv) => materialFromLabel(vv.name)).find((k): k is MaterialKey => !!k);
-    if (key) setMaterialState(key);
+    const start = startMaterial(product);
+    setMaterialState(start);
     /* Boyut her zaman 32 mm ile başlar (referans v4 APP.size '32'); ikas'ın varsayılan seçili varyantı
        (genelde ilk varyant, ör. 22 mm) arayüzle çelişmesin diye varyant 32 mm'ye çekilir. */
     setSizeState("32");
-    if (productSizes(product).includes("32")) {
-      const sz = sel?.variantValues?.map((vv) => sizeFromLabel(vv.name)).find((k): k is CoinSize => !!k);
-      if (sz !== "32") selectVariantFor(product, key ?? "22k", "32");
-    }
+    const has32 = productSizes(product).includes("32");
+    const sz = sel?.variantValues?.map((vv) => sizeFromLabel(vv.name)).find((k): k is CoinSize => !!k);
+    if (start !== key || (has32 && sz !== "32")) selectVariantFor(product, start, has32 ? "32" : null);
     return () => {
       cancelled = true;
     };
@@ -413,7 +438,10 @@ export function CoinConfigurator(props: Props) {
   const isPlated = platingAllowed(material) && plated[material];
   const finish = effectiveFinish(material, isPlated);
   const look22k = is22kLook(material, isPlated);
-  const variant = product ? getSelectedProductVariant(product) : undefined;
+  /* Fiyat ve sepete giden varyant, ilk çizimde (SSR dahil) de arayüzdeki materyal + boyutun varyantıdır; ikas'ın
+     varsayılan seçili varyantına (22 ayar 32 mm) bakılmaz, böylece Toplam yüklemede değişmez. */
+  const shownVariant = (p: IkasProduct) => variantFor(p, material, variantSize);
+  const variant = product ? shownVariant(product) : undefined;
   const currencyCode = variant?.prices?.[0]?.currency ?? "TRY";
   const currencySymbol = variant?.prices?.[0]?.currencySymbol ?? "₺";
 
@@ -439,23 +467,29 @@ export function CoinConfigurator(props: Props) {
   const materialSpecs = specsBySize[size];
   const diameterText = size === "22" ? coinDiameter22 : size === "26" ? coinDiameter26 : coinDiameter;
 
-  /* Kart fiyatları: seçili boyutun varyantı; 2. yüz açıkken o varyant üzerinden 2. yüz farkı eklenir (referans v4 updateBackToggleUI). */
+  /* Kart fiyatları: seçili boyutun varyantı; 2. yüz açıkken o varyant üzerinden 2. yüz farkı eklenir (referans v4 updateBackToggleUI).
+     Kartlar üründeki varyant değerlerinden kurulur; aktif varyantı olmayan altın yalnız "Çok Yakında" anahtarı açıkken
+     ad ve gramajı proplardan, fiyatsız eklenir (ikas pasif varyantı göndermediği için mağaza verisinde hiç yoktur). */
   const materialCards: MaterialCard[] = useMemo(() => {
     const cards: MaterialCard[] = [];
     if (product) {
       for (const vt of getDisplayedProductVariantTypes(product)) {
         for (const d of vt.displayedVariantValues) {
           const key = materialFromLabel(d.variantValue.name);
-          if (!key || cards.some((c) => c.key === key)) continue;
+          if (!key || !materialOnSale(product, key) || cards.some((c) => c.key === key)) continue;
           cards.push({ key, name: materialNames[key] || d.variantValue.name, price: cardPrice(product, key, variantSize, backOpt, backEnabled), spec: materialSpecs[key], variantValue: d.variantValue });
         }
       }
     }
-    if (!cards.length) {
-      for (const key of MATERIALS) cards.push({ key, name: materialNames[key], price: null, spec: materialSpecs[key] });
+    /* Ürün yokken (editör önizlemesi) ya da materyal varyantı yokken tasarım için gümüş kartı. */
+    if (!cards.length) cards.push({ key: "silver", name: materialNames.silver, price: null, spec: materialSpecs.silver });
+    if (goldSoon) {
+      for (const key of MATERIALS) {
+        if (!cards.some((c) => c.key === key)) cards.push({ key, name: materialNames[key], price: null, spec: materialSpecs[key] });
+      }
     }
     return cards.sort((a, b) => MATERIALS.indexOf(a.key) - MATERIALS.indexOf(b.key));
-  }, [product, variant?.id, variantSize, backOpt, backEnabled, materialSilverName, material14kName, material22kName, materialSpecs.silver, materialSpecs["14k"], materialSpecs["22k"]]);
+  }, [product, variant?.id, variantSize, backOpt, backEnabled, goldSoon, materialSilverName, material14kName, material22kName, materialSpecs.silver, materialSpecs["14k"], materialSpecs["22k"]]);
 
   /** Yüzün sikke görseli; `readyLeft` → hazır sola bakan görsel, canvas aynalamaz. */
   const artwork = (face: FaceState): { src: string | null; readyLeft: boolean } => {
@@ -501,13 +535,20 @@ export function CoinConfigurator(props: Props) {
   const maskSrc = imgSrc(props.romaMonogramMask);
 
   /* ------------------------------------------------------------ eylemler */
-  const setMaterial = (key: MaterialKey) => {
+  /* Satışta olmayan materyal (aktif varyantı olmayan 14 / 22 ayar) istenirse gümüş seçilir. */
+  const setMaterial = (requested: MaterialKey) => {
+    const key = materialOnSale(product, requested) ? requested : "silver";
     setMaterialState(key);
     if (product) {
       selectVariantFor(product, key, variantSize);
       setOptionRealPrices(product);
     }
   };
+
+  /* Ürün verisinde seçili altının aktif varyantı kalmazsa gümüşe dönülür. */
+  useEffect(() => {
+    if (!materialOnSale(product, material)) setMaterial("silver");
+  }, [product, material]);
 
   /* Boyut (referans v4 setSize): 22 mm'de iki yüzde sarık ve büst kapanır. */
   const setSize = (next: CoinSize) => {
@@ -601,7 +642,12 @@ export function CoinConfigurator(props: Props) {
       return { ...f, series, gender: d.gender ?? f.gender, text: f.text.slice(0, SERIES_RULES[series].limit) };
     });
     setCurrentFace("front");
-    if (d.material) setMaterial(d.material);
+    /* Altın linki o altının aktif varyantı yokken ya da o altın satılamıyorken sessizce gümüşe düşmez: müşteriye bildirilir. */
+    if (d.material) {
+      if (!materialOnSale(product, d.material)) showToast(goldBlockedToast);
+      else if (product && !variantSellable(variantFor(product, d.material, variantSize))) showToast(soldOutToast);
+      else setMaterial(d.material);
+    }
     // Parametreleri temizle: sayfa yenilenince seçim ve kaydırma tekrarlanmasın
     try {
       const url = new URL(window.location.href);
@@ -779,8 +825,12 @@ export function CoinConfigurator(props: Props) {
     return false;
   };
 
+  /* Hediye sertifikası satışı kapalıyken sertifika ürününün sayfasında konfigüratör çizilmez ve sepete
+     eklenmez (utils/gift-certificate). */
+  const certificateBlocked = isBlockedGiftCertificate(product, giftProduct);
+
   const addToCart = () => {
-    if (!product || adding) return;
+    if (!product || adding || certificateBlocked) return;
     if (!consentOk()) return;
     if (!giftNoteOk()) return;
     if (!styleTestOk()) return;
@@ -816,7 +866,19 @@ export function CoinConfigurator(props: Props) {
         showToast(optionErrorText);
         return;
       }
-      const v = getSelectedProductVariant(product);
+      // Sepete giden varyant, fiyatı gösterilen varyantla aynıdır.
+      const v = shownVariant(product);
+      /* Son güvence: satışta olmayan materyal (aktif varyantı olmayan altın) sepete gitmez; gümüşe çekilir, müşteri yeniden basar. */
+      if (!materialOnSale(product, material)) {
+        showToast(goldBlockedToast);
+        setMaterial("silver");
+        return;
+      }
+      /* Pasif, stoksuz ya da o çapta hiç olmayan varyant sepete gitmez; müşteri başka materyal / boyut seçer. */
+      if (!variantSellable(v)) {
+        showToast(soldOutToast);
+        return;
+      }
       const result = await addItemToCart(v, product, 1);
       if (!result.success) {
         showToast(cartErrorText);
@@ -957,6 +1019,8 @@ export function CoinConfigurator(props: Props) {
       </div>
     );
 
+  if (certificateBlocked) return null;
+
   return (
     <section
       ref={rootRef}
@@ -1034,14 +1098,35 @@ export function CoinConfigurator(props: Props) {
             <h3 className="cfg__step-title">{step1Title} <em>{step1TitleAccent}</em></h3>
             {step1Hint && <p className="cfg__hint">{step1Hint}</p>}
             <div className="cfg__materials">
-              {materialCards.map((m) => (
-                <button key={m.key} type="button" className={cx("mon-card cfg__mat", material === m.key && "is-active")} aria-pressed={material === m.key} onClick={() => setMaterial(m.key)}>
-                  <span className={`cfg__swatch cfg__swatch--${m.key}`} aria-hidden="true" />
-                  <span className="cfg__mat-name">{m.name}</span>
-                  <span className="cfg__mat-price">{m.price ?? ""}</span>
-                  <span className="cfg__mat-spec">{m.spec}</span>
-                </button>
-              ))}
+              {materialCards.map((m) => {
+                /* Aktif varyantı olmayan altın ("Çok Yakında" anahtarı açıkken çizilir): soluk, seçilemez, fiyat yerine
+                   goldSoonLabel. Odaklanabilir kalır (aria-disabled), ekran okuyucu da etiketi duyar. */
+                const soon = !materialOnSale(product, m.key);
+                /* Satıştaki materyalin bu çaptaki varyantı pasif / stoksuz / yoksa: aynı soluk görünüm, etiket "Tükendi". */
+                const soldOut = !soon && !!product && !variantSellable(variantFor(product, m.key, variantSize));
+                const blocked = soon || soldOut;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    className={cx("mon-card cfg__mat", material === m.key && "is-active", blocked && "is-soon")}
+                    aria-pressed={material === m.key}
+                    aria-disabled={blocked || undefined}
+                    onClick={() => !blocked && setMaterial(m.key)}
+                  >
+                    <span className={`cfg__swatch cfg__swatch--${m.key}`} aria-hidden="true" />
+                    <span className="cfg__mat-name">{m.name}</span>
+                    {blocked ? (
+                      <span className="cfg__mat-price cfg__mat-price--soon">
+                        <span className="cfg__soon">{soon ? goldSoonLabel : soldOutLabel}</span>
+                      </span>
+                    ) : (
+                      <span className="cfg__mat-price">{m.price ?? ""}</span>
+                    )}
+                    <span className="cfg__mat-spec">{m.spec}</span>
+                  </button>
+                );
+              })}
             </div>
             {chainNote && <p className="cfg__mat-note">{chainNote}</p>}
             {!product && materialMissingText && <p className="cfg__notice">{materialMissingText}</p>}
@@ -1211,7 +1296,7 @@ export function CoinConfigurator(props: Props) {
 
             {/* Güven listesi: tek yumuşak yüzey, satırlar ince ayraçla ayrılır; her satırda sabit çizgi
                 ikonu + metin, hepsi sola hizalı. Boş prop'un satırı çizilmez. */}
-            {(trust1 || trust2 || trust3 || trust4 || trust4Line2) && (
+            {(trust1 || trust2 || (GIFT_CERTIFICATE_ON_SALE && trust3) || trust4 || trust4Line2) && (
               <ul className="cfg__trust" role="list">
                 {trust1 && (
                   <li className="cfg__trust-row">
@@ -1225,7 +1310,7 @@ export function CoinConfigurator(props: Props) {
                     <span className="cfg__trust-text">{trustText(trust2)}</span>
                   </li>
                 )}
-                {trust3 && (
+                {GIFT_CERTIFICATE_ON_SALE && trust3 && (
                   <li className="cfg__trust-row">
                     <SealIcon className="cfg__trust-icon" />
                     <span className="cfg__trust-text">{trustText(trust3)}</span>
