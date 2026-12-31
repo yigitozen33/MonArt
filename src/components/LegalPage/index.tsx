@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Props } from "./types";
 import { linkAttrs } from "../../utils/links";
+import { withoutGiftCertificateLinks } from "../../utils/gift-certificate";
 import { useSectionTheme, cx } from "../../utils/theme-mode";
 
 /** href veya path'i karşılaştırılabilir pathname'e indirger (sorgu, #hash ve sondaki / atılır). */
@@ -29,7 +30,8 @@ export function LegalPage(props: Props) {
   } = props;
 
   const theme = useSectionTheme();
-  const links = (navLinks?.links ?? []).filter((l) => l.href);
+  // Hediye sertifikası satışı kapalıyken "Hediye Sertifikası Şartları" linki gizlenir (utils/gift-certificate).
+  const links = withoutGiftCertificateLinks((navLinks?.links ?? []).filter((l) => l.href));
   const hasNav = showNav && links.length > 0;
 
   // Yalnız mount sonrası tarayıcıdan okunur (routing prefix'i dahil). İlk render'da okumak hydration'da
