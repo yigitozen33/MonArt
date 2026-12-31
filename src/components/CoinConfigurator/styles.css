@@ -15,6 +15,7 @@
 .cfg__head { max-width: var(--w-page, 1320px); margin: 0 auto 56px; text-align: center; }
 .cfg__eyebrow { display: block; margin-bottom: 14px; }
 .cfg__title {
+  display: block;   /* ikas reset'i h1–h6'yı inline yapıyor; alt boşluk block'ta çalışır */
   margin: 0 0 10px;
   font-family: var(--f-deco);
   font-weight: 700;

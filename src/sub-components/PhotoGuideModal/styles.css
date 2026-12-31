@@ -36,6 +36,7 @@
 .pguide__close:hover { transform: rotate(90deg); }
 .pguide__head { text-align: center; margin: 0 auto 22px; padding: 0 28px; max-width: 900px; }
 .pguide__title {
+  display: block;   /* ikas reset'i h1–h6'yı inline yapıyor; alt boşluk block'ta çalışır */
   margin: 0 0 8px;
   font-family: var(--f-deco);
   font-weight: 700;
@@ -68,6 +69,7 @@
 .pguide__body { display: grid; gap: 18px; margin: 0 0 24px; text-align: left; }
 .pguide__item--rules { padding-top: 16px; border-top: 1px solid rgba(201,168,76,0.2); }
 .pguide__item h4 {
+  display: block;
   margin: 0 0 8px;
   font-family: var(--f-ui);
   font-size: 15px;

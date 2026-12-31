@@ -9,6 +9,7 @@
 .faq__inner { max-width: var(--w-faq, 860px); margin: 0 auto; }
 .faq__eyebrow { display: block; text-align: center; margin-bottom: 14px; }
 .faq__title {
+  display: block;   /* ikas reset'i h1–h6'yı inline yapıyor; alt boşluk block'ta çalışır */
   margin: 0 0 34px;
   font-family: var(--f-deco);
   font-size: clamp(20px, 2.4vw, 28px);
