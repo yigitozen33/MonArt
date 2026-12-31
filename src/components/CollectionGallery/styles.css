@@ -14,8 +14,11 @@
   --cg-rule: #d4af37;
   --cg-body: var(--ink);
   --cg-item-border: var(--line);
-  --cg-overlay: linear-gradient(0deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 100%);
+  /* Hover katmanı yalnız alt ~%40'ta, adın arkasında; sikke yüzü açık kalır. --cg-ov = "Hover Katmanı Yoğunluğu" / 100 */
+  --cg-overlay: linear-gradient(0deg, rgba(255,255,255,calc(var(--cg-ov, .7) * 1)) 0%, rgba(255,255,255,calc(var(--cg-ov, .7) * .55)) 20%, rgba(255,255,255,0) 40%);
+  --cg-overlay-halo: 0 0 10px rgba(255,255,255,.8);
   --cg-overlay-name: var(--text);
+  --cg-overlay-sub: #5A4310;
   --cg-empty-bg: color-mix(in oklch, var(--gold) 4%, transparent);
   --cg-tag-bg: rgba(251,246,236,0.82);
   --cg-tag-text: #5A4310;
@@ -36,8 +39,10 @@
   --cg-invite: #d4af37;
   --cg-body: var(--ink-soft);
   --cg-item-border: transparent;
-  --cg-overlay: linear-gradient(180deg, transparent 50%, rgba(4,4,10,0.96) 100%);
+  --cg-overlay: linear-gradient(0deg, rgba(4,4,10,calc(var(--cg-ov, .7) * 1.2)) 0%, rgba(4,4,10,calc(var(--cg-ov, .7) * .6)) 20%, rgba(4,4,10,0) 42%);
+  --cg-overlay-halo: 0 1px 10px rgba(4,4,10,.85);
   --cg-overlay-name: var(--gold-light);
+  --cg-overlay-sub: var(--gold);
   --cg-empty-bg: rgba(11,11,20,0.5);
   --cg-tag-bg: rgba(4,4,10,0.72);
   --cg-tag-text: var(--gold);
@@ -314,6 +319,8 @@
 .cg-item:hover .cg-item__overlay,
 .cg-item:focus-visible .cg-item__overlay { opacity: 1; }
 .cg-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Yoğunluk 0: katman da üstündeki yazı da gösterilmez (ad, büyütme penceresinde okunur) */
+.cg--no-overlay .cg-item__overlay { display: none; }
 .cg-item__name {
   margin-bottom: 4px;
   font-family: var(--f-deco);
@@ -321,38 +328,42 @@
   font-size: 22px;
   text-transform: uppercase;
   color: var(--cg-overlay-name);
+  text-shadow: var(--cg-overlay-halo);
 }
 .cg-item__sub {
   font-family: var(--f-ui);
   font-size: 9.5px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--cg-overlay-sub);
+  text-shadow: var(--cg-overlay-halo);
 }
 
-/* boş yuva (görsel yüklenmemiş) */
+/* Görselsiz yuva: kesik çizgili "yüklenmemiş" kutu yerine düz çerçeveli, ortada kolon ve materyal adı okunan kart */
 .cg-item--empty {
   display: grid;
   place-items: center;
-  border: 1px dashed color-mix(in oklch, var(--gold) 30%, transparent);
+  padding: 16px;
+  border: 1px solid var(--line);
   background: var(--cg-empty-bg);
   cursor: default;
 }
+.cg-item__ph {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
 .cg-item__ast {
-  font-size: 18px;
-  color: color-mix(in oklch, var(--gold) 45%, transparent);
+  font-size: 16px;
+  line-height: 1;
+  color: color-mix(in oklch, var(--gold) 55%, transparent);
 }
 .cg-item__tag {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  padding: 4px 8px;
-  border: 1px solid rgba(138,106,24,0.22);
-  border-radius: var(--r-pill);
-  background: var(--cg-tag-bg);
   font-family: var(--f-ui);
-  font-size: 8px;
-  letter-spacing: 0.2em;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
   text-transform: uppercase;
   color: var(--cg-tag-text);
 }
@@ -372,6 +383,9 @@
   .cg-item__overlay { padding: 12px 12px 14px; }
   .cg-item__name { font-size: 16px; }
   .cg-item__sub { font-size: 8px; letter-spacing: 0.22em; }
+  .cg-item--empty { padding: 10px; }
+  .cg-item__ph { gap: 6px; }
+  .cg-item__tag { font-size: 7.5px; letter-spacing: 0.18em; }
 }
 @media (max-width: bp(5Xmvk6D0gV)) {
   .cg-story__invite { font-size: 13px; }

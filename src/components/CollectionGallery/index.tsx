@@ -5,6 +5,7 @@ import { useSectionTheme, cx } from "../../utils/theme-mode";
 import { linkAttrs, linkHref, withQuery } from "../../utils/links";
 import { SERIES, Series, Gender, MaterialKey, designQuery, parseSeries } from "../../utils/coin";
 import Lightbox, { LightboxItem } from "../../sub-components/Lightbox";
+import { showGoldSoon } from "../../utils/gold-sale";
 
 type RowKey = "Silver" | "Gold14" | "Gold22";
 type ColKey = "Male" | "Female" | "Model" | "Packaging";
@@ -29,6 +30,8 @@ interface Cell {
   colText: string;
   rowText: string;
   is22k: boolean;
+  /** Altın "Çok Yakında" anahtarı açıkken 14 / 22 ayar: lightbox'ta tasarla linki yok (yerine metin de yok) */
+  goldOff: boolean;
   lbIndex: number;
 }
 
@@ -68,11 +71,18 @@ export function CollectionGallery(props: Props) {
     lbOpen = "Büyüt",
     anchorId = "galeri",
     backgroundColor = "#FBFAF7",
+    overlayStrength,
   } = props;
+  /* Hover katmanı yoğunluğu (0–100); değer gelmezse varsayılan 70. 0'da katman ve üstündeki yazı gösterilmez. */
+  const overlayRaw = overlayStrength?.value;
+  const overlayPct = typeof overlayRaw === "number" && Number.isFinite(overlayRaw) ? Math.min(100, Math.max(0, overlayRaw)) : 70;
   const p = props as unknown as Record<string, unknown>;
   const text = (key: string) => (typeof p[key] === "string" ? (p[key] as string) : "");
 
   const theme = useSectionTheme();
+  /* Galeri ürün verisi görmez: Tema Ayarları'ndaki altın "Çok Yakında" anahtarı açıkken altın büyütmede tasarla linki
+     yok; kapalıyken var (bkz. utils/gold-sale.ts). */
+  const goldSoon = showGoldSoon();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   /* Sekme adı boş bırakılan seri gizlenir. */
@@ -131,6 +141,7 @@ export function CollectionGallery(props: Props) {
   const lbItems: LightboxItem[] = [];
   if (active) {
     for (const row of ROWS) {
+      const goldOff = row.material !== "silver" && goldSoon;
       for (const col of COLS) {
         const image = (p[`${active.key}${row.key}${col.key}`] as IkasImage | null | undefined) ?? null;
         const gender = col.gender ? (col.gender === "M" ? genderMale : genderFemale) : "";
@@ -144,6 +155,7 @@ export function CollectionGallery(props: Props) {
           colText: colLabel[col.key],
           rowText: rowLabel[row.key],
           is22k: row.key === "Gold22",
+          goldOff,
           lbIndex: -1,
         };
         if (image) {
@@ -153,7 +165,7 @@ export function CollectionGallery(props: Props) {
             alt: `${active.tab} · ${colLabel[col.key]} · ${rowLabel[row.key]}`,
             title: name,
             subtitle: sub,
-            ctaHref: designHref ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
+            ctaHref: designHref && !goldOff ? withQuery(designHref, designQuery({ series: active.key, gender: col.gender, material: row.material })) : undefined,
           });
         }
         if (image || showEmptyCells) cells.push(cell);
@@ -167,8 +179,12 @@ export function CollectionGallery(props: Props) {
   return (
     <section
       id={anchorId || undefined}
-      className={cx("cg", theme.className)}
-      style={{ ...theme.style, ...(!theme.isNight && backgroundColor ? { backgroundColor } : {}) }}
+      className={cx("cg", theme.className, overlayPct === 0 && "cg--no-overlay")}
+      style={{
+        ...theme.style,
+        ...(!theme.isNight && backgroundColor ? { backgroundColor } : {}),
+        ["--cg-ov" as string]: String(overlayPct / 100),
+      }}
     >
       <header className="cg__head">
         {backLink?.href ? (
@@ -276,10 +292,13 @@ export function CollectionGallery(props: Props) {
                     </span>
                   </button>
                 ) : (
-                  <div key={c.id} className="cg-item cg-item--empty" aria-hidden="true">
-                    <span className="cg-item__ast">✦</span>
-                    <span className="cg-item__tag">
-                      {c.colText} · {c.rowText}
+                  /* Görselsiz yuva: boş kutu değil, kolon ve materyal adı okunan sade bir kart; her materyalde aynı. */
+                  <div key={c.id} className="cg-item cg-item--empty">
+                    <span className="cg-item__ph">
+                      <span className="cg-item__ast" aria-hidden="true">✦</span>
+                      <span className="cg-item__tag">
+                        {c.colText} · {c.rowText}
+                      </span>
                     </span>
                   </div>
                 ),
