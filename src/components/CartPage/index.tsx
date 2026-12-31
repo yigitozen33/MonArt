@@ -15,6 +15,7 @@ import { linkAttrs } from "../../utils/links";
 import CartLine, { CartLineTexts } from "../../sub-components/CartLine";
 import CoinCheckoutButton from "../../sub-components/CoinCheckoutButton";
 import CouponField from "../../sub-components/CouponField";
+import { GIFT_CERTIFICATE_ON_SALE } from "../../utils/gift-certificate";
 import { PouchLargeIcon } from "../../sub-components/Icons";
 
 export function CartPage(props: Props) {
@@ -47,6 +48,7 @@ export function CartPage(props: Props) {
     checkoutButtonText = "Ödemeye Geç",
     checkoutIcon,
     couponLabel = "Kupon veya Sertifika Kodu",
+    couponLabelNoCertificate = "Kupon Kodu",
     couponPlaceholder = "MONETARTS-XXXX-XXXX-XXXX",
     couponApplyText = "Uygula",
     couponApplyingText = "Uygulanıyor…",
@@ -150,7 +152,8 @@ export function CartPage(props: Props) {
                   variant="page"
                   id="cart-pg-coupon"
                   texts={{
-                    label: couponLabel,
+                    // Sertifika satışı kapalıyken etiket "sertifika" demez (utils/gift-certificate).
+                    label: GIFT_CERTIFICATE_ON_SALE ? couponLabel : couponLabelNoCertificate,
                     placeholder: couponPlaceholder,
                     applyText: couponApplyText,
                     applyingText: couponApplyingText,

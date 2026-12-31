@@ -1,5 +1,5 @@
 // This file is auto-generated — do not edit manually.
-import type { IkasNavigationLink, IkasImage } from "@ikas/bp-storefront";
+import type { IkasNavigationLink, IkasImage, IkasNumberRange } from "@ikas/bp-storefront";
 
 export interface Props {
   backLink?: IkasNavigationLink | null;
@@ -96,4 +96,6 @@ export interface Props {
   misirGold22Packaging?: IkasImage | null;
   anchorId?: string;
   backgroundColor?: string;
+  /** Görselli kartın üstüne gelince alt kısımda ad ve materyalin arkasındaki katman. 0: katman ve yazı gösterilmez. */
+  overlayStrength?: IkasNumberRange;
 }

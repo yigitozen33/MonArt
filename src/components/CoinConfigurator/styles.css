@@ -174,6 +174,27 @@
 .cfg__mat-name { display: flex; align-items: center; justify-content: center; min-height: 2lh; margin-bottom: 4px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
 .cfg__mat-price { display: block; min-height: 1.2em; font-family: var(--f-deco); font-weight: 700; font-size: 16px; color: var(--gold-light); }
 .cfg__mat-spec { display: block; margin-top: 6px; font-family: var(--f-body); font-size: 11px; letter-spacing: 0.06em; color: var(--gold-dim); }
+/* Altın "Çok Yakında" (aktif varyant yok, Tema Ayarları anahtarı açık) ya da "Tükendi": kart soluk, seçilemez; fiyat yerine etiket */
+.cfg__mat.is-soon { cursor: not-allowed; }
+.cfg__mat.is-soon:hover { border-color: var(--line); }
+.cfg__mat.is-soon .cfg__swatch { opacity: .45; filter: saturate(.7); }
+.cfg__mat.is-soon .cfg__mat-name,
+.cfg__mat.is-soon .cfg__mat-spec { opacity: .5; }
+.cfg__mat-price--soon { display: flex; align-items: center; justify-content: center; }
+.cfg__soon {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in oklch, var(--gold) 50%, transparent);
+  background: color-mix(in oklch, var(--gold) 10%, transparent);
+  font-family: var(--f-ui);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
 
 /* Kaplama / 2. yüz kartları */
 .cfg__plate, .cfg__back-toggle {
@@ -228,6 +249,8 @@
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
+  text-align: start;
+  text-transform: none;
   color: var(--gold);
   cursor: pointer;
   transition: background .2s, border-color .2s;
@@ -273,8 +296,18 @@
 .cfg__v-note { font-style: italic; color: var(--text-dim); }
 .cfg__total { font-family: var(--f-deco); font-weight: 700; font-size: 22px; font-style: normal; }
 
-/* Testi seçimi (yalnız görsel; gümüşte 2+ adette zorunlu) */
+/* Testi ve kese seçimi (gümüşte kese, 2+ adette testi zorunlu) */
+/* Gümüşte kese ve testi üst üste durur, yalnız biri görünür; alan ikisinin yükseğinde sabit kalır. */
+.cfg__choice { display: grid; grid-template-columns: minmax(0, 1fr); }
+.cfg__choice > * { grid-area: 1 / 1; align-self: end; }
+.cfg__choice > .is-off { visibility: hidden; }
 .cfg__style-test { margin: 0 0 22px; }
+/* Define Deneyimi notu: kutusuz, alttaki seçimle aynı eksende ortalı; yazı dili kaplama kartınınki (.cfg__plate-name / -desc). */
+.cfg__define { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 20px; }
+.cfg__define img { flex: none; width: 40px; height: 40px; border-radius: var(--r-card); object-fit: cover; object-position: center 42%; }
+.cfg__define > div:only-child { text-align: center; }
+.cfg__define-title { margin: 0; font-family: var(--f-body); font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.cfg__define-text { margin: 2px 0 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 400; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .cfg__style-label {
   margin: 0 0 12px;
   font-family: var(--f-ui);
@@ -290,15 +323,18 @@
   position: relative;
   aspect-ratio: 1 / 1;
   padding: 0;
-  overflow: hidden;
   border: 2px solid rgba(122,90,16,0.4);
   border-radius: var(--r-card);
   background: #000;
   cursor: pointer;
   transition: border-color .25s, transform .25s, box-shadow .25s;
 }
-.cfg__style-opt img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+.cfg__style-opt img { display: block; width: 100%; height: 100%; border-radius: calc(var(--r-card) - 2px); object-fit: cover; object-position: center 42%; }
+/* Görseli seçilmemiş kese: kart zemininde adı yazar. */
+.cfg__style-opt.is-empty { padding: 0 6px; background: var(--dark); font-family: var(--f-body); font-size: 11px; font-weight: 500; line-height: 1.35; color: var(--text); }
 .cfg__style-opt:hover { border-color: rgba(201,168,76,0.7); transform: translateY(-2px); }
+/* Kart yükselince alttan boşalan 2 px de karta ait kalır; yoksa imleç alt kenardayken kart inip kalkar. */
+.cfg__style-opt:hover::after { content: ""; position: absolute; inset: 0 -2px -4px; }
 .cfg__style-opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cfg__style-opt.is-active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.35), 0 6px 16px -4px rgba(0,0,0,0.5); }
 .cfg__style-check {
@@ -320,34 +356,9 @@
   transition: opacity .2s, transform .2s;
 }
 .cfg__style-opt.is-active .cfg__style-check { opacity: 1; transform: scale(1); }
-/* Gümüşte zorunlu testi seçilmeden sepete basıldı (hediye notu eksik uyarısıyla aynı dil). */
+/* Gümüşte zorunlu kese ya da testi seçilmeden sepete basıldı (hediye notu eksik uyarısıyla aynı dil). */
 .cfg__style-test.is-missing .cfg__style-label { color: var(--error); }
 .cfg__style-test.is-missing .cfg__style-opt { border-color: var(--error); box-shadow: 0 0 0 3px rgba(176,52,52,.16); }
-
-/* Define Deneyimi (gümüşte 2+ adet testi): Keseye At'ın üstünde bilgi satırı, testi açılınca aynı adla başlık.
-   Başlık adım başlığının italik vurgusuyla aynı dil; büyük harf yok (Türkçe i). */
-.cfg__define-note {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 22px;
-  padding: 14px 12px;
-  border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  text-align: center;
-}
-.cfg__define-head { margin: 0 0 14px; text-align: center; }
-.cfg__define-title { display: block; margin: 0; font-family: var(--f-deco); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--gold); }
-.cfg__define-title::before,
-.cfg__define-title::after { content: "✦"; margin: 0 10px; font-size: 9px; font-style: normal; vertical-align: 0.3em; opacity: .8; }
-.cfg__define-text { display: block; margin: 4px 0 0; font-family: var(--f-body); font-weight: 300; font-size: 13px; line-height: 1.55; color: var(--ink-soft); text-wrap: balance; }
-.cfg__define-note .cfg__define-text { margin: 0; }
-.cfg__style-test.is-missing .cfg__define-title { color: var(--error); }
-.cfg:not(.mon-night) .cfg__define-title { color: var(--cfg-day-em); }
-.cfg:not(.mon-night) .cfg__define-text { color: var(--cfg-day-soft); }
-.cfg:not(.mon-night) .cfg__style-test.is-missing .cfg__define-title { color: var(--error); }
-.cfg.mon-night .cfg__define-text { font-style: italic; font-weight: 400; color: rgba(255,255,255,.6); }
 
 /* Gündüz: özet paneli çerçevesiz (referans "KUTUSUZ"). Önizleme iki temada da çerçevesiz; mobil çubuk aşağıda zeminli. */
 .cfg:not(.mon-night) .cfg__summary {
@@ -418,11 +429,51 @@
 /* Sepete ekle + güven */
 .cfg__add { margin-top: 24px; }
 .cfg__add:disabled { opacity: .45; cursor: not-allowed; animation: none; }
-.cfg__trust { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 24px; font-family: var(--f-ui); font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); text-align: start; }
-/* Baştaki simge altın (referans v4 .trust span b) */
-.cfg__trust-icon { margin-right: 6px; font-weight: 600; color: var(--gold); }
-/* İade satırı: diğerlerinin altında tam genişlik, ortalı, iki satır (referans v4 trust_return) */
-.cfg__trust-return { flex: 0 0 100%; margin: 6px auto 0; text-align: center; line-height: 2; letter-spacing: 0.22em; }
+/* Güven listesi: sepet düğmesinin altında tek, sakin yüzey. Yükseklik değil gruplama işi gördüğü için
+   gölge yok; kenar düz border yerine yarı saydam halka (gündüz kremde de gecede de aynı token çalışır).
+   Satırlar retina'da 0.5px ince ayraçla ayrılır. Metin cümle düzeninde, harf aralıksız (uzun cümlede
+   büyük harf + geniş aralık okunmuyordu). */
+.cfg__trust {
+  --cfg-trust-hairline: 1px;
+  margin: 22px 0 0;
+  padding: 0 16px;
+  list-style: none;
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
+  border-radius: var(--r-card);
+  box-shadow: 0 0 0 1px rgba(120, 90, 20, 0.14);
+}
+@media (min-resolution: 2dppx) {
+  .cfg__trust { --cfg-trust-hairline: 0.5px; }
+}
+.cfg.mon-night .cfg__trust {
+  background: rgba(201, 168, 76, 0.04);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.cfg__trust-row {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 12px;
+  align-items: start;
+  padding: 13px 0;
+}
+.cfg__trust-row + .cfg__trust-row { border-top: var(--cfg-trust-hairline) solid var(--line); }
+/* İkon ilk satırın x-yüksekliğine oturur (13px × 1.55 satır ≈ 20px; 16px ikon → 2px aşağı). */
+.cfg__trust-icon { display: block; width: 16px; height: 16px; margin-top: 2px; color: var(--gold-dim); }
+.cfg__trust-text {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: start;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.cfg__trust-lead, .cfg__trust-sub { display: block; }
+.cfg__trust-sub { margin-top: 2px; font-size: 12px; }
+.cfg:not(.mon-night) .cfg__trust-text { color: var(--cfg-day-soft); }
+.cfg.mon-night .cfg__trust-icon { color: var(--gold); }
 
 /* Toast */
 /* Konum, süre (2400 ms, index.tsx) ve çıkış hareketi referans v4 .toast; köşesiz. Renkler token'da. */
@@ -519,6 +570,8 @@
   .cfg__price { font-size: 17px; }
   .cfg__plate { grid-template-columns: 20px 1fr; row-gap: 8px; padding: 14px 15px; }
   .cfg__plate-price { grid-column: 2; justify-self: start; }
+  /* Metin iki satıra inince kutu tam genişliğe yayılıp sola yaslanmasın; kısa metinler bu ende tek satır kalır. */
+  .cfg__define > div { max-width: 264px; }
   .cfg__summary { padding: 18px 16px; }
   .cfg__row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cfg__v { text-align: left; }

@@ -3713,7 +3713,7 @@
           "displayName": "Define Deneyimi · Başlık",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüşte 2+ adet testi seçimi ve bilgi satırının adı",
+          "description": "Gümüş seçiliyken kese ya da testi seçiminin üstündeki notun başlığı",
           "defaultValue": "Define Deneyimi",
           "groupId": "styleTest"
         },
@@ -3722,8 +3722,8 @@
           "displayName": "Define Deneyimi · Bilgi Satırı",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür",
-          "defaultValue": "2 ve üzeri gümüş sikke siparişinizde testi seçimi sizi bekliyor.",
+          "description": "Gümüş seçiliyken, sepette henüz gümüş yokken kese seçiminin üstünde görünür",
+          "defaultValue": "2 gümüş sikkede keseniz testiye dönüşür.",
           "groupId": "styleTest"
         },
         {
@@ -3731,9 +3731,136 @@
           "displayName": "Define Deneyimi · Seçim Açıklaması",
           "type": "TEXT",
           "required": false,
-          "description": "Gümüşte testi seçimi açılınca başlığın altında görünür",
-          "defaultValue": "Gümüş sikke siparişiniz 2 adede ulaşıyor; testinizi seçin.",
+          "description": "Gümüş seçiliyken, sepette gümüş varken testi seçiminin üstünde görünür",
+          "defaultValue": "2. gümüş sikkenizle testi sizin, birini seçin.",
           "groupId": "styleTest"
+        },
+        {
+          "name": "pouchLabel",
+          "displayName": "Kese Seçimi Başlığı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Bir kese beğenin",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage1",
+          "displayName": "Kese Görseli 1",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Beyaz kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt1",
+          "displayName": "Kese Görseli 1 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Beyaz kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage2",
+          "displayName": "Kese Görseli 2",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Siyah kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt2",
+          "displayName": "Kese Görseli 2 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Siyah kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchImage3",
+          "displayName": "Kese Görseli 3",
+          "type": "IMAGE",
+          "required": false,
+          "description": "Kahverengi kesenin fotoğrafı",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchAlt3",
+          "displayName": "Kese Görseli 3 · Alt Metin",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Kahverengi kese",
+          "groupId": "pouch"
+        },
+        {
+          "name": "pouchMissingToast",
+          "displayName": "Eksik Kese Uyarısı",
+          "type": "TEXT",
+          "required": false,
+          "defaultValue": "Siparişe devam etmek için bir kese seçin.",
+          "groupId": "pouch"
+        },
+        {
+          "name": "optPouch",
+          "displayName": "Kese Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Gümüşte seçilen kesenin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Kese",
+          "groupId": "options"
+        },
+        {
+          "name": "optTesti",
+          "displayName": "Testi Opsiyonu",
+          "type": "TEXT",
+          "required": false,
+          "description": "Seçilen testinin alt metni siparişte bu opsiyona yazılır",
+          "defaultValue": "Testi",
+          "groupId": "options"
+        },
+        {
+          "name": "defineGoldInfoText",
+          "displayName": "Define Deneyimi · Bilgi Satırı (altın satıştayken)",
+          "type": "TEXT",
+          "required": false,
+          "description": "Üründe aktif altın varyantı varken Bilgi Satırı'nın yerine geçer",
+          "defaultValue": "2 gümüş ya da 1 altın sikkede keseniz testiye dönüşür.",
+          "groupId": "styleTest"
+        },
+        {
+          "name": "goldSoonLabel",
+          "displayName": "Altın · Yakında Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "groupId": "step1",
+          "description": "Üründe aktif varyantı olmayan 14 / 22 ayar kartında fiyat yerine görünen etiket. Bu kart yalnız editör › Tema Ayarları'ndaki altın Çok Yakında anahtarı açıkken çizilir; kapalıyken aktif varyantı olmayan altın kartı hiç görünmez. Altını satışa açmak için ikas admin'de 14 / 22 ayar varyantlarını aktif yapın: kart anahtardan bağımsız fiyatla ve seçilebilir olarak gelir.",
+          "defaultValue": "Çok Yakında"
+        },
+        {
+          "name": "goldSoonToast",
+          "displayName": "Altın · Yakında Bildirimi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Aktif varyantı olmayan altın, bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) ya da sepete eklemede istenince, Çok Yakında anahtarı açıkken gösterilen bildirim. Anahtar kapalıyken bunun yerine Stokta Yok bildirimi çıkar.",
+          "defaultValue": "14 ve 22 ayar altın çok yakında satışta; şimdilik 925 gümüş ile tasarlayabilirsiniz.",
+          "groupId": "step1"
+        },
+        {
+          "name": "soldOutLabel",
+          "displayName": "Materyal · Tükendi Etiketi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Satıştaki (aktif varyantı olan) materyalin seçili boyuttaki varyantı pasif, stoksuz ya da yoksa kartta fiyat yerine görünür.",
+          "defaultValue": "Tükendi",
+          "groupId": "step1"
+        },
+        {
+          "name": "soldOutToast",
+          "displayName": "Materyal · Stokta Yok Bildirimi",
+          "type": "TEXT",
+          "required": false,
+          "description": "Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; Çok Yakında anahtarı kapalıyken aktif varyantı olmayan altın istenince de bu çıkar. Yanlış ürün eklenmez.",
+          "defaultValue": "Bu materyal bu boyutta şu an stokta yok; lütfen başka bir materyal ya da boyut seçin.",
+          "groupId": "step1"
         }
       ],
       "propGroups": [
@@ -3832,6 +3959,11 @@
           "id": "artReverse",
           "name": "Arka Yüz Görselleri",
           "description": "2. yüz tasarlanmazsa arka yüzde serinin klasik arka yüzü (1. yüzün serisine göre)"
+        },
+        {
+          "id": "pouch",
+          "name": "Adım 4 · Kese Seçimi",
+          "description": "Gümüşte, sepette bu üründen gümüş sikke yokken görünür ve zorunludur"
         }
       ]
     },
@@ -4518,6 +4650,24 @@
           "required": false,
           "defaultValue": "#FBFAF7",
           "groupId": "appearance"
+        },
+        {
+          "name": "overlayStrength",
+          "displayName": "Hover Katmanı Yoğunluğu",
+          "type": "NUMBER_RANGE",
+          "required": false,
+          "defaultValue": {
+            "value": 70,
+            "unit": "%"
+          },
+          "groupId": "appearance",
+          "numberRangeData": {
+            "min": 0,
+            "max": 100,
+            "interval": 5,
+            "unit": "%"
+          },
+          "description": "Görselli kartın üstüne gelince alt kısımda ad ve materyalin arkasındaki katman. 0: katman ve yazı gösterilmez."
         }
       ],
       "propGroups": [
@@ -4853,6 +5003,15 @@
           "description": "22 mm satırının meta metni: Ø 22 mm · Çift yüz",
           "defaultValue": "Ø 22 mm · Çift yüz",
           "groupId": "line"
+        },
+        {
+          "name": "couponLabelNoCertificate",
+          "displayName": "Kupon Etiketi (Sertifika Satışı Kapalı)",
+          "type": "TEXT",
+          "required": false,
+          "description": "Hediye sertifikası satışı kapalıyken Kupon Etiketi yerine görünür",
+          "defaultValue": "Kupon Kodu",
+          "groupId": "coupon"
         }
       ],
       "propGroups": [

@@ -305,10 +305,35 @@ export interface Props {
   glyphGuideAlt?: string;
   pgImageAlt?: string;
   styleTestMissingToast?: string;
-  /** Gümüşte 2+ adet testi seçimi ve bilgi satırının adı */
+  /** Gümüş seçiliyken kese ya da testi seçiminin üstündeki notun başlığı */
   defineTitle?: string;
-  /** Gümüş seçiliyken, sepette henüz gümüş yokken Keseye At'ın üstünde görünür */
+  /** Gümüş seçiliyken, sepette henüz gümüş yokken kese seçiminin üstünde görünür */
   defineInfoText?: string;
-  /** Gümüşte testi seçimi açılınca başlığın altında görünür */
+  /** Gümüş seçiliyken, sepette gümüş varken testi seçiminin üstünde görünür */
   defineSelectText?: string;
+  pouchLabel?: string;
+  /** Beyaz kesenin fotoğrafı */
+  pouchImage1?: IkasImage | null;
+  pouchAlt1?: string;
+  /** Siyah kesenin fotoğrafı */
+  pouchImage2?: IkasImage | null;
+  pouchAlt2?: string;
+  /** Kahverengi kesenin fotoğrafı */
+  pouchImage3?: IkasImage | null;
+  pouchAlt3?: string;
+  pouchMissingToast?: string;
+  /** Gümüşte seçilen kesenin alt metni siparişte bu opsiyona yazılır */
+  optPouch?: string;
+  /** Seçilen testinin alt metni siparişte bu opsiyona yazılır */
+  optTesti?: string;
+  /** Üründe aktif altın varyantı varken Bilgi Satırı'nın yerine geçer */
+  defineGoldInfoText?: string;
+  /** Üründe aktif varyantı olmayan 14 / 22 ayar kartında fiyat yerine görünen etiket. Bu kart yalnız editör › Tema Ayarları'ndaki altın Çok Yakında anahtarı açıkken çizilir; kapalıyken aktif varyantı olmayan altın kartı hiç görünmez. Altını satışa açmak için ikas admin'de 14 / 22 ayar varyantlarını aktif yapın: kart anahtardan bağımsız fiyatla ve seçilebilir olarak gelir. */
+  goldSoonLabel?: string;
+  /** Aktif varyantı olmayan altın, bir tasarım linkiyle (ör. koleksiyondan ?materyal=14k) ya da sepete eklemede istenince, Çok Yakında anahtarı açıkken gösterilen bildirim. Anahtar kapalıyken bunun yerine Stokta Yok bildirimi çıkar. */
+  goldSoonToast?: string;
+  /** Satıştaki (aktif varyantı olan) materyalin seçili boyuttaki varyantı pasif, stoksuz ya da yoksa kartta fiyat yerine görünür. */
+  soldOutLabel?: string;
+  /** Stoksuz ya da pasif materyal / boyut linkle istenince ya da sepete eklenmek istenince gösterilir; Çok Yakında anahtarı kapalıyken aktif varyantı olmayan altın istenince de bu çıkar. Yanlış ürün eklenmez. */
+  soldOutToast?: string;
 }
